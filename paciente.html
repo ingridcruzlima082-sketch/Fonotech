@@ -58,6 +58,7 @@
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
+    <script src="grafico_evolucao.js"></script>
 </head>
 <body>
     <div class="wrap">
@@ -198,6 +199,11 @@
             </div>
 
             <div class="card">
+                <h2>Gráfico de evolução</h2>
+                <div id="grafico"></div>
+            </div>
+
+            <div class="card">
                 <h2>Avaliações e fichas</h2>
                 <div class="fichas">${fichasHTML}</div>
                 <p style="font-size:13px;margin:12px 0 6px"><strong>Outras avaliações:</strong> ${OUTRAS.map(([h, t]) => `<a href="${h}" style="color:#581C23">${t}</a>`).join(' · ')}</p>
@@ -218,6 +224,7 @@
                     : '<p class="vazio">Nenhuma atividade registrada ainda.</p>'}
             </div>
             <p class="so-impressao" style="font-size:12px">Impresso em ${new Date().toLocaleDateString('pt-BR')} · FonoTech</p>`;
+            FonoGrafico.render($('grafico'), hist);
         }
 
         const nomeURL = new URLSearchParams(location.search).get('paciente');

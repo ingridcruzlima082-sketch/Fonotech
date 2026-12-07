@@ -68,7 +68,7 @@
 
     <div class="painel no-print">
         <h1>🧾 Relatório de Devolutiva automático</h1>
-        <p>Escolha o paciente e o período. O FonoTech monta o rascunho com o cadastro, o planejamento terapêutico e o histórico de jogos e avaliações. Depois é só <strong>revisar, completar e imprimir</strong>. Tudo no documento pode ser editado: é só clicar no texto.</p>
+        <p>Escolha o paciente e o período. O FonoTech monta o rascunho com o cadastro, o planejamento terapêutico e o histórico de jogos e avaliações. Depois é só <strong>revisar, completar e imprimir</strong>. Tudo no documento pode ser editado: é só clicar no texto. <strong>O que você editar fica salvo sozinho</strong> como rascunho do paciente.</p>
         <div class="linha">
             <label>Paciente
                 <select id="selPaciente"></select>
@@ -83,6 +83,7 @@
             <button class="btn sec" id="btnImprimir" type="button">🖨️ Imprimir / PDF</button>
         </div>
         <p class="aviso" id="aviso"></p>
+        <div id="boxRascunho" class="aviso" style="display:none;background:#fff6fa;border-radius:10px;padding:8px 12px"></div>
     </div>
 
     <div id="folha">
@@ -171,6 +172,8 @@
         function gerar() {
             const nome = $('selPaciente').value;
             if (!nome) { alert('Escolha o paciente.'); return; }
+            const r = lerRascunho(nome);
+            if (r && !confirm(`${nome} já tem um rascunho salvo em ${quando(r.salvoEm)}.\n\nGerar um novo a partir dos dados vai SUBSTITUIR esse rascunho. Continuar?`)) return;
             const { cad, plano, hist } = dados(nome);
             const ativ = resumoAtividades(hist);
             const avals = hist.filter(h => ehAvaliacao(h.jogo));
@@ -273,14 +276,9 @@
                 </table>
                 <p class="rodape" contenteditable="true">Rua Dr. Orlando de Azevedo, 1941, Capim Macio – Natal/RN · CEP 59082-050 · (84) 9 9131-1747 · vilajardimterapias@gmail.com</p>`;
 
-            $('folha').querySelectorAll('.add').forEach(b => b.onclick = () => {
-                const t = $(b.dataset.t);
-                const tr = document.createElement('tr');
-                tr.innerHTML = b.dataset.c === 'obj'
-                    ? `<td contenteditable="true"></td><td contenteditable="true"></td><td>${selConceito('')}${btnDel}</td>`
-                    : `<td contenteditable="true"></td><td contenteditable="true"></td><td>${btnDel}<div contenteditable="true">&nbsp;</div></td>`;
-                t.appendChild(tr);
-            });
+            $('folha').dataset.paciente = nome;
+            ligarBotoes();
+            salvarRascunho();
 
             const faltas = [];
             if (!metas.length) faltas.push('planejamento terapêutico (objetivos)');
@@ -289,6 +287,70 @@
                 ? `⚠️ Rascunho gerado, mas faltam dados no FonoTech: ${faltas.join('; ')}. Complete direto no documento.`
                 : `✅ Rascunho gerado com ${hist.length} registro(s). Revise os textos entre [colchetes] e os conceitos antes de imprimir.`;
         }
+
+
+        function ligarBotoes() {
+            $('folha').querySelectorAll('.add').forEach(b => b.onclick = () => {
+                const t = $(b.dataset.t);
+                const tr = document.createElement('tr');
+                tr.innerHTML = b.dataset.c === 'obj'
+                    ? `<td contenteditable="true"></td><td contenteditable="true"></td><td>${selConceito('')}${btnDel}</td>`
+                    : `<td contenteditable="true"></td><td contenteditable="true"></td><td>${btnDel}<div contenteditable="true">&nbsp;</div></td>`;
+                t.appendChild(tr);
+                salvarRascunho();
+            });
+        }
+
+        // ---------- rascunho salvo por paciente ----------
+        const chaveR = n => 'devolutiva_rascunho_' + String(n).trim().toLowerCase();
+        const lerRascunho = n => { try { return JSON.parse(localStorage.getItem(chaveR(n))); } catch (e) { return null; } };
+        const quando = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+        function salvarRascunho() {
+            const n = $('folha').dataset.paciente;
+            if (!n || !$('folha').querySelector('table')) return;
+            $('folha').querySelectorAll('select').forEach(sel => [...sel.options].forEach(o => o.toggleAttribute('selected', o.value === sel.value)));
+            try {
+                localStorage.setItem(chaveR(n), JSON.stringify({ html: $('folha').innerHTML, salvoEm: new Date().toISOString(), de: $('dataDe').value, ate: $('dataAte').value }));
+                mostrarRascunho(n, '💾 Rascunho salvo automaticamente');
+            } catch (e) { mostrarRascunho(n, '⚠️ Não foi possível salvar o rascunho (armazenamento cheio).'); }
+        }
+        function mostrarRascunho(n, prefixo) {
+            const r = lerRascunho(n), box = $('boxRascunho');
+            if (!r) { box.style.display = 'none'; return; }
+            box.style.display = '';
+            box.innerHTML = `${prefixo || '📝 Rascunho salvo'} · ${quando(r.salvoEm)} <button type="button" id="btnApagarR" style="margin-left:8px;border:1px solid #c0392b;color:#c0392b;background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12.5px">🗑️ Apagar rascunho</button>`;
+            $('btnApagarR').onclick = () => {
+                if (!confirm('Apagar o rascunho salvo de ' + n + '?')) return;
+                localStorage.removeItem(chaveR(n));
+                $('folha').innerHTML = '<p class="italico no-print" style="text-align:center">Rascunho apagado. Clique em <strong>Gerar rascunho</strong> para montar de novo a partir dos dados.</p>';
+                delete $('folha').dataset.paciente;
+                box.style.display = 'none';
+            };
+        }
+        function abrirRascunho(n) {
+            const r = lerRascunho(n);
+            if (!r) return false;
+            $('folha').innerHTML = r.html;
+            $('folha').dataset.paciente = n;
+            $('dataDe').value = r.de || ''; $('dataAte').value = r.ate || '';
+            $('folha').querySelectorAll('select.desemp').forEach(sel => { const sp = sel.nextElementSibling; if (sp) sp.textContent = sel.value || '—'; });
+            ligarBotoes();
+            $('aviso').innerHTML = `📂 Rascunho de <strong>${esc(n)}</strong> aberto, do jeito que você deixou. Para montar de novo a partir dos dados, clique em <strong>Gerar rascunho</strong>.`;
+            mostrarRascunho(n);
+            return true;
+        }
+        let tSalvar;
+        $('folha').addEventListener('input', () => { clearTimeout(tSalvar); tSalvar = setTimeout(salvarRascunho, 700); });
+        $('folha').addEventListener('change', () => setTimeout(salvarRascunho, 50));
+        $('folha').addEventListener('click', e => { if (e.target.closest('.del')) setTimeout(salvarRascunho, 50); });
+        $('selPaciente').addEventListener('change', () => {
+            const n = $('selPaciente').value;
+            if (n && abrirRascunho(n)) return;
+            delete $('folha').dataset.paciente;
+            $('boxRascunho').style.display = 'none';
+            $('aviso').textContent = '';
+            $('folha').innerHTML = n ? '<p class="italico no-print" style="text-align:center">Clique em <strong>Gerar rascunho</strong> para montar a devolutiva de ' + esc(n) + '.</p>' : '';
+        });
 
         $('btnGerar').onclick = gerar;
         $('btnImprimir').onclick = () => {
@@ -300,7 +362,7 @@
         };
         const p = new URLSearchParams(location.search).get('paciente') || (window.FonoAtual && FonoAtual.get());
         const pAch = p && lista.find(n => n.toLowerCase() === p.trim().toLowerCase());
-        if (pAch) { $('selPaciente').value = pAch; gerar(); }
+        if (pAch) { $('selPaciente').value = pAch; if (!abrirRascunho(pAch)) gerar(); }
     }
     </script>
 </body>

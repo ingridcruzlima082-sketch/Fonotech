@@ -46,6 +46,7 @@
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
+    <script src="grafico_evolucao.js"></script>
 </head>
 <body>
     <div class="no-print" style="max-width: 950px; margin: 0 auto 20px auto;">
@@ -72,6 +73,12 @@
                     <button type="button" onclick="carregarDesempenho()" class="no-print" style="background-color: #CDD98D; color: #581C23; border: 1.5px solid #581C23; padding: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 100%; font-family: 'Lora', serif; font-size: 14.5px;">🔄 Atualizar</button>
                 </div>
             </div>
+        </div>
+
+        <!-- GRÁFICO DE EVOLUÇÃO -->
+        <div class="card-relatorio" id="cardGrafico" style="display:none">
+            <h2 style="margin-top: 0; font-size: 18px; color: #581C23; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">📈 Gráfico de evolução</h2>
+            <div id="graficoEvolucao"></div>
         </div>
 
         <!-- TABELA DE ATIVIDADES REALIZADAS -->
@@ -119,6 +126,7 @@
             const nomePaciente = document.getElementById('selectPaciente').value;
             const tbody = document.getElementById('tabelaResultados');
             tbody.innerHTML = '';
+            desenharGrafico(nomePaciente);
 
             if (!nomePaciente) {
                 tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #713f12; font-style: italic;">Selecione um paciente para carregar o relatório.</td></tr>';
@@ -144,7 +152,31 @@
             });
         }
 
-        window.onload = inicializarPacientes;
+        // Gráfico: junta Evoluções com o histórico de Relatórios (jogos antigos)
+        function desenharGrafico(nome) {
+            const card = document.getElementById('cardGrafico');
+            if (!nome) { card.style.display = 'none'; return; }
+            const k = nome.trim().toLowerCase();
+            let lerJ = c => { try { return JSON.parse(localStorage.getItem(c)) || []; } catch (e) { return []; } };
+            const hist = lerJ('historico_' + k).filter(Boolean).map(h => ({ jogo: h.jogo, pontuacao: h.pontuacao, data: h.data }));
+            const vistos = new Set(hist.map(h => h.jogo + '|' + h.pontuacao + '|' + h.data));
+            lerJ('fonotech_historico_jogos').filter(h => h && h.paciente && h.paciente.trim().toLowerCase() === k).forEach(h => {
+                const c = h.atividade + '|' + h.desempenho + '|' + h.data;
+                if (!vistos.has(c)) { vistos.add(c); hist.push({ jogo: h.atividade, pontuacao: h.desempenho, data: h.data }); }
+            });
+            card.style.display = '';
+            FonoGrafico.render(document.getElementById('graficoEvolucao'), hist);
+        }
+
+        window.onload = () => {
+            inicializarPacientes();
+            const atual = window.FonoAtual && FonoAtual.get();
+            const sel = document.getElementById('selectPaciente');
+            if (atual) {
+                const op = [...sel.options].find(o => o.value.trim().toLowerCase() === atual.trim().toLowerCase());
+                if (op) { sel.value = op.value; carregarDesempenho(); }
+            }
+        };
     </script>
 </body>
 </html>
