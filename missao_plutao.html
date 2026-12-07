@@ -71,6 +71,7 @@ input[type=text]{width:100%;max-width:340px;font-size:16px;padding:10px 12px;bor
 </div>
 <div class="wrap" style="padding-top:0;padding-bottom:40px"><div class="card" id="card"></div></div>
 
+<script src="historico_jogos.js"></script>
 <script>
 {
 const R=a=>a[Math.floor(Math.random()*a.length)];
@@ -145,15 +146,15 @@ function draw(type){
 
 function setup(){
  card.innerHTML=`<h2>Preparar a missão</h2><p class="inst">Cada rodada: tire uma carta-desafio. Acertou? Rola o dado e o foguete avança. Errou? Passa a vez. Quem chegar primeiro a Plutão vence.</p>
- <label for="p1">Astronauta 1 (paciente)</label><input type="text" id="p1" value="" placeholder="Nome da criança">
+ <label for="p1">Astronauta 1 (paciente)</label><input type="text" id="p1" value="" list="fonoPac" autocomplete="off" placeholder="Escolha ou digite o paciente">${FonoHist.datalist('fonoPac')}
  <label class="chk"><input type="checkbox" id="two" checked> Jogar com um segundo astronauta</label>
  <label for="p2">Astronauta 2</label><input type="text" id="p2" placeholder="Terapeuta, irmão…" value="Terapeuta">
- <p class="tip">Dica: nas suas jogadas como Astronauta 2, você serve de modelo. Por padrão, só o Astronauta 1 entra no relatório.</p>
+ <p class="tip">Dica: nas suas jogadas como Astronauta 2, você serve de modelo. Só o Astronauta 1 (paciente) entra no relatório e no histórico.</p>
  <div class="row"><button class="go" id="go">Decolar</button></div>`;
  card.querySelector('#go').onclick=()=>{
   const n1=card.querySelector('#p1').value.trim()||'Astronauta 1',two=card.querySelector('#two').checked,n2=card.querySelector('#p2').value.trim()||'Astronauta 2';
   S.players=[{name:n1,pos:0,col:'#ff6b5a'}];if(two)S.players.push({name:n2,pos:0,col:'#5fd3ff'});
-  S.turn=0;S.log=[];drawBoard();turnStart();
+  S.turn=0;S.log=[];S.saved=false;drawBoard();turnStart();
  };
 }
 
@@ -214,11 +215,11 @@ function next(){S.turn=(S.turn+1)%S.players.length;turnStart()}
 
 function win(p){
  S.phase='end';
- card.innerHTML=`<h2>${esc(p.name)} pousou em Plutão!</h2><p class="inst">Missão cumprida. Veja como foi a produção de pl e fl.</p><div class="row"><button class="go" id="rp">Ver relatório</button><button class="ghost" id="nw">Nova missão</button></div>`;
+ card.innerHTML=`<h2>${esc(p.name)} pousou em Plutão!</h2><p class="inst">Missão cumprida. Veja como foi a produção de pl e fl e salve no histórico do paciente.</p><div class="row"><button class="go" id="rp">Ver relatório e salvar</button><button class="ghost" id="nw">Nova missão</button></div>`;
  card.querySelector('#rp').onclick=report;card.querySelector('#nw').onclick=reset;
 }
 
-function reset(){S.players.forEach(p=>p.pos=0);S.turn=0;S.log=[];S.bag={};drawBoard();turnStart()}
+function reset(){S.players.forEach(p=>p.pos=0);S.turn=0;S.log=[];S.bag={};S.saved=false;drawBoard();turnStart()}
 
 function report(){
  const prev=S.phase;
@@ -226,8 +227,11 @@ function report(){
  const rows=Object.keys(TYPES).map(k=>{const a=L.filter(x=>x.type===k);if(!a.length)return'';const o=a.filter(x=>x.ok).length,p=Math.round(o/a.length*100),e=a.filter(x=>!x.ok).map(x=>esc(x.item));return `<h3>${TYPES[k].name}</h3><div class="rl"><div class="bar"><i style="width:${p}%"></i></div><strong>${o}/${a.length} · ${p}%</strong></div>${e.length?`<div class="err">Erros: ${e.join(' · ')}</div>`:'<div class="tip">Sem erros.</div>'}`}).join('');
  const txt='Missão Plutão (pl/fl) — '+name+' — '+new Date().toLocaleDateString('pt-BR')+'\nTotal: '+ok+'/'+L.length+' ('+(L.length?Math.round(ok/L.length*100):0)+'%)\n'+Object.keys(TYPES).map(k=>{const a=L.filter(x=>x.type===k);if(!a.length)return'';const o=a.filter(x=>x.ok).length;return TYPES[k].name+': '+o+'/'+a.length+' ('+Math.round(o/a.length*100)+'%)'+(a.some(x=>!x.ok)?' — erros: '+a.filter(x=>!x.ok).map(x=>x.item).join(', '):'')}).filter(Boolean).join('\n');
  card.innerHTML=`<div class="rep"><span class="tag">Relatório · ${esc(name)}</span><h2>${ok} de ${L.length} produções corretas${L.length?' · '+Math.round(ok/L.length*100)+'%':''}</h2>${rows||'<p class="inst">Ainda não há respostas registradas.</p>'}
- <div class="row"><button class="go" id="cp">Copiar para o prontuário</button>${prev==='end'?'<button class="ghost" id="nw">Nova missão</button>':'<button class="ghost" id="bk">Voltar ao jogo</button>'}</div><p class="tip" id="cm"></p></div>`;
+ <label for="pn">Paciente</label><input type="text" id="pn" list="fonoPac2" autocomplete="off" placeholder="Escolha ou digite o paciente" value="${name==='Astronauta 1'?'':esc(name)}">${FonoHist.datalist('fonoPac2')}
+ <div class="row"><button class="go" id="sv"${S.saved||!L.length?' disabled style="opacity:.55"':''}>${S.saved?'Salvo no histórico ✓':'💾 Salvar no histórico do paciente'}</button><button class="ghost" id="cp">Copiar para o prontuário</button>${prev==='end'?'<button class="ghost" id="nw">Nova missão</button>':'<button class="ghost" id="bk">Voltar ao jogo</button>'}</div><p class="tip" id="cm"></p></div>`;
  card.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);card.querySelector('#cm').textContent='Copiado.'}catch(e){card.querySelector('#cm').textContent=txt}};
+ const resumo=ok+'/'+L.length+' acertos ('+(L.length?Math.round(ok/L.length*100):0)+'%) · '+Object.keys(TYPES).map(k=>{const a=L.filter(x=>x.type===k);if(!a.length)return'';return TYPES[k].name+' '+a.filter(x=>x.ok).length+'/'+a.length}).filter(Boolean).join(', ')+(L.some(x=>!x.ok)?' · Erros: '+L.filter(x=>!x.ok).map(x=>x.item).join(', '):'');
+ card.querySelector('#sv').onclick=()=>{if(S.saved||!L.length)return;const r=FonoHist.salvar(card.querySelector('#pn').value,'Missão Plutão (encontros PL/FL)',resumo);card.querySelector('#cm').textContent=r.msg;if(r.ok){S.saved=true;const b=card.querySelector('#sv');b.textContent='Salvo no histórico ✓';b.disabled=true;b.style.opacity=.55}};
  const bk=card.querySelector('#bk');if(bk)bk.onclick=turnStart;
  const nw=card.querySelector('#nw');if(nw)nw.onclick=reset;
 }

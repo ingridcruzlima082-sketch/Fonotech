@@ -49,6 +49,8 @@ h2{font-size:26px;line-height:1.1;margin:8px 0 4px}
 .bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
 .rl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:8px 0}
 .err{color:var(--bad);font-size:15px}
+label{display:block;font-weight:700;margin-top:10px}
+input[type=text]{width:100%;max-width:340px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .tip{font-size:14px;color:var(--mute)}
 </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
@@ -78,6 +80,7 @@ h2{font-size:26px;line-height:1.1;margin:8px 0 4px}
 </div>
 <div class="wrap" style="padding-top:0"><div class="card" id="card"></div></div>
 
+<script src="historico_jogos.js"></script>
 <script>
 {
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -99,7 +102,7 @@ const LV=[
 ];
 const CAMPS=[[90,330],[300,265],[360,190],[395,120],[400,62]];
 
-const S={lv:0,items:[],i:0,log:[],ok:0,phase:'intro',timer:null,left:0};
+const S={lv:0,items:[],i:0,log:[],ok:0,phase:'intro',timer:null,left:0,paciente:'',saved:false};
 const card=document.getElementById('card');
 const campsG=document.getElementById('camps');
 const climber=document.getElementById('climber');
@@ -126,8 +129,9 @@ function intro(){
  card.innerHTML=`<div class="meta"><span class="lvtag">Etapa ${S.lv+1} de 5</span></div>
  <h2>${L.name}</h2><p class="inst">${L.inst}</p>
  <p class="score">Meta para subir: <strong>${L.type==='flash'?L.need+' acertos em '+L.secs+' s':L.need+' de '+L.n}</strong>.</p>
+ ${S.lv===0&&!S.log.length?`<label for="pn">Paciente</label><input type="text" id="pn" list="fonoPac" autocomplete="off" placeholder="Escolha ou digite o paciente" value="${esc(S.paciente)}">${FonoHist.datalist('fonoPac')}`:`<p class="tip">Paciente: <strong>${esc(S.paciente||'não informado')}</strong></p>`}
  <div class="row"><button class="go" id="start">Começar etapa</button>${S.lv===0&&!S.log.length?'':'<button class="ghost" id="rep">Ver relatório</button>'}</div>`;
- card.querySelector('#start').onclick=()=>{build();S.phase='play';if(LV[S.lv].type==='flash')startFlash();play()};
+ card.querySelector('#start').onclick=()=>{const pn=card.querySelector('#pn');if(pn)S.paciente=pn.value.trim();build();S.phase='play';if(LV[S.lv].type==='flash')startFlash();play()};
  const r=card.querySelector('#rep');if(r)r.onclick=report;
 }
 
@@ -188,7 +192,7 @@ function endLevel(){
  ${pass&&!last?'<button class="go" id="up">Subir</button>':''}
  ${!pass?'<button class="go" id="again">Repetir etapa</button>':''}
  ${!pass&&!last?'<button class="ghost" id="up">Subir mesmo assim</button>':''}
- ${last?'<button class="go" id="rep2">Ver relatório</button>':'<button class="ghost" id="rep2">Ver relatório</button>'}
+ ${last?'<button class="go" id="rep2">Ver relatório e salvar</button>':'<button class="ghost" id="rep2">Ver relatório</button>'}
  </div>`;
  const up=card.querySelector('#up');if(up)up.onclick=()=>{S.lv++;intro()};
  const ag=card.querySelector('#again');if(ag)ag.onclick=()=>{build();S.phase='play';if(L.type==='flash')startFlash();play()};
@@ -204,11 +208,14 @@ function report(){
  card.innerHTML=`<div class="rep"><span class="lvtag">Relatório da sessão</span>
  <h2>${ok} de ${tot} produções corretas${tot?' · '+Math.round(ok/tot*100)+'%':''}</h2>
  ${rows||'<p class="inst">Ainda não há respostas registradas.</p>'}
- <div class="row"><button class="go" id="cp">Copiar para o prontuário</button>${S.phase==='end'?'':'<button class="ghost" id="back">Voltar ao jogo</button>'}<button class="ghost" id="new">Nova expedição</button></div>
+ <label for="pn2">Paciente</label><input type="text" id="pn2" list="fonoPac2" autocomplete="off" placeholder="Escolha ou digite o paciente" value="${esc(S.paciente)}">${FonoHist.datalist('fonoPac2')}
+ <div class="row"><button class="go" id="sv"${S.saved||!tot?' disabled style="opacity:.55"':''}>${S.saved?'Salvo no histórico ✓':'💾 Salvar no histórico do paciente'}</button><button class="ghost" id="cp">Copiar para o prontuário</button>${S.phase==='end'?'':'<button class="ghost" id="back">Voltar ao jogo</button>'}<button class="ghost" id="new">Nova expedição</button></div>
  <p class="tip" id="cpm"></p></div>`;
  card.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);card.querySelector('#cpm').textContent='Copiado.'}catch(e){card.querySelector('#cpm').textContent='Não foi possível copiar automaticamente. Selecione o texto: '+txt}};
  const b=card.querySelector('#back');if(b)b.onclick=()=>{S.phase==='play'?play():intro()};
- card.querySelector('#new').onclick=()=>{S.lv=0;S.log=[];S.phase='intro';intro()};
+ card.querySelector('#new').onclick=()=>{S.lv=0;S.log=[];S.saved=false;S.phase='intro';intro()};
+ const resumo=ok+'/'+tot+' acertos ('+(tot?Math.round(ok/tot*100):0)+'%) · chegou até: '+LV[Math.min(S.lv,4)].name.split(':')[0]+(S.phase==='end'?' (cume conquistado)':'')+' · '+LV.map((L,k)=>{const a=S.log.filter(x=>x.lv===k);if(!a.length)return'';return L.name.split(':')[0]+' '+a.filter(x=>x.ok).length+'/'+a.length}).filter(Boolean).join(', ')+(S.log.some(x=>!x.ok)?' · Erros: '+S.log.filter(x=>!x.ok).map(x=>x.item).join(', '):'');
+ card.querySelector('#sv').onclick=()=>{if(S.saved||!tot)return;S.paciente=card.querySelector('#pn2').value.trim();const r=FonoHist.salvar(S.paciente,'Escalada do R (fonema /r/)',resumo);card.querySelector('#cpm').textContent=r.msg;if(r.ok){S.saved=true;const b=card.querySelector('#sv');b.textContent='Salvo no histórico ✓';b.disabled=true;b.style.opacity=.55}};
 }
 
 document.addEventListener('keydown',e=>{if(S.phase!=='play')return;const k=e.key.toLowerCase();if(k==='a')judge(true);if(k==='e')judge(false);if(k==='p')judge(null)});

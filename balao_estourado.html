@@ -79,6 +79,7 @@ a.ib{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink
     <a class="ib" href="jogos.html" aria-label="Voltar aos jogos">⬅️ Voltar</a>
     <h1>Balão Estourado</h1>
     <button class="ib" id="skip" aria-label="Sortear outro desafio">Trocar</button>
+    <button class="ib" id="save" aria-label="Salvar desempenho no histórico do paciente">💾 Salvar</button>
     <button class="ib" id="mute" aria-label="Som ligado">Som: sim</button>
     <button class="ib" id="cfg" aria-label="Ajustes do jogo">Ajustes</button>
   </div>
@@ -92,6 +93,10 @@ a.ib{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="panel">
     <h2 id="sh">Ajustes</h2>
+    <h3>Paciente</h3>
+    <div class="row"><input id="pac" list="fonoPac" autocomplete="off" placeholder="Escolha ou digite o paciente" aria-label="Paciente"></div>
+    <div id="pacList"></div>
+    <p class="note">O paciente é o 1º jogador. O desempenho dele é o que vai para o histórico.</p>
     <h3>Jogadores</h3>
     <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="row"><input id="newp" placeholder="Nome do jogador" maxlength="18" aria-label="Nome do novo jogador"><button class="ib" id="addp">Adicionar</button></div>
@@ -117,6 +122,7 @@ a.ib{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink
   </div>
 </div>
 
+<script src="historico_jogos.js"></script>
 <script>
 {
 const CATS=["Nomes de pessoas","Animais","Frutas","Comidas","Coisas de casa","Objetos da escola","Profissões","Cores","Partes do corpo","Roupas e acessórios","Brinquedos","Meios de transporte","Cidades ou países","Coisas da cozinha","Coisas da praia","Esportes","Instrumentos musicais","Coisas que voam","Bebidas","Coisas do banheiro"];
@@ -152,7 +158,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-const S={players:[{name:"Paciente",pops:0},{name:"Fono",pops:0}],idx:0,mode:"som",letters:"faceis",time:"longo",muted:false,sounds:ENC.slice(),prompt:null,color:0,phase:"ready"};
+const S={players:[{name:"Paciente",pops:0},{name:"Fono",pops:0}],idx:0,mode:"som",letters:"faceis",time:"longo",muted:false,sounds:ENC.slice(),prompt:null,color:0,phase:"ready",paciente:"",st:{rodadas:0,falas:0,estouros:0,alvos:[]}};
 
 let t0=0,popAt=0,maxT=0,raf=0,nextTick=0,actx=null;
 
@@ -163,6 +169,18 @@ function bang(){const a=audio();if(!a)return;const n=a.sampleRate*.5,buf=a.creat
 function newPrompt(){
   if(S.mode==="som"){const pool=SOUNDS.filter(x=>S.sounds.includes(x.k));const s=pick(pool.length?pool:SOUNDS);S.prompt={type:"som",k:s.k}}
   else S.prompt={type:"letra",cat:pick(CATS),l:pick(S.letters==="faceis"?EASY:ALL)};
+}
+function alvoTxt(){const p=S.prompt;if(!p)return"";if(p.type==="som"){const s=SOUNDS.find(x=>x.k===p.k);return s?s.t:p.k}return p.cat+" com "+p.l}
+function salvar(){
+  const nome=(S.paciente||"").trim();
+  if(!nome){alert("Escolha o paciente em Ajustes antes de salvar.");openSheet();return}
+  const t=S.st;
+  if(!t.rodadas&&!t.falas){alert("Jogue pelo menos uma rodada antes de salvar.");return}
+  const alvos=[...new Set(t.alvos)].join(", ");
+  const desempenho=t.rodadas+" rodada(s) · "+t.falas+" palavra(s) produzida(s) pelo paciente · balão estourou na vez dele "+t.estouros+" vez(es)"+(alvos?" · Alvos: "+alvos:"")+" · Modo: "+(S.mode==="som"?"sons e encontros":"categoria + letra");
+  const r=FonoHist.salvar(nome,"Balão Estourado",desempenho);
+  alert((r.ok?"✅ ":"⚠️ ")+r.msg);
+  if(r.ok)S.st={rodadas:0,falas:0,estouros:0,alvos:[]};
 }
 function renderPrompt(){
   const p=S.prompt,el=$("prompt");
@@ -213,18 +231,19 @@ function loop(now){
 function start(){
   if(!S.players.length){openSheet();return}
   const [a,b]=TIMES[S.time];maxT=b;popAt=a+Math.random()*(b-a);
-  S.phase="running";t0=performance.now();nextTick=t0;
+  S.phase="running";t0=performance.now();nextTick=t0;S.st.rodadas++;
   renderTurn();renderScore();audio();
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function pop(){
   cancelAnimationFrame(raf);S.phase="popped";
   const p=S.players[S.idx];if(p)p.pops++;
+  if(S.idx===0)S.st.estouros++;S.st.alvos.push(alvoTxt());
   bang();renderStage();renderTurn();renderScore();
 }
 function act(){
   if(S.phase==="ready")start();
-  else if(S.phase==="running"){S.idx=(S.idx+1)%S.players.length;beep(880,.08,.12);renderTurn();renderScore()}
+  else if(S.phase==="running"){if(S.idx===0)S.st.falas++;S.idx=(S.idx+1)%S.players.length;beep(880,.08,.12);renderTurn();renderScore()}
   else{S.color=(S.color+1)%COLORS.length;newPrompt();S.phase="ready";renderAll()}
 }
 $("skip").onclick=()=>{newPrompt();renderPrompt()};
@@ -232,6 +251,7 @@ $("mute").onclick=()=>{S.muted=!S.muted;renderAll()};
 
 function seg(id,opts,val,set){$(id).innerHTML=opts.map(([k,t])=>`<button type="button" aria-pressed="${Array.isArray(val)?val.includes(k):val===k}" data-k="${k}">${esc(t)}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{set(b.dataset.k);renderSheet()})}
 function renderSheet(){
+  $("pac").value=S.paciente;$("pacList").innerHTML=FonoHist.datalist("fonoPac");
   $("plist").innerHTML=S.players.map((p,i)=>`<div class="row"><input data-i="${i}" value="${esc(p.name)}" maxlength="18" aria-label="Nome do jogador ${i+1}"><button class="ib" data-del="${i}" aria-label="Remover ${esc(p.name)}">Remover</button></div>`).join("")||`<p class="note">Adicione pelo menos 2 jogadores.</p>`;
   $("plist").querySelectorAll("input").forEach(x=>x.oninput=()=>{S.players[+x.dataset.i].name=x.value||"Jogador"});
   $("plist").querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{S.players.splice(+x.dataset.del,1);if(S.idx>=S.players.length)S.idx=0;renderSheet()});
@@ -245,6 +265,8 @@ function renderSheet(){
 function openSheet(){if(S.phase==="running"){cancelAnimationFrame(raf);S.phase="ready";renderStage()}renderSheet();$("sheet").classList.add("open");$("newp").focus()}
 function addPlayer(){const v=$("newp").value.trim();if(!v)return;S.players.push({name:v,pops:0});$("newp").value="";renderSheet()}
 $("cfg").onclick=openSheet;
+$("save").onclick=salvar;
+$("pac").oninput=()=>{S.paciente=$("pac").value;const n=S.paciente.trim();if(n){if(!S.players.length)S.players.push({name:n,pops:0});else S.players[0].name=n;$("plist").querySelector('input[data-i="0"]')&&($("plist").querySelector('input[data-i="0"]').value=n)}};
 $("onlyEnc").onclick=()=>{S.sounds=ENC.slice();newPrompt();renderSheet()};
 $("allS").onclick=()=>{S.sounds=SOUNDS.map(x=>x.k);newPrompt();renderSheet()};
 $("addp").onclick=addPlayer;
