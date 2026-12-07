@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anamnese Fonoaudiológica – Adulto - FonoTech</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .pagina-doc { max-width: 850px; margin: 30px auto; background: #fff; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #222; }
+        .cabecalho { border-bottom: 1.5px solid #1e293b; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; table-layout: fixed; }
+        .tabela-info th, .tabela-info td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; vertical-align: top; word-wrap: break-word; }
+        .tabela-info th { background-color: #f8fafc; color: #334155; font-weight: 600; }
+        .tabela-info thead th { background: #e7f1fb; }
+        .tabela-info input, .tabela-info textarea, .tabela-info select { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; box-sizing: border-box; color: #1e293b; }
+        .tabela-info textarea { resize: vertical; min-height: 34px; line-height: 1.45; }
+        .tabela-info select { cursor: pointer; }
+        .tabela-info td:focus-within { background: #f8fbff; }
+        .secao-titulo { background-color: #f1f5f9; color: #0f766e; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border: 1px solid #e2e8f0; border-left: 4px solid #0f766e; margin-top: 25px; margin-bottom: 10px; }
+        .sub-titulo { font-size: 13px; font-weight: 700; color: #334155; margin: 14px 0 6px; }
+        .status-salvamento { font-size: 12px; color: #15803d; font-weight: 600; background: #dcfce7; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+        .sim { color: #b45309; font-weight: 700; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; padding: 0 !important; }
+            .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 0 !important; }
+            .tabela-info select { -webkit-appearance: none; appearance: none; }
+            tr { page-break-inside: avoid; }
+        }
+    </style>
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#581C23">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="fichas.js"></script>
+</head>
+<body>
+    <div class="no-print" style="max-width: 850px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
+        <a href="anamneses.html"><button style="padding: 8px 16px; background: #64748b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
+        <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
+    </div>
+
+    <div class="pagina-doc">
+        <div class="cabecalho">
+            <div><strong>FICHA DE ANAMNESE</strong><br><span style="font-size:12px; color:#64748b;">Fonoaudiológica – Adulto</span></div>
+            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
+        </div>
+        <div id="formulario"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
+            <button type="button" onclick="limparFormulario()" style="background: #fee2e2; color: #b91c1c; padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🗑️ Limpar ficha</button>
+            <button type="button" onclick="window.print()" style="background: #1e293b; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ Imprimir / Salvar PDF</button>
+        </div>
+    </div>
+
+    <script>
+    // Estrutura da anamnese (modelo da Ingrid Cruz)
+    // d: [rótulo, resposta]    s: [pergunta, Sim/Não, observações]
+    const SECOES = [
+        { t: '1. Identificação e queixa', blocos: [
+            { tipo: 'd', cab: ['Dado', 'Resposta'], itens: [
+                'Nome completo', 'Data de nascimento / idade', 'Sexo / gênero', 'Estado civil', 'Escolaridade',
+                'Profissão / ocupação atual', 'Uso profissional da voz (professor, cantor, operador de telemarketing etc.)',
+                'Lateralidade (destro, canhoto, ambidestro)', 'Telefone / e-mail', 'Endereço', 'Contato de emergência / acompanhante',
+                'Encaminhado por', 'Data da avaliação', 'Avaliador(a)'] },
+            { tipo: 'd', cab: ['Queixa', 'Resposta'], longo: true, itens: [
+                'Qual é a queixa principal, nas palavras do paciente?', 'Quando e como começou (súbito ou gradual)?',
+                'Há algum fator que piora ou melhora?', 'Como a queixa afeta o trabalho, a vida social e a família?',
+                'Já fez fonoterapia antes? Quando, por quanto tempo e com que resultado?', 'O que espera do atendimento fonoaudiológico?'] }
+        ]},
+        { t: '2. Saúde geral e hábitos', blocos: [
+            { tipo: 's', itens: [
+                'Hipertensão, diabetes ou doença cardíaca?', 'AVC, traumatismo craniano ou doença neurológica (Parkinson, ELA, esclerose múltipla, demência)?',
+                'Problemas respiratórios (asma, rinite, sinusite, DPOC)?', 'Refluxo gastroesofágico ou laringofaríngeo (azia, pigarro, gosto amargo)?',
+                'Alterações hormonais ou de tireoide?', 'Cirurgias anteriores (cabeça, pescoço, tórax, intubação)?', 'Radioterapia ou quimioterapia?',
+                'Internações recentes?', 'Transtornos de ansiedade, depressão ou outros quadros emocionais?', 'Alterações do sono (ronco, apneia, insônia)?',
+                'Uso de medicamentos contínuos? Quais?', 'Alergias?', 'Tabagismo (tipo, quantidade por dia, há quanto tempo)?',
+                'Consumo de bebida alcoólica (frequência)?', 'Uso de outras substâncias?', 'Pratica atividade física? Qual e com que frequência?'] },
+            { tipo: 'd', cab: ['Hábito', 'Resposta'], itens: [
+                'Quantidade de água ingerida por dia', 'Consumo de café, chá preto ou refrigerante', 'Horas de sono por noite',
+                'Exames recentes (audiometria, nasofibroscopia, videolaringoscopia, imagem)', 'Outros profissionais que acompanham o caso'] }
+        ]},
+        { t: '3. Motricidade orofacial', blocos: [
+            { tipo: 's', sub: 'Respiração', itens: [
+                'Respira mais pela boca durante o dia?', 'Dorme de boca aberta ou baba no travesseiro?', 'Acorda com boca seca ou garganta irritada?',
+                'Tem nariz entupido com frequência?', 'Ronca ou tem pausas respiratórias durante o sono?'] },
+            { tipo: 's', sub: 'Mastigação', itens: [
+                'Mastiga dos dois lados? Se não, de qual lado prefere?', 'Mastiga de boca aberta ou faz ruído?', 'Come muito rápido ou muito devagar?',
+                'Evita alimentos duros ou fibrosos (carne, pão, frutas cruas)?', 'Sente dor ou cansaço na face ao mastigar?'] },
+            { tipo: 's', sub: 'Deglutição', itens: [
+                'Engasga ou tosse ao comer ou beber? Com qual consistência (líquido, pastoso, sólido)?', 'Sente o alimento parado na garganta?',
+                'Precisa de líquido para engolir alimentos sólidos?', 'Sobra alimento na boca após engolir?',
+                'Teve perda de peso não intencional ou pneumonias recentes?', 'Tem dor ao engolir?', 'Faz uso de sonda ou dieta modificada?'] },
+            { tipo: 's', sub: 'Articulação temporomandibular (ATM) e dentição', itens: [
+                'Sente dor, estalo ou travamento na ATM ao abrir a boca?', 'Range ou aperta os dentes (bruxismo diurno ou noturno)?',
+                'Tem dores de cabeça frequentes ou dor no ouvido sem causa otológica?', 'Usa prótese dentária, aparelho ortodôntico ou placa? Está bem adaptada?',
+                'Teve perdas dentárias ou faz tratamento odontológico atual?'] },
+            { tipo: 's', sub: 'Hábitos orais e estética facial', itens: [
+                'Rói unhas, morde lábios, bochechas ou objetos (caneta)?', 'Apoia a mão no rosto com frequência?',
+                'Tem queixa estética facial (flacidez, assimetria, sorriso)?', 'Teve paralisia facial? Quando e de que lado?',
+                'Sente alteração de sensibilidade ou paladar?'] }
+        ]},
+        { t: '4. Voz', blocos: [
+            { tipo: 's', sub: 'Sintomas vocais', itens: [
+                'A voz fica rouca, soprosa ou áspera?', 'A voz falha ou some durante a fala?', 'Sente cansaço ao falar ou a voz piora ao fim do dia?',
+                'Tem dificuldade para falar alto ou ser ouvido em ambiente ruidoso?', 'Perdeu notas agudas ou graves (se canta)?',
+                'Sente dor, ardor, aperto ou bola na garganta ao falar?', 'Pigarreia ou tosse com frequência?', 'Sente falta de ar ao falar frases longas?',
+                'A voz é melhor pela manhã ou à noite?', 'Já teve diagnóstico laríngeo (nódulo, pólipo, cisto, edema, paralisia de prega vocal)?'] },
+            { tipo: 'd', sub: 'Uso e demanda vocal', cab: ['Pergunta', 'Resposta'], longo: true, itens: [
+                'Quantas horas por dia usa a voz no trabalho?', 'Em que ambiente fala (ruído, sala grande, ar-condicionado, poeira)?',
+                'Usa microfone ou amplificação?', 'Fala alto, rápido ou muito tempo sem pausas?', 'Grita, imita vozes ou fala por cima do ruído com frequência?',
+                'Canta? Que estilo, com que frequência, tem formação vocal?', 'Faz aquecimento e desaquecimento vocal?',
+                'Já se afastou do trabalho por problema de voz?', 'Como se sente em relação à própria voz (incômodo, vergonha, indiferença)?',
+                'Outras pessoas comentam sobre sua voz? O que dizem?'] }
+        ]},
+        { t: '5. Linguagem, fala, audição e cognição', blocos: [
+            { tipo: 's', sub: 'Linguagem oral', itens: [
+                'Tem dificuldade para encontrar palavras ou nomear objetos e pessoas?', 'Troca palavras por outras ou usa "coisa", "negócio" com frequência?',
+                'Tem dificuldade para entender o que os outros dizem?', 'Perde o fio da conversa ou tem dificuldade para organizar o que quer dizer?',
+                'Tem dificuldade para entender piadas, ironias ou frases de duplo sentido?', 'A dificuldade de linguagem surgiu após algum evento (AVC, trauma, cirurgia)?'] },
+            { tipo: 's', sub: 'Leitura e escrita', itens: [
+                'Lê e escreve com autonomia?', 'Notou piora na leitura, na escrita ou na compreensão de textos?', 'Teve dificuldade escolar na infância?'] },
+            { tipo: 's', sub: 'Fala e fluência', itens: [
+                'Troca, omite ou distorce sons da fala?', 'A fala ficou arrastada, lenta ou pouco clara?',
+                'Gagueja (repetições, bloqueios, prolongamentos)? Desde quando?', 'Há situações em que a gagueira piora (telefone, falar em público)?',
+                'Evita palavras ou situações de fala?'] },
+            { tipo: 's', sub: 'Audição', itens: [
+                'Sente que ouve menos de um ou dos dois ouvidos?', 'Pede para repetirem com frequência ou aumenta o volume da TV?',
+                'Tem zumbido, tontura ou sensação de ouvido tampado?', 'Tem dificuldade para entender fala em ambiente ruidoso?',
+                'Já teve exposição a ruído intenso (trabalho, música alta)?', 'Usa aparelho auditivo? Desde quando?'] },
+            { tipo: 's', sub: 'Cognição e comunicação no dia a dia', itens: [
+                'Tem esquecimentos que atrapalham a rotina?', 'Tem dificuldade de atenção ou concentração?',
+                'A família percebeu mudanças na forma de se comunicar?', 'A dificuldade de comunicação limita atividades sociais ou o trabalho?'] }
+        ]},
+        { t: '6. Observações e conduta', blocos: [
+            { tipo: 'd', cab: ['Item', 'Registro'], longo: true, itens: [
+                'Observações do avaliador durante a entrevista (postura, respiração, qualidade vocal, fala e linguagem)',
+                'Hipótese fonoaudiológica inicial', 'Avaliações complementares a realizar',
+                'Encaminhamentos (otorrino, neurologista, dentista, psicólogo, outros)', 'Conduta / plano terapêutico inicial', 'Frequência sugerida das sessões'] }
+        ]}
+    ];
+
+    // Monta o formulário. Os ids seguem a posição de cada pergunta (s1_b0_i3 etc.).
+    (function montar() {
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        let h = '';
+        SECOES.forEach((sec, si) => {
+            h += `<div class="secao-titulo">${esc(sec.t)}</div>`;
+            sec.blocos.forEach((b, bi) => {
+                if (b.sub) h += `<div class="sub-titulo">${esc(b.sub)}</div>`;
+                const id = i => `s${si}_b${bi}_i${i}`;
+                if (b.tipo === 'd') {
+                    h += `<table class="tabela-info"><colgroup><col style="width:42%"><col></colgroup><thead><tr><th>${esc(b.cab[0])}</th><th>${esc(b.cab[1])}</th></tr></thead><tbody>`;
+                    b.itens.forEach((p, i) => {
+                        const campoId = si === 0 && bi === 0 && i === 0 ? 'ad_nome' : id(i);
+                        h += `<tr><th>${esc(p)}</th><td>${b.longo ? `<textarea class="salvavel" id="${campoId}" rows="2"></textarea>` : `<input type="text" class="salvavel" id="${campoId}">`}</td></tr>`;
+                    });
+                } else {
+                    h += `<table class="tabela-info"><colgroup><col style="width:52%"><col style="width:14%"><col></colgroup><thead><tr><th>Pergunta</th><th>Sim/Não</th><th>Observações</th></tr></thead><tbody>`;
+                    b.itens.forEach((p, i) => {
+                        h += `<tr><th>${esc(p)}</th><td><select class="salvavel simnao" id="${id(i)}_sn"><option value=""></option><option>Sim</option><option>Não</option><option>Às vezes</option></select></td><td><textarea class="salvavel" id="${id(i)}_obs" rows="1"></textarea></td></tr>`;
+                    });
+                }
+                h += '</tbody></table>';
+            });
+        });
+        document.getElementById('formulario').innerHTML = h;
+    })();
+
+    // Uma ficha por paciente (fichas.js)
+    const CHAVE_STORAGE = FonoFicha.chave({ base: "anamnese_adulto_dados", campoNome: "ad_nome" });
+
+    function marcarSim() {
+        document.querySelectorAll('select.simnao').forEach(s => s.classList.toggle('sim', s.value === 'Sim'));
+    }
+    function salvarDados() {
+        const dados = {};
+        document.querySelectorAll('.salvavel').forEach(el => { dados[el.id] = el.value; });
+        localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
+        const status = document.getElementById('statusAutoSave');
+        status.innerText = "💾 Salvo automaticamente";
+        setTimeout(() => { status.innerText = "💾 Salvamento automático ativo"; }, 2000);
+    }
+    function carregarDados() {
+        let dados = null;
+        try { dados = JSON.parse(localStorage.getItem(CHAVE_STORAGE)); } catch (e) { }
+        if (!dados) return;
+        for (const id in dados) { const el = document.getElementById(id); if (el) el.value = dados[id]; }
+        marcarSim();
+    }
+    function limparFormulario() {
+        if (confirm("Deseja realmente limpar todos os dados preenchidos desta anamnese?")) {
+            localStorage.removeItem(CHAVE_STORAGE);
+            location.reload();
+        }
+    }
+    document.getElementById('formulario').addEventListener('input', e => {
+        if (e.target.id === 'ad_nome' && localStorage.getItem(CHAVE_STORAGE) === null) return;
+        marcarSim(); salvarDados();
+    });
+    document.getElementById('formulario').addEventListener('change', () => { marcarSim(); salvarDados(); });
+    // a data da avaliação começa com hoje
+    window.addEventListener('load', () => {
+        carregarDados();
+        const dataAval = document.getElementById('s0_b0_i12');
+        if (dataAval && !dataAval.value) dataAval.value = new Date().toLocaleDateString('pt-BR');
+        const aval = document.getElementById('s0_b0_i13');
+        if (aval && !aval.value) aval.value = 'Ingrid Cruz – CRFa 8-13571';
+    });
+    </script>
+</body>
+</html>

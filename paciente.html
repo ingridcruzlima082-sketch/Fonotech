@@ -96,6 +96,7 @@
         // Fichas com uma ficha por paciente (anamnese e protocolos)
         const FICHAS = [
             { nome: 'Anamnese de Linguagem Infantil', pag: 'anamnese_linguagem_infantil.html', base: 'anamnese_linguagem_infantil_dados', icone: '👶' },
+            { nome: 'Anamnese – Adulto', pag: 'anamnese_adulto.html', base: 'anamnese_adulto_dados', icone: '🧑' },
             { nome: 'Protocolo MBGR', pag: 'protocolo_mbgr.html', base: 'ficha_mbgr_simplificado_v1', icone: '📐' },
             { nome: 'ABFW Vocabulário', pag: 'protocolo_abfw_vocabulario.html', base: 'ficha_abfw_vocabulario_dados_v4', icone: '📖' },
             { nome: 'Protocolo PROC Detalhado', pag: 'protocolo_proc.html', base: 'ficha_protocolo_proc_v2', icone: '📑' },
@@ -201,6 +202,7 @@
                 <div class="acoes">
                     <a class="btn" href="jogos.html">🎮 Jogar com ${esc(nome.split(' ')[0])}</a>
                     <a class="btn sec" href="devolutiva.html?paciente=${p}">🧾 Gerar devolutiva</a>
+                    <a class="btn claro" href="prancha.html?paciente=${p}">🗣️ Prancha de comunicação</a>
                     <a class="btn claro" href="evolucoes.html">📈 Evoluções</a>
                     <button class="btn claro" type="button" onclick="window.print()">🖨️ Imprimir ficha</button>
                 </div>
