@@ -72,6 +72,7 @@ a.ib{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
 </head>
 <body>
 <div class="app">
@@ -277,6 +278,7 @@ $("sheet").onclick=e=>{if(e.target.id==="sheet")$("close").click()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))$("close").click()});
 
 S.prompt={type:"som",k:"PR"};
+if(window.FonoAtual&&FonoAtual.get()){S.paciente=FonoAtual.get();S.players[0].name=S.paciente}
 renderAll();
 }
 </script>

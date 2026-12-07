@@ -61,6 +61,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
 </head>
 <body>
     <div class="voltar no-print"><a href="index.html"><button type="button">⬅️ Voltar ao Menu Principal</button></a></div>
@@ -297,8 +298,9 @@
             window.print();
             document.title = ant;
         };
-        const p = new URLSearchParams(location.search).get('paciente');
-        if (p && lista.includes(p)) { $('selPaciente').value = p; gerar(); }
+        const p = new URLSearchParams(location.search).get('paciente') || (window.FonoAtual && FonoAtual.get());
+        const pAch = p && lista.find(n => n.toLowerCase() === p.trim().toLowerCase());
+        if (pAch) { $('selPaciente').value = pAch; gerar(); }
     }
     </script>
 </body>

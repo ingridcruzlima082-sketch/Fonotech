@@ -106,6 +106,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
 </head>
 <body>
     <div class="container-hub">
@@ -113,6 +114,15 @@
         <div class="cabecalho-hub">
             <h1>FonoTech</h1>
             <p>Painel Clínico Geral &bull; Gestão, Anamneses, Avaliações e Jogos Fonoaudiológicos</p>
+        </div>
+
+        <!-- PACIENTES -->
+        <div class="secao-grid">
+            <h2>Pacientes</h2>
+            <div class="botoes-grid">
+                <a href="paciente.html"><button type="button">👤 Ficha do Paciente (tudo num lugar só)</button></a>
+                <a href="pacientes.html"><button type="button">👥 Cadastro de Pacientes</button></a>
+            </div>
         </div>
 
         <!-- MÓDULO DE ANAMNESES -->

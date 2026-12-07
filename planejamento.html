@@ -14,6 +14,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
 </head>
 
 <body>
@@ -196,6 +197,35 @@ Fernandes FDM. PROC: Protocolo de Observação Comportamental – avaliação de
 
         // Carrega as metas padrão ao iniciar
         carregarTabelaMetas(metasPadrao);
+
+        // Se o paciente já tem planejamento salvo, carrega ao informar o nome
+        let planejamentoCarregado = '';
+        function carregarPlanejamentoSalvo() {
+            const nome = document.getElementById("nomePaciente").value.trim();
+            if (!nome || nome.toLowerCase() === planejamentoCarregado) return;
+            let salvo = null;
+            try { salvo = JSON.parse(localStorage.getItem("planejamento_" + nome.toLowerCase())); } catch (e) { }
+            if (!salvo) return;
+            planejamentoCarregado = nome.toLowerCase();
+            ["idadePaciente", "dataNascimento", "diagnostico", "validadeDoc", "historiaClinica", "procedimentos", "conclusao", "referencias", "dataDevolutiva", "responsavelDevolutiva"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el && salvo[id] !== undefined) el.value = salvo[id];
+            });
+            if (Array.isArray(salvo.metas) && salvo.metas.length) {
+                carregarTabelaMetas(salvo.metas.map(() => ({ objetivo: "", atividade: "", material: "" })));
+                document.querySelectorAll("#corpoTabelaMetas tr").forEach((tr, i) => {
+                    const t = tr.querySelectorAll("textarea"), m = salvo.metas[i] || {};
+                    t[0].value = m.objetivo || ""; t[1].value = m.atividade || ""; t[2].value = m.material || "";
+                });
+            }
+            const aviso = document.createElement("div");
+            aviso.className = "no-print";
+            aviso.style.cssText = "background:#CDD98D;color:#581C23;border-radius:10px;padding:8px 12px;margin:8px 0;font-weight:600";
+            aviso.textContent = "📂 Planejamento salvo de " + nome + " carregado (" + (salvo.dataSalvo || "") + "). Edite e salve de novo para atualizar.";
+            document.getElementById("nomePaciente").insertAdjacentElement("afterend", aviso);
+        }
+        document.getElementById("nomePaciente").addEventListener("change", carregarPlanejamentoSalvo);
+        document.getElementById("nomePaciente").addEventListener("input", () => { clearTimeout(window._tPlan); window._tPlan = setTimeout(carregarPlanejamentoSalvo, 600); });
 
         function salvarPlanejamento() {
             let nome = document.getElementById("nomePaciente").value.trim();

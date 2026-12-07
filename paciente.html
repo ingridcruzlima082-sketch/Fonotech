@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ficha do Paciente - FonoTech</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FFCFE2 !important; font-family: 'Lora', serif !important; color: #581C23 !important; margin: 0; padding: 20px; }
+        h1, h2 { font-family: 'Playfair Display', serif !important; color: #581C23; }
+        .wrap { max-width: 1000px; margin: 0 auto; }
+        .card { background: #FFFDF9; border: 2px solid #CDD98D; border-radius: 18px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 8px 30px rgba(88, 28, 35, 0.06); }
+        .card h2 { margin: 0 0 12px; font-size: 21px; border-bottom: 2px solid #CDD98D; padding-bottom: 6px; }
+        .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .topo h1 { margin: 0; font-size: 32px; }
+        .meta { color: #713f12; font-size: 15px; margin-top: 6px; line-height: 1.6; }
+        .num { display: flex; gap: 12px; flex-wrap: wrap; }
+        .num div { background: #fff6fa; border: 1.5px solid #f3c6d8; border-radius: 14px; padding: 10px 16px; min-width: 120px; text-align: center; }
+        .num b { display: block; font-size: 26px; font-family: 'Playfair Display', serif; }
+        .num span { font-size: 13px; }
+        .acoes { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 14px; border: 0; font: 600 15px 'Lora', serif; cursor: pointer; text-decoration: none; background: #581C23; color: #FFFDF9 !important; }
+        .btn.sec { background: #CDD98D; color: #581C23 !important; }
+        .btn.claro { background: #fff; border: 1.5px solid #CDD98D; color: #581C23 !important; }
+        table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee3c7; vertical-align: top; }
+        th { background: #f7f3e6; font-weight: 600; }
+        .seta-up { color: #1f9d55; font-weight: 700; }
+        .seta-down { color: #d64545; font-weight: 700; }
+        .seta-eq { color: #8a7a55; font-weight: 700; }
+        .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+        .ficha { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #CDD98D; background: #fff; text-decoration: none; color: #581C23; font-weight: 600; font-size: 14.5px; }
+        .ficha:hover { background: #F33F0A; color: #fff; border-color: #F33F0A; }
+        .ficha small { display: block; font-weight: 400; font-size: 12.5px; opacity: .8; }
+        .vazio { font-style: italic; color: #8a6a55; }
+        .lista-pac { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+        .lista-pac a { padding: 14px 16px; border-radius: 14px; background: #CDD98D; color: #581C23; text-decoration: none; font-weight: 600; }
+        .lista-pac a:hover { background: #F33F0A; color: #fff; }
+        .busca { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #CDD98D; font-size: 16px; width: 100%; max-width: 360px; margin-bottom: 14px; }
+        .voltar { display: inline-block; margin-bottom: 12px; }
+        .voltar button { padding: 10px 20px; background: #E4D4F2; color: #432c59; border-radius: 12px; border: 0; cursor: pointer; }
+        .so-impressao { display: none; }
+        @media print {
+            body { background: #fff !important; padding: 0; }
+            .no-print, #seloPaciente { display: none !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            .so-impressao { display: block; }
+        }
+    </style>
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#581C23">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+</head>
+<body>
+    <div class="wrap">
+        <div class="voltar no-print"><a href="index.html"><button type="button">⬅️ Voltar ao Menu Principal</button></a></div>
+        <div id="app"></div>
+    </div>
+
+    <script>
+    {
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+        const dataBR = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+        const pct = t => { const m = String(t || '').match(/(\d+)\s*(?:\/|de)\s*(\d+)/); return m && +m[2] > 0 && +m[1] <= +m[2] ? Math.round(+m[1] / +m[2] * 100) : null; };
+        const enc = encodeURIComponent;
+
+        const cadastro = (ler('fonotech_pacientes') || []).filter(p => p && p.nome);
+        function todosOsNomes() {
+            const m = new Map();
+            cadastro.forEach(p => m.set(p.nome.trim().toLowerCase(), p.nome.trim()));
+            (ler('fonotech_historico_jogos') || []).forEach(h => h && h.paciente && !m.has(h.paciente.trim().toLowerCase()) && m.set(h.paciente.trim().toLowerCase(), h.paciente.trim()));
+            return [...m.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        }
+
+        // Fichas com uma ficha por paciente (anamnese e protocolos)
+        const FICHAS = [
+            { nome: 'Anamnese de Linguagem Infantil', pag: 'anamnese_linguagem_infantil.html', base: 'anamnese_linguagem_infantil_dados', icone: '👶' },
+            { nome: 'Protocolo MBGR', pag: 'protocolo_mbgr.html', base: 'ficha_mbgr_simplificado_v1', icone: '📐' },
+            { nome: 'ABFW Vocabulário', pag: 'protocolo_abfw_vocabulario.html', base: 'ficha_abfw_vocabulario_dados_v4', icone: '📖' },
+            { nome: 'Protocolo PROC Detalhado', pag: 'protocolo_proc.html', base: 'ficha_protocolo_proc_v2', icone: '📑' }
+        ];
+        // Testes que registram no histórico
+        const TESTES = [
+            { nome: 'Teste ABFW', pag: 'abfw.html', busca: /^ABFW/i, icone: '🗣️' },
+            { nome: 'Teste CONFIAS', pag: 'confias.html', busca: /CONFIAS/i, icone: '🧩' },
+            { nome: 'Protocolo PROC (observação)', pag: 'proc.html', busca: /^PROC/i, icone: '📝' }
+        ];
+        const OUTRAS = [
+            ['avaliacao_linguagem.html', '💬 Linguagem'], ['avaliacao_voz.html', '🎶 Voz'], ['avaliacao_gagueira.html', '🗣️ Gagueira'],
+            ['avaliacao_mo.html', '💪 Motricidade Orofacial'], ['avaliacao_disfagia.html', '🥣 Disfagia'], ['avaliacao_afasia.html', '🧠 Afasia']
+        ];
+        const ehAvaliacao = j => /ABFW|PROC|CONFIAS|MBGR|protocolo|avalia/i.test(j || '');
+
+        function escolher() {
+            const nomes = todosOsNomes();
+            $('app').innerHTML = `<div class="card">
+                <h1 style="margin:0 0 6px">👤 Ficha do Paciente</h1>
+                <p>Escolha o paciente para ver tudo dele num lugar só.</p>
+                <input class="busca" id="busca" placeholder="🔎 Buscar paciente…" autocomplete="off">
+                <div class="lista-pac" id="listaPac">${nomes.map(n => `<a href="paciente.html?paciente=${enc(n)}">${esc(n)}</a>`).join('') || '<p class="vazio">Nenhum paciente cadastrado ainda.</p>'}</div>
+                <p style="margin-top:16px"><a class="btn sec" href="pacientes.html">➕ Cadastrar paciente</a></p>
+            </div>`;
+            $('busca').oninput = () => {
+                const q = $('busca').value.toLowerCase();
+                $('listaPac').querySelectorAll('a').forEach(a => a.style.display = a.textContent.toLowerCase().includes(q) ? '' : 'none');
+            };
+        }
+
+        function ficha(nomeParam) {
+            const k = nomeParam.trim().toLowerCase();
+            const cad = cadastro.find(p => p.nome.trim().toLowerCase() === k) || {};
+            const nome = cad.nome ? cad.nome.trim() : nomeParam.trim();
+            FonoAtual.set(nome);
+            document.title = nome + ' - Ficha do Paciente';
+            const plano = ler('planejamento_' + k) || {};
+
+            // histórico (Relatórios) + registros que só existem em Evoluções
+            let hist = (ler('historico_' + k) || []).filter(Boolean);
+            const vistos = new Set(hist.map(h => (h.jogo || '') + '|' + (h.pontuacao || '') + '|' + (h.data || '')));
+            (ler('fonotech_historico_jogos') || []).filter(h => h && h.paciente && h.paciente.trim().toLowerCase() === k).forEach(h => {
+                const c = (h.atividade || '') + '|' + (h.desempenho || '') + '|' + (h.data || '');
+                if (!vistos.has(c)) { vistos.add(c); hist.push({ jogo: h.atividade, pontuacao: h.desempenho, data: h.data }); }
+            });
+            hist = hist.map((h, i) => ({ ...h, _i: i, _d: dataBR(h.data) })).sort((a, b) => ((a._d || 0) - (b._d || 0)) || (a._i - b._i));
+
+            const dias = [...new Set(hist.map(h => h.data).filter(Boolean))];
+            const ultimo = hist.length ? hist[hist.length - 1].data : '';
+
+            // resumo por jogo
+            const grupos = new Map();
+            hist.filter(h => !ehAvaliacao(h.jogo)).forEach(h => { const n = h.jogo || 'Atividade'; if (!grupos.has(n)) grupos.set(n, []); grupos.get(n).push(h); });
+            const resumo = [...grupos.entries()].map(([n, regs]) => {
+                const ps = regs.map(r => pct(r.pontuacao)).filter(p => p !== null);
+                let seta = '';
+                if (ps.length >= 2) {
+                    const d = ps[ps.length - 1] - ps[ps.length - 2];
+                    seta = d > 0 ? `<span class="seta-up">▲ +${d}</span>` : d < 0 ? `<span class="seta-down">▼ ${d}</span>` : '<span class="seta-eq">● =</span>';
+                }
+                return { n, regs, ultimaPct: ps.length ? ps[ps.length - 1] + '%' : '—', seta, ultima: regs[regs.length - 1] };
+            }).sort((a, b) => (dataBR(b.ultima.data) || 0) - (dataBR(a.ultima.data) || 0));
+
+            const metas = (plano.metas || []).filter(m => m && (m.objetivo || m.atividade));
+            const p = enc(nome);
+
+            const fichasHTML = FICHAS.map(f => {
+                const tem = localStorage.getItem(f.base + '__' + k) !== null;
+                return `<a class="ficha" href="${f.pag}?paciente=${p}">${tem ? '✅' : '⬜'} ${f.icone} <span>${esc(f.nome)}<small>${tem ? 'Preenchida · abrir' : 'Não preenchida · começar'}</small></span></a>`;
+            }).join('') + TESTES.map(t => {
+                const regs = hist.filter(h => t.busca.test(h.jogo || ''));
+                return `<a class="ficha" href="${t.pag}">${regs.length ? '✅' : '⬜'} ${t.icone} <span>${esc(t.nome)}<small>${regs.length ? 'Registrado em ' + esc(regs[regs.length - 1].data) : 'Sem registro'}</small></span></a>`;
+            }).join('');
+
+            $('app').innerHTML = `
+            <div class="card">
+                <div class="topo">
+                    <div>
+                        <h1>👤 ${esc(nome)}</h1>
+                        <div class="meta">
+                            ${cad.queixa ? `<strong>Queixa:</strong> ${esc(cad.queixa)}<br>` : ''}
+                            ${plano.diagnostico ? `<strong>Hipótese diagnóstica:</strong> ${esc(plano.diagnostico)}<br>` : ''}
+                            ${!cad.nome ? '<span class="vazio">Paciente não está no cadastro. </span><a href="pacientes.html">Cadastrar</a>' : ''}
+                        </div>
+                    </div>
+                    <div class="num">
+                        <div><b>${dias.length}</b><span>dia(s) com registro</span></div>
+                        <div><b>${hist.length}</b><span>atividade(s)</span></div>
+                        <div><b style="font-size:18px;line-height:1.9">${esc(ultimo || '—')}</b><span>último registro</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card no-print">
+                <h2>Ações</h2>
+                <div class="acoes">
+                    <a class="btn" href="jogos.html">🎮 Jogar com ${esc(nome.split(' ')[0])}</a>
+                    <a class="btn sec" href="devolutiva.html?paciente=${p}">🧾 Gerar devolutiva</a>
+                    <a class="btn claro" href="evolucoes.html">📈 Evoluções</a>
+                    <button class="btn claro" type="button" onclick="window.print()">🖨️ Imprimir ficha</button>
+                </div>
+                <p style="font-size:13px;margin:10px 0 0">Enquanto esta aba estiver aberta, o nome de <strong>${esc(nome)}</strong> é preenchido sozinho nos jogos, avaliações e documentos. Para encerrar, toque no ✕ do selo 👤 no canto da tela.</p>
+            </div>
+
+            <div class="card">
+                <h2>Resumo dos jogos e treinos</h2>
+                ${resumo.length ? `<table><tr><th>Atividade</th><th>Sessões</th><th>Último resultado</th><th>Variação</th><th>Data</th></tr>
+                    ${resumo.map(r => `<tr><td>${esc(r.n)}</td><td>${r.regs.length}</td><td><strong>${r.ultimaPct}</strong><br><small>${esc(r.ultima.pontuacao)}</small></td><td>${r.seta || '—'}</td><td>${esc(r.ultima.data)}</td></tr>`).join('')}
+                </table><p style="font-size:12.5px;margin:8px 0 0">Variação: diferença em pontos percentuais entre as duas últimas sessões do mesmo jogo.</p>` : '<p class="vazio">Nenhum jogo registrado ainda.</p>'}
+            </div>
+
+            <div class="card">
+                <h2>Avaliações e fichas</h2>
+                <div class="fichas">${fichasHTML}</div>
+                <p style="font-size:13px;margin:12px 0 6px"><strong>Outras avaliações:</strong> ${OUTRAS.map(([h, t]) => `<a href="${h}" style="color:#581C23">${t}</a>`).join(' · ')}</p>
+            </div>
+
+            <div class="card">
+                <h2>Planejamento terapêutico</h2>
+                ${metas.length ? `<table><tr><th>Objetivo</th><th>Atividade</th><th>Material</th></tr>${metas.map(m => `<tr><td>${esc(m.objetivo)}</td><td>${esc(m.atividade)}</td><td>${esc(m.material)}</td></tr>`).join('')}</table>
+                    <p style="font-size:13px;margin:8px 0 0">Salvo em ${esc(plano.dataSalvo || '—')}. ${plano.validadeDoc ? 'Validade: ' + esc(plano.validadeDoc) + '.' : ''}</p>`
+                    : '<p class="vazio">Nenhum planejamento salvo para este paciente.</p>'}
+                <p class="no-print" style="margin:10px 0 0"><a class="btn claro" href="planejamento.html">📅 ${metas.length ? 'Abrir / editar planejamento' : 'Criar planejamento'}</a></p>
+            </div>
+
+            <div class="card">
+                <h2>Histórico completo</h2>
+                ${hist.length ? `<table><tr><th style="width:110px">Data</th><th>Atividade</th><th>Resultado</th></tr>
+                    ${hist.slice().reverse().map(h => `<tr><td>${esc(h.data || '—')}</td><td>${esc(h.jogo)}</td><td>${esc(h.pontuacao)}</td></tr>`).join('')}</table>`
+                    : '<p class="vazio">Nenhuma atividade registrada ainda.</p>'}
+            </div>
+            <p class="so-impressao" style="font-size:12px">Impresso em ${new Date().toLocaleDateString('pt-BR')} · FonoTech</p>`;
+        }
+
+        const nomeURL = new URLSearchParams(location.search).get('paciente');
+        if (nomeURL) ficha(nomeURL); else escolher();
+    }
+    </script>
+</body>
+</html>

@@ -78,6 +78,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
 </head>
 <body>
     <div class="no-print" style="max-width: 950px; margin: 0 auto 20px auto;">
@@ -166,6 +167,7 @@
                         <td>${p.responsavel || '-'}</td>
                         <td>${p.contacto || '-'}</td>
                         <td>
+                            <a href="paciente.html?paciente=${encodeURIComponent(p.nome)}" style="display:inline-block;background: #581C23; color: white; padding: 6px 12px; border-radius: 8px; font-family: 'Lora', serif; font-size: 13px; text-decoration:none; margin-right:6px;">👤 Abrir ficha</a>
                             <button onclick="removerPaciente(${index})" style="background: #F33F0A; color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: 'Lora', serif; font-size: 13px;">Excluir</button>
                         </td>
                     </tr>
