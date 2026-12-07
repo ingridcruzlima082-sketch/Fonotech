@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relatório de Devolutiva - FonoTech</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: #FFCFE2 !important; font-family: Arial, Helvetica, sans-serif !important; color: #1f1f1f !important; margin: 0; padding: 20px; }
+        .painel { max-width: 860px; margin: 0 auto 18px; background: #FFFDF9; border: 2px solid #CDD98D; border-radius: 18px; padding: 18px 22px; color: #581C23; }
+        .painel h1 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 26px; color: #581C23; }
+        .painel p { margin: 4px 0 12px; font-size: 14px; }
+        .linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+        .linha label { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; gap: 4px; }
+        .linha input, .linha select { padding: 9px 10px; border-radius: 10px; border: 1.5px solid #CDD98D; font-size: 15px; min-width: 150px; background: #fff; }
+        .btn { padding: 10px 16px; border: 0; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; background: #581C23; color: #fff; }
+        .btn.sec { background: #CDD98D; color: #581C23; }
+        .aviso { font-size: 13px; margin-top: 10px; }
+        .voltar { max-width: 860px; margin: 0 auto 10px; }
+        .voltar button { padding: 10px 20px; background: #E4D4F2; color: #432c59; border-radius: 12px; border: 0; cursor: pointer; }
+
+        /* Documento (folha A4) */
+        #folha { max-width: 860px; margin: 0 auto; background: #fff; padding: 36px 40px; box-shadow: 0 8px 30px rgba(88, 28, 35, .1); font-size: 12pt; line-height: 1.4; }
+        #folha [contenteditable="true"]:hover { outline: 1px dashed #c9c9c9; }
+        #folha [contenteditable="true"]:focus { outline: 2px solid #CDD98D; }
+        .logo { text-align: center; font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: #3f6b3a; margin-bottom: 12px; letter-spacing: .5px; }
+        table.doc { width: 100%; border-collapse: collapse; margin: 0 0 14px; table-layout: fixed; }
+        table.doc td, table.doc th { border: 1px solid #bdbdbd; padding: 7px 9px; vertical-align: top; text-align: left; word-wrap: break-word; }
+        .cab { background: #e5f4e4; }
+        .cab .tit { font-weight: 700; font-size: 13pt; margin-bottom: 6px; }
+        .cab p { margin: 2px 0; font-weight: 700; }
+        th.sec { background: #e7f1fb; text-align: left; font-weight: 700; }
+        th.col { background: #f0efec; font-weight: 700; }
+        .legenda { font-size: 10.5pt; margin: -8px 0 14px; }
+        .rodape { font-size: 9.5pt; text-align: center; color: #444; margin-top: 10px; }
+        .italico { font-style: italic; color: #555; }
+        .del { border: 0; background: none; color: #c0392b; cursor: pointer; font-size: 13px; position: absolute; right: -28px; top: 6px; }
+        table.doc tr td:last-child { position: relative; }
+        .add { border: 1px dashed #bbb; background: #fafafa; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; margin: -8px 0 14px; }
+        select.desemp { font-size: 11pt; padding: 2px; }
+        .so-impressao { display: none; }
+        @media print {
+            body { background: #fff !important; padding: 0; }
+            .no-print { display: none !important; }
+            #folha { box-shadow: none; padding: 0; max-width: none; }
+            #folha [contenteditable="true"]:hover, #folha [contenteditable="true"]:focus { outline: none; }
+            select.desemp { display: none; }
+            .so-impressao { display: inline; }
+            tr { page-break-inside: avoid; }
+            tr:has(th) { break-after: avoid; page-break-after: avoid; }
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @page { size: A4; margin: 16mm 14mm; }
+        }
+    </style>
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#581C23">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+</head>
+<body>
+    <div class="voltar no-print"><a href="index.html"><button type="button">⬅️ Voltar ao Menu Principal</button></a></div>
+
+    <div class="painel no-print">
+        <h1>🧾 Relatório de Devolutiva automático</h1>
+        <p>Escolha o paciente e o período. O FonoTech monta o rascunho com o cadastro, o planejamento terapêutico e o histórico de jogos e avaliações. Depois é só <strong>revisar, completar e imprimir</strong>. Tudo no documento pode ser editado: é só clicar no texto.</p>
+        <div class="linha">
+            <label>Paciente
+                <select id="selPaciente"></select>
+            </label>
+            <label>De
+                <input type="date" id="dataDe">
+            </label>
+            <label>Até
+                <input type="date" id="dataAte">
+            </label>
+            <button class="btn" id="btnGerar" type="button">⚙️ Gerar rascunho</button>
+            <button class="btn sec" id="btnImprimir" type="button">🖨️ Imprimir / PDF</button>
+        </div>
+        <p class="aviso" id="aviso"></p>
+    </div>
+
+    <div id="folha">
+        <p class="italico no-print" style="text-align:center">Escolha um paciente e clique em <strong>Gerar rascunho</strong>.</p>
+    </div>
+
+    <script>
+    {
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const ler = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } };
+        const hojeBR = () => new Date().toLocaleDateString('pt-BR');
+
+        // dd/mm/aaaa -> Date
+        function dataBR(s) {
+            const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+        }
+        function idade(nasc) {
+            if (!nasc) return '';
+            const d = /^\d{4}-\d{2}-\d{2}$/.test(nasc) ? new Date(nasc + 'T00:00') : dataBR(nasc);
+            if (!d || isNaN(d)) return '';
+            const h = new Date();
+            let a = h.getFullYear() - d.getFullYear(), m = h.getMonth() - d.getMonth();
+            if (h.getDate() < d.getDate()) m--;
+            if (m < 0) { a--; m += 12; }
+            return a + (a === 1 ? ' ano' : ' anos') + (a < 6 && m ? ' e ' + m + (m === 1 ? ' mês' : ' meses') : '');
+        }
+        // "8/10", "8 de 10", "7 / 12 acertos" -> porcentagem
+        function pct(txt) {
+            const m = String(txt || '').match(/(\d+)\s*(?:\/|de)\s*(\d+)/);
+            if (!m || +m[2] === 0 || +m[1] > +m[2]) return null;
+            return Math.round(+m[1] / +m[2] * 100);
+        }
+        const ehAvaliacao = j => /ABFW|PROC|CONFIAS|MBGR|protocolo|avalia/i.test(j || '');
+
+        // ---------- lista de pacientes ----------
+        const cadastro = ler('fonotech_pacientes') || [];
+        function nomesPacientes() {
+            const nomes = new Map();
+            cadastro.forEach(p => p && p.nome && nomes.set(p.nome.trim().toLowerCase(), p.nome.trim()));
+            (ler('fonotech_historico_jogos') || []).forEach(h => h && h.paciente && !nomes.has(h.paciente.trim().toLowerCase()) && nomes.set(h.paciente.trim().toLowerCase(), h.paciente.trim()));
+            return [...nomes.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        }
+        const lista = nomesPacientes();
+        $('selPaciente').innerHTML = '<option value="">Selecione…</option>' + lista.map(n => `<option>${esc(n)}</option>`).join('');
+        if (!lista.length) $('aviso').textContent = 'Nenhum paciente cadastrado ainda. Cadastre em Pacientes ou jogue um jogo informando o nome do paciente.';
+
+        // ---------- montar dados ----------
+        function dados(nome) {
+            const k = nome.toLowerCase();
+            const cad = cadastro.find(p => p && p.nome && p.nome.trim().toLowerCase() === k) || {};
+            const plano = ler('planejamento_' + k) || {};
+            let hist = ler('historico_' + k) || [];
+            // registros que só existem em Evoluções
+            const evol = (ler('fonotech_historico_jogos') || []).filter(h => h && h.paciente && h.paciente.trim().toLowerCase() === k);
+            const chaves = new Set(hist.map(h => (h.jogo || '') + '|' + (h.pontuacao || '') + '|' + (h.data || '')));
+            evol.forEach(h => { const c = (h.atividade || '') + '|' + (h.desempenho || '') + '|' + (h.data || ''); if (!chaves.has(c)) hist.push({ jogo: h.atividade, pontuacao: h.desempenho, data: h.data }); });
+            const de = $('dataDe').value ? new Date($('dataDe').value + 'T00:00') : null;
+            const ate = $('dataAte').value ? new Date($('dataAte').value + 'T23:59') : null;
+            hist = hist.filter(h => {
+                const d = dataBR(h.data);
+                if (!d) return true;
+                return (!de || d >= de) && (!ate || d <= ate);
+            }).sort((a, b) => (dataBR(a.data) || 0) - (dataBR(b.data) || 0));
+            return { cad, plano, hist };
+        }
+
+        function resumoAtividades(hist) {
+            const grupos = new Map();
+            hist.filter(h => !ehAvaliacao(h.jogo)).forEach(h => {
+                const nome = String(h.jogo || 'Atividade').replace(/\s*\(Treino de .*?\)\s*$/i, m => m);
+                if (!grupos.has(nome)) grupos.set(nome, []);
+                grupos.get(nome).push(h);
+            });
+            return [...grupos.entries()].map(([nome, regs]) => {
+                const ps = regs.map(r => pct(r.pontuacao)).filter(p => p !== null);
+                let tendencia = '';
+                if (ps.length >= 2) {
+                    const dif = ps[ps.length - 1] - ps[0];
+                    tendencia = dif >= 10 ? `evolução de ${ps[0]}% para ${ps[ps.length - 1]}%` : dif <= -10 ? `queda de ${ps[0]}% para ${ps[ps.length - 1]}%` : `desempenho estável (${ps[0]}% → ${ps[ps.length - 1]}%)`;
+                } else if (ps.length === 1) tendencia = `${ps[0]}% de acertos`;
+                return { nome, regs, ps, tendencia, ultimo: regs[regs.length - 1] };
+            });
+        }
+
+        function sugerirConceito(ps) {
+            if (!ps.length) return '';
+            const ult = ps[ps.length - 1];
+            return ult >= 80 ? 'A' : ult >= 60 ? 'PA' : ult >= 30 ? 'ED' : 'NA';
+        }
+        const CONCEITOS = { '': '—', A: 'A', PA: 'PA', ED: 'ED', NA: 'NA' };
+        const selConceito = v => `<select class="desemp no-print-sel" onchange="this.nextElementSibling.textContent=this.value||'—'">${Object.keys(CONCEITOS).map(k => `<option value="${k}"${k === v ? ' selected' : ''}>${CONCEITOS[k]}</option>`).join('')}</select><span class="so-impressao">${CONCEITOS[v] || '—'}</span>`;
+        const btnDel = '<button class="del no-print" type="button" title="Remover linha" contenteditable="false" onclick="this.closest(\'tr\').remove()">✕</button>';
+
+        function gerar() {
+            const nome = $('selPaciente').value;
+            if (!nome) { alert('Escolha o paciente.'); return; }
+            const { cad, plano, hist } = dados(nome);
+            const ativ = resumoAtividades(hist);
+            const avals = hist.filter(h => ehAvaliacao(h.jogo));
+            const metas = (plano.metas || []).filter(m => m && (m.objetivo || m.atividade));
+            const datas = hist.map(h => dataBR(h.data)).filter(Boolean);
+            const periodo = datas.length ? `${datas[0].toLocaleDateString('pt-BR')} a ${datas[datas.length - 1].toLocaleDateString('pt-BR')}` : '';
+            const sessoes = new Set(hist.map(h => h.data)).size;
+
+            // Parecer (rascunho)
+            const melhoras = ativ.filter(a => /^evolução/.test(a.tendencia));
+            const quedas = ativ.filter(a => /^queda/.test(a.tendencia));
+            let parecer = `${esc(nome)} realizou atividades em <strong>${sessoes}</strong> dia(s) de atendimento registrados no período${periodo ? ' de ' + periodo : ''}, com ${ativ.length} tipo(s) de atividade terapêutica`;
+            parecer += ativ.length ? ` (${ativ.map(a => esc(a.nome)).join(', ')}).` : '.';
+            if (melhoras.length) parecer += ` Observou-se evolução em ${melhoras.map(a => `${esc(a.nome)} (${a.tendencia.replace('evolução de ', '')})`).join('; ')}.`;
+            if (quedas.length) parecer += ` Houve oscilação/queda em ${quedas.map(a => `${esc(a.nome)} (${a.tendencia.replace('queda de ', '')})`).join('; ')}, o que indica necessidade de continuidade do trabalho nesses alvos.`;
+            parecer += ` <span class="italico">[Complete com: comportamento nas sessões, engajamento, participação da família e principais avanços observados clinicamente.]</span>`;
+
+            // Erros mais frequentes (para "o que precisa ser trabalhado")
+            const errosCont = new Map();
+            hist.forEach(h => {
+                const m = String(h.pontuacao || '').match(/(?:Itens com erro|Com erro|Erros):\s*([^·]+)/i);
+                if (m) m[1].split(',').map(s => s.replace(/\(.*?\)/g, '').trim()).filter(Boolean).forEach(e => errosCont.set(e, (errosCont.get(e) || 0) + 1));
+            });
+            const errosTop = [...errosCont.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(e => e[0]);
+
+            const linhasAval = avals.length
+                ? avals.map(h => `<tr><td contenteditable="true">${esc(h.jogo)}</td><td contenteditable="true">${esc(h.data)}</td><td>${btnDel}<div contenteditable="true">${esc(h.pontuacao)}</div></td></tr>`).join('')
+                : `<tr><td contenteditable="true"></td><td contenteditable="true"></td><td>${btnDel}<div contenteditable="true">&nbsp;</div></td></tr>`;
+
+            let linhasObj;
+            if (metas.length) {
+                linhasObj = metas.map(m => {
+                    // atividades com nome parecido com a meta
+                    const rel = ativ.filter(a => (m.atividade + ' ' + m.objetivo).toLowerCase().split(/\W+/).some(w => w.length > 4 && a.nome.toLowerCase().includes(w)));
+                    const ps = rel.filter(a => a.ps.length).map(a => a.ps[a.ps.length - 1]);
+                    if (ps.length) ps.push(Math.round(ps.reduce((x, y) => x + y, 0) / ps.length));
+                    const desc = esc(m.atividade || '') + (rel.length ? `<br><small>FonoTech: ${rel.map(a => esc(a.nome) + (a.tendencia ? ' – ' + a.tendencia : '')).join('; ')}</small>` : '');
+                    return `<tr><td contenteditable="true">${esc(m.objetivo)}</td><td contenteditable="true">${desc}</td><td>${selConceito(sugerirConceito(ps))}${btnDel}</td></tr>`;
+                }).join('');
+            } else {
+                linhasObj = ativ.map(a => `<tr><td contenteditable="true"><span class="italico">[objetivo]</span></td><td contenteditable="true">${esc(a.nome)} – ${a.regs.length} sessão(ões)${a.tendencia ? '; ' + a.tendencia : ''}.<br><small>Último registro (${esc(a.ultimo.data)}): ${esc(a.ultimo.pontuacao)}</small></td><td>${selConceito(sugerirConceito(a.ps))}${btnDel}</td></tr>`).join('')
+                    || `<tr><td contenteditable="true"></td><td contenteditable="true"></td><td>${selConceito('')}${btnDel}</td></tr>`;
+            }
+
+            const linhasPrecisa = (metas.length ? metas : [{ objetivo: '', atividade: '', material: '' }]).map((m, i) =>
+                `<tr><td contenteditable="true">${esc(m.objetivo)}${i === 0 && errosTop.length ? `<br><small>Alvos com mais erros nos jogos: ${errosTop.map(esc).join(', ')}</small>` : ''}</td><td contenteditable="true">${esc(m.atividade)}</td><td>${btnDel}<div contenteditable="true">${esc(m.material)}</div></td></tr>`).join('');
+
+            const protocolos = [...new Set(avals.map(h => h.jogo))].join(', ');
+            const nasc = cad.nascimento || plano.dataNascimento;
+
+            $('folha').innerHTML = `
+                <div class="logo" contenteditable="true">Vila Jardim Terapias</div>
+                <table class="doc"><tr><td class="cab">
+                    <div class="tit">RELATÓRIO DE DEVOLUTIVA DE DESEMPENHO</div>
+                    <p>APRENDIZ: <span contenteditable="true">${esc(nome)}</span></p>
+                    <p>IDADE: <span contenteditable="true">${esc(idade(nasc) || plano.idade || '')}</span></p>
+                    <p>RESPONSÁVEIS: <span contenteditable="true">${esc(cad.responsavel || plano.responsavelDevolutiva || '')}</span></p>
+                    <p>TERAPIA: <span contenteditable="true">Fonoaudiologia</span></p>
+                    <p>PROTOCOLO DE AVALIAÇÃO: <span contenteditable="true">${esc(protocolos || plano.procedimentos || '')}</span></p>
+                    ${plano.diagnostico ? `<p>HIPÓTESE DIAGNÓSTICA: <span contenteditable="true">${esc(plano.diagnostico)}</span></p>` : ''}
+                    ${periodo ? `<p>PERÍODO: <span contenteditable="true">${periodo}</span></p>` : ''}
+                </td></tr></table>
+
+                <table class="doc" id="tAval">
+                    <colgroup><col style="width:36%"><col style="width:16%"><col></colgroup>
+                    <tr><th class="sec" colspan="3">AVALIAÇÕES REALIZADAS</th></tr>
+                    <tr><th class="col">Instrumento / protocolo</th><th class="col">Data</th><th class="col">Principais resultados</th></tr>
+                    ${linhasAval}
+                </table>
+                <button class="add no-print" type="button" data-t="tAval" data-c="3">+ linha</button>
+
+                <table class="doc" id="tObj">
+                    <colgroup><col style="width:30%"><col><col style="width:19%"></colgroup>
+                    <tr><th class="sec" colspan="3">O QUE FOI TRABALHADO E EVOLUÇÃO POR OBJETIVO</th></tr>
+                    <tr><th class="col">Objetivo</th><th class="col">O que foi trabalhado</th><th class="col">Desempenho</th></tr>
+                    ${linhasObj}
+                </table>
+                <button class="add no-print" type="button" data-t="tObj" data-c="obj">+ linha</button>
+                <p class="legenda">Desempenho: <strong>A</strong> – atingido · <strong>PA</strong> – parcialmente atingido · <strong>ED</strong> – em desenvolvimento · <strong>NA</strong> – não atingido</p>
+                ${ativ.length ? `<p class="legenda no-print italico">O FonoTech sugeriu o conceito pela % de acertos mais recente (A ≥ 80%, PA ≥ 60%, ED ≥ 30%). Confira antes de imprimir.</p>` : ''}
+
+                <table class="doc">
+                    <tr><th class="sec">PARECER – EVOLUÇÃO CLÍNICA DO PACIENTE</th></tr>
+                    <tr><td contenteditable="true">${parecer}</td></tr>
+                </table>
+
+                <table class="doc" id="tPrec">
+                    <colgroup><col style="width:30%"><col><col style="width:30%"></colgroup>
+                    <tr><th class="sec" colspan="3">O QUE PRECISA SER TRABALHADO</th></tr>
+                    <tr><th class="col">Objetivo</th><th class="col">Atividades</th><th class="col">Estratégias e materiais</th></tr>
+                    ${linhasPrecisa}
+                </table>
+                <button class="add no-print" type="button" data-t="tPrec" data-c="3">+ linha</button>
+
+                <table class="doc">
+                    <tr><th class="sec">ORIENTAÇÕES À FAMÍLIA E À ESCOLA</th></tr>
+                    <tr><td contenteditable="true"><span class="italico">[Escreva as orientações para a família e a escola.]</span></td></tr>
+                </table>
+
+                <table class="doc">
+                    <tr><th class="sec">LOCAL E DATA</th><th class="sec">NOME, CONSELHO RESP. TERAPÊUTICO E ASSINATURA</th></tr>
+                    <tr><td contenteditable="true">Natal, ${hojeBR()}</td><td contenteditable="true">Fonoaudióloga e especialista · Ingrid Cruz · CRFa-813571<br><br><br>______________________________</td></tr>
+                </table>
+                <p class="rodape" contenteditable="true">Rua Dr. Orlando de Azevedo, 1941, Capim Macio – Natal/RN · CEP 59082-050 · (84) 9 9131-1747 · vilajardimterapias@gmail.com</p>`;
+
+            $('folha').querySelectorAll('.add').forEach(b => b.onclick = () => {
+                const t = $(b.dataset.t);
+                const tr = document.createElement('tr');
+                tr.innerHTML = b.dataset.c === 'obj'
+                    ? `<td contenteditable="true"></td><td contenteditable="true"></td><td>${selConceito('')}${btnDel}</td>`
+                    : `<td contenteditable="true"></td><td contenteditable="true"></td><td>${btnDel}<div contenteditable="true">&nbsp;</div></td>`;
+                t.appendChild(tr);
+            });
+
+            const faltas = [];
+            if (!cad.nome) faltas.push('cadastro do paciente (idade e responsáveis)');
+            if (!metas.length) faltas.push('planejamento terapêutico (objetivos)');
+            if (!hist.length) faltas.push('registros de jogos/avaliações no período');
+            $('aviso').innerHTML = faltas.length
+                ? `⚠️ Rascunho gerado, mas faltam dados no FonoTech: ${faltas.join('; ')}. Complete direto no documento.`
+                : `✅ Rascunho gerado com ${hist.length} registro(s). Revise os textos entre [colchetes] e os conceitos antes de imprimir.`;
+        }
+
+        $('btnGerar').onclick = gerar;
+        $('btnImprimir').onclick = () => {
+            if (!$('folha').querySelector('table')) { alert('Gere o rascunho primeiro.'); return; }
+            const ant = document.title;
+            document.title = 'Devolutiva - ' + ($('selPaciente').value || '') + ' - ' + hojeBR().replace(/\//g, '-');
+            window.print();
+            document.title = ant;
+        };
+        const p = new URLSearchParams(location.search).get('paciente');
+        if (p && lista.includes(p)) { $('selPaciente').value = p; gerar(); }
+    }
+    </script>
+</body>
+</html>
