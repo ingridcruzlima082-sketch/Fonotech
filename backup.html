@@ -52,14 +52,17 @@
 
         <div class="bloco">
             <h2>1. Fazer backup</h2>
-            <p>Gera um arquivo com <strong>todos os dados do FonoTech deste aparelho</strong>. Guarde no Google Drive, no e-mail ou no WhatsApp ("mensagem para mim mesmo"). Recomendado: uma vez por semana.</p>
+            <p>Gera um arquivo com <strong>todos os dados do FonoTech deste aparelho</strong>. Guarde no Google Drive, no seu e-mail ou no WhatsApp ("mensagem para mim mesma"). Recomendado: uma vez por semana.</p>
             <div class="resumo" id="resumoAtual"></div>
             <button class="acao" id="btnBaixar" type="button">⬇️ Baixar arquivo de backup</button>
             <button class="acao whats" id="btnWhats" type="button">🟢 Enviar pelo WhatsApp</button>
+            <button class="acao sec" id="btnEmail" type="button">✉️ Enviar por e-mail</button>
             <div id="boxNumero" class="resumo" style="margin-top:12px">
-                <label for="numWhats" style="font-weight:600">Seu número de WhatsApp (para abrir a conversa com você mesma no computador):</label><br>
+                <label for="numWhats" style="font-weight:600">Seu número de WhatsApp (para abrir a conversa com você mesma):</label><br>
                 <input type="tel" id="numWhats" placeholder="Ex.: 84 99999-9999" style="margin-top:6px;padding:10px 12px;border-radius:10px;border:1.5px solid #CDD98D;font-size:16px;width:100%;max-width:260px">
                 <span style="font-size:13px;display:block;margin-top:4px">Fica guardado só neste aparelho. Com DDD, sem o +55.</span>
+                <label for="emailProprio" style="font-weight:600;display:block;margin-top:12px">Seu e-mail (para onde o backup vai):</label>
+                <input type="email" id="emailProprio" placeholder="voce@gmail.com" style="margin-top:6px;padding:10px 12px;border-radius:10px;border:1.5px solid #CDD98D;font-size:16px;width:100%;max-width:320px">
             </div>
             <p class="msg" id="msgBackup"></p>
         </div>
@@ -170,6 +173,45 @@
         } catch (e) { }
         const ehCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
         if (podeCompartilharArquivo && ehCelular) $('boxNumero').style.display = 'none';
+        const CHAVE_EMAIL = 'fonotech_email_proprio';
+        const emailInput = $('emailProprio');
+        emailInput.value = localStorage.getItem(CHAVE_EMAIL) || '';
+        emailInput.oninput = () => localStorage.setItem(CHAVE_EMAIL, emailInput.value.trim());
+
+        $('btnEmail').onclick = async () => {
+            const arq = montarArquivo();
+            const assunto = 'Backup FonoTech - ' + new Date().toLocaleDateString('pt-BR');
+            if (podeCompartilharArquivo && ehCelular) {
+                try {
+                    await navigator.share({ files: [arq], title: assunto, text: assunto });
+                    marcarBackup('✅ Backup enviado. Confira na sua caixa de e-mail.');
+                    return;
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                }
+            }
+            baixar(arq);
+            const para = encodeURIComponent(emailInput.value.trim());
+            const corpo = encodeURIComponent('Backup dos dados do FonoTech. Arquivo anexo: ' + arq.name);
+            const su = encodeURIComponent(assunto);
+            const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${para}&su=${su}&body=${corpo}`;
+            const outlook = `https://outlook.live.com/mail/0/deeplink/compose?to=${para}&subject=${su}&body=${corpo}`;
+            const outro = `mailto:${para}?subject=${su}&body=${corpo}`;
+            marcarBackup('');
+            $('msgBackup').innerHTML = `<div class="resumo" style="background:#eef4ff">
+                ✅ <strong>Arquivo "${esc(arq.name)}" baixado</strong> (pasta Downloads).<br><br>
+                <strong>Agora abra o seu e-mail:</strong><br>
+                <a class="acao" style="display:inline-block;text-decoration:none;margin-top:8px" href="${gmail}" target="_blank" rel="noopener">📧 Gmail</a>
+                <a class="acao sec" style="display:inline-block;text-decoration:none;margin-top:8px" href="${outlook}" target="_blank" rel="noopener">📨 Outlook / Hotmail</a>
+                <a class="acao sec" style="display:inline-block;text-decoration:none;margin-top:8px" href="${outro}">✉️ Outro programa</a>
+                <ol style="margin:12px 0 0">
+                    <li>O e-mail já abre com o assunto preenchido${emailInput.value.trim() ? ' e o seu endereço' : ''}.</li>
+                    <li>Clique no <strong>clipe 📎 (Anexar)</strong> e escolha o arquivo <strong>${esc(arq.name)}</strong> na pasta <strong>Downloads</strong>.</li>
+                    <li>Clique em <strong>Enviar</strong>.</li>
+                </ol>
+                <p style="font-size:13px;margin:8px 0 0">Dica: você também pode <strong>arrastar o arquivo</strong> da barra de downloads do navegador para dentro do e-mail.</p>
+            </div>`;
+        };
 
         function baixar(arq) {
             const url = URL.createObjectURL(arq);
@@ -191,12 +233,25 @@
                     if (e.name === 'AbortError') return;
                 }
             }
-            // Computador: baixa o arquivo e abre a conversa no WhatsApp para anexar
+            // Computador: baixa o arquivo e mostra botões para abrir o WhatsApp
             baixar(arq);
             const num = (numInput.value || '').replace(/\D/g, '');
-            const link = num ? 'https://wa.me/' + (num.length <= 11 ? '55' + num : num) + '?text=' + encodeURIComponent(texto) : 'https://web.whatsapp.com/';
-            window.open(link, '_blank');
-            marcarBackup(`✅ Arquivo "${arq.name}" baixado e WhatsApp aberto. Na conversa, toque no clipe 📎 → Documento e escolha esse arquivo (fica na pasta Downloads).`);
+            const fone = num ? (num.length <= 11 ? '55' + num : num) : '';
+            const app = fone ? 'whatsapp://send?phone=' + fone + '&text=' + encodeURIComponent(texto) : 'whatsapp://';
+            const web = fone ? 'https://web.whatsapp.com/send?phone=' + fone + '&text=' + encodeURIComponent(texto) : 'https://web.whatsapp.com/';
+            marcarBackup('');
+            $('msgBackup').innerHTML = `<div class="resumo" style="background:#e9fbe9">
+                ✅ <strong>Arquivo "${esc(arq.name)}" baixado</strong> (pasta Downloads).<br><br>
+                <strong>Agora abra o WhatsApp:</strong><br>
+                <a class="acao whats" style="display:inline-block;text-decoration:none;margin-top:8px" href="${app}">💻 Abrir no aplicativo WhatsApp</a>
+                <a class="acao sec" style="display:inline-block;text-decoration:none;margin-top:8px" href="${web}" target="_blank" rel="noopener">🌐 Abrir no WhatsApp Web</a>
+                <ol style="margin:12px 0 0">
+                    <li>${fone ? 'A conversa com você mesma vai abrir.' : 'Abra a conversa <strong>"Você"</strong> (mensagem para si mesma). Dica: preencha seu número acima para abrir direto nela.'}</li>
+                    <li>Clique no <strong>clipe 📎</strong> (ou no <strong>+</strong>) → <strong>Documento</strong>.</li>
+                    <li>Escolha o arquivo <strong>${esc(arq.name)}</strong> na pasta <strong>Downloads</strong> e envie.</li>
+                </ol>
+                <p style="font-size:13px;margin:8px 0 0">Dica: em vez do clipe, você também pode <strong>arrastar o arquivo</strong> da barra de downloads do navegador para dentro da conversa.</p>
+            </div>`;
         };
 
         let pendente = null;
