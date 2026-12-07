@@ -19,6 +19,7 @@
         .acao { font-family: 'Lora', serif !important; font-weight: 600 !important; font-size: 16px !important; padding: 14px 22px !important; border-radius: 14px !important; border: 0 !important; cursor: pointer; background: #581C23 !important; color: #FFFDF9 !important; margin: 4px 8px 4px 0; }
         .acao.sec { background: #CDD98D !important; color: #581C23 !important; }
         .acao.perigo { background: #F33F0A !important; }
+        .acao.whats { background: #25D366 !important; color: #fff !important; }
         .resumo { background: #fff6fa; border-radius: 12px; padding: 12px 16px; margin: 10px 0; font-size: 15px; }
         .msg { font-weight: 600; margin-top: 10px; }
         .alerta { background: #F33F0A; color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
@@ -54,7 +55,12 @@
             <p>Gera um arquivo com <strong>todos os dados do FonoTech deste aparelho</strong>. Guarde no Google Drive, no e-mail ou no WhatsApp ("mensagem para mim mesmo"). Recomendado: uma vez por semana.</p>
             <div class="resumo" id="resumoAtual"></div>
             <button class="acao" id="btnBaixar" type="button">⬇️ Baixar arquivo de backup</button>
-            <button class="acao sec" id="btnCompartilhar" type="button" hidden>📤 Enviar (WhatsApp, Drive…)</button>
+            <button class="acao whats" id="btnWhats" type="button">🟢 Enviar pelo WhatsApp</button>
+            <div id="boxNumero" class="resumo" style="margin-top:12px">
+                <label for="numWhats" style="font-weight:600">Seu número de WhatsApp (para abrir a conversa com você mesma no computador):</label><br>
+                <input type="tel" id="numWhats" placeholder="Ex.: 84 99999-9999" style="margin-top:6px;padding:10px 12px;border-radius:10px;border:1.5px solid #CDD98D;font-size:16px;width:100%;max-width:260px">
+                <span style="font-size:13px;display:block;margin-top:4px">Fica guardado só neste aparelho. Com DDD, sem o +55.</span>
+            </div>
             <p class="msg" id="msgBackup"></p>
         </div>
 
@@ -152,21 +158,46 @@
             marcarBackup(`✅ Arquivo "${arq.name}" baixado. Guarde-o no Drive, e-mail ou WhatsApp.`);
         };
 
+        // ----- Enviar pelo WhatsApp -----
+        const CHAVE_WHATS = 'fonotech_whatsapp_proprio';
+        const numInput = $('numWhats');
+        numInput.value = localStorage.getItem(CHAVE_WHATS) || '';
+        numInput.oninput = () => localStorage.setItem(CHAVE_WHATS, numInput.value.trim());
+        let podeCompartilharArquivo = false;
         try {
             const teste = new File(['{}'], 't.json', { type: 'application/json' });
-            if (navigator.canShare && navigator.canShare({ files: [teste] })) {
-                $('btnCompartilhar').hidden = false;
-                $('btnCompartilhar').onclick = async () => {
-                    const arq = montarArquivo();
-                    try {
-                        await navigator.share({ files: [arq], title: 'Backup FonoTech' });
-                        marcarBackup('✅ Backup enviado.');
-                    } catch (e) {
-                        if (e.name !== 'AbortError') $('msgBackup').textContent = 'Não foi possível enviar. Use o botão "Baixar arquivo de backup".';
-                    }
-                };
-            }
+            podeCompartilharArquivo = !!(navigator.canShare && navigator.canShare({ files: [teste] }));
         } catch (e) { }
+        const ehCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+        if (podeCompartilharArquivo && ehCelular) $('boxNumero').style.display = 'none';
+
+        function baixar(arq) {
+            const url = URL.createObjectURL(arq);
+            const a = document.createElement('a');
+            a.href = url; a.download = arq.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        $('btnWhats').onclick = async () => {
+            const arq = montarArquivo();
+            const texto = 'Backup FonoTech - ' + new Date().toLocaleDateString('pt-BR');
+            if (podeCompartilharArquivo) {
+                try {
+                    await navigator.share({ files: [arq], title: texto, text: texto });
+                    marcarBackup('✅ Backup enviado. Confira se chegou na conversa do WhatsApp.');
+                    return;
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                }
+            }
+            // Computador: baixa o arquivo e abre a conversa no WhatsApp para anexar
+            baixar(arq);
+            const num = (numInput.value || '').replace(/\D/g, '');
+            const link = num ? 'https://wa.me/' + (num.length <= 11 ? '55' + num : num) + '?text=' + encodeURIComponent(texto) : 'https://web.whatsapp.com/';
+            window.open(link, '_blank');
+            marcarBackup(`✅ Arquivo "${arq.name}" baixado e WhatsApp aberto. Na conversa, toque no clipe 📎 → Documento e escolha esse arquivo (fica na pasta Downloads).`);
+        };
 
         let pendente = null;
         $('btnEscolher').onclick = () => $('arquivo').click();
