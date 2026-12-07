@@ -41,6 +41,15 @@
         .voltar { display: inline-block; margin-bottom: 12px; }
         .voltar button { padding: 10px 20px; background: #E4D4F2; color: #432c59; border-radius: 12px; border: 0; cursor: pointer; }
         .so-impressao { display: none; }
+        .form-sessao { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+        .form-sessao label { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 600; }
+        .form-sessao textarea, .form-sessao input, .form-sessao select { font: 15px 'Lora', serif; padding: 8px 10px; border: 1.5px solid #CDD98D; border-radius: 10px; background: #fff; color: #581C23; }
+        .form-sessao textarea { min-height: 70px; resize: vertical; }
+        .sessao { border-left: 4px solid #CDD98D; padding: 8px 12px; margin: 10px 0; background: #fffdf6; border-radius: 0 10px 10px 0; }
+        .sessao.falta { border-color: #d64545; } .sessao.justificada { border-color: #f2a600; } .sessao.desmarcada { border-color: #bbb; }
+        .sessao .cab { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+        .sessao p { margin: 4px 0; font-size: 14.5px; }
+        .mini { border: 1px solid #CDD98D; background: #fff; color: #581C23; border-radius: 8px; padding: 3px 10px; cursor: pointer; font-size: 12.5px; }
         @media print {
             body { background: #fff !important; padding: 0; }
             .no-print, #seloPaciente { display: none !important; }
@@ -59,6 +68,7 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
     <script src="grafico_evolucao.js"></script>
+    <script src="sessoes.js"></script>
 </head>
 <body>
     <div class="wrap">
@@ -88,7 +98,13 @@
             { nome: 'Anamnese de Linguagem Infantil', pag: 'anamnese_linguagem_infantil.html', base: 'anamnese_linguagem_infantil_dados', icone: '👶' },
             { nome: 'Protocolo MBGR', pag: 'protocolo_mbgr.html', base: 'ficha_mbgr_simplificado_v1', icone: '📐' },
             { nome: 'ABFW Vocabulário', pag: 'protocolo_abfw_vocabulario.html', base: 'ficha_abfw_vocabulario_dados_v4', icone: '📖' },
-            { nome: 'Protocolo PROC Detalhado', pag: 'protocolo_proc.html', base: 'ficha_protocolo_proc_v2', icone: '📑' }
+            { nome: 'Protocolo PROC Detalhado', pag: 'protocolo_proc.html', base: 'ficha_protocolo_proc_v2', icone: '📑' },
+            { nome: 'Avaliação de Linguagem', pag: 'avaliacao_linguagem.html', base: 'ficha_avaliacao_linguagem', icone: '💬' },
+            { nome: 'Avaliação Vocal', pag: 'avaliacao_voz.html', base: 'ficha_avaliacao_voz', icone: '🎶' },
+            { nome: 'Fluência e Gagueira', pag: 'avaliacao_gagueira.html', base: 'ficha_avaliacao_gagueira', icone: '🗣️' },
+            { nome: 'Motricidade Orofacial', pag: 'avaliacao_mo.html', base: 'ficha_avaliacao_mo', icone: '💪' },
+            { nome: 'Disfagia', pag: 'avaliacao_disfagia.html', base: 'ficha_avaliacao_disfagia', icone: '🥣' },
+            { nome: 'Afasias', pag: 'avaliacao_afasia.html', base: 'ficha_avaliacao_afasia', icone: '🧠' }
         ];
         // Testes que registram no histórico
         const TESTES = [
@@ -192,6 +208,30 @@
             </div>
 
             <div class="card">
+                <h2>Sessões e frequência</h2>
+                <div id="freqResumo" class="num" style="margin-bottom:14px"></div>
+                <div class="no-print" id="formSessaoBox">
+                    <div class="form-sessao">
+                        <label>Data da sessão<input type="date" id="sData"></label>
+                        <label>Presença<select id="sPresenca">${Object.entries(FonoSessoes.PRESENCA).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+                    </div>
+                    <div class="form-sessao" id="camposEvolucao" style="margin-top:10px">
+                        <label>O que foi feito<textarea id="sFeito" placeholder="Atividades, alvos e materiais da sessão"></textarea></label>
+                        <label>Como o paciente respondeu<textarea id="sResposta" placeholder="Desempenho, comportamento, engajamento…"></textarea></label>
+                        <label>Conduta / próximos passos<textarea id="sConduta" placeholder="Orientações, ajustes, o que fazer na próxima sessão"></textarea></label>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                        <button class="btn" type="button" id="sSalvar">💾 Salvar sessão</button>
+                        <button class="btn claro" type="button" id="sPuxar">🎮 Puxar jogos do dia</button>
+                        <button class="btn claro" type="button" id="sCancelar" style="display:none">Cancelar edição</button>
+                        <a class="btn claro" href="declaracao_atendimento.html?paciente=${p}">📝 Declaração de atendimento</a>
+                    </div>
+                    <p id="sMsg" style="font-size:13.5px;margin:8px 0 0"></p>
+                </div>
+                <div id="listaSessoes"></div>
+            </div>
+
+            <div class="card">
                 <h2>Resumo dos jogos e treinos</h2>
                 ${resumo.length ? `<table><tr><th>Atividade</th><th>Sessões</th><th>Último resultado</th><th>Variação</th><th>Data</th></tr>
                     ${resumo.map(r => `<tr><td>${esc(r.n)}</td><td>${r.regs.length}</td><td><strong>${r.ultimaPct}</strong><br><small>${esc(r.ultima.pontuacao)}</small></td><td>${r.seta || '—'}</td><td>${esc(r.ultima.data)}</td></tr>`).join('')}
@@ -206,7 +246,6 @@
             <div class="card">
                 <h2>Avaliações e fichas</h2>
                 <div class="fichas">${fichasHTML}</div>
-                <p style="font-size:13px;margin:12px 0 6px"><strong>Outras avaliações:</strong> ${OUTRAS.map(([h, t]) => `<a href="${h}" style="color:#581C23">${t}</a>`).join(' · ')}</p>
             </div>
 
             <div class="card">
@@ -225,6 +264,68 @@
             </div>
             <p class="so-impressao" style="font-size:12px">Impresso em ${new Date().toLocaleDateString('pt-BR')} · FonoTech</p>`;
             FonoGrafico.render($('grafico'), hist);
+            montarSessoes(nome, hist);
+        }
+
+        // ---------- sessões e frequência ----------
+        function montarSessoes(nome, hist) {
+            const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+            let editando = null;
+            const limpar = () => {
+                editando = null; $('sData').value = hojeISO(); $('sPresenca').value = 'presente';
+                ['sFeito', 'sResposta', 'sConduta'].forEach(i => $(i).value = '');
+                $('sSalvar').textContent = '💾 Salvar sessão'; $('sCancelar').style.display = 'none';
+                $('camposEvolucao').style.display = '';
+            };
+            $('sPresenca').onchange = () => { $('camposEvolucao').style.display = $('sPresenca').value === 'presente' ? '' : 'none'; };
+            $('sPuxar').onclick = () => {
+                const dbr = FonoSessoes.br($('sData').value);
+                const doDia = hist.filter(h => h.data === dbr);
+                if (!doDia.length) { $('sMsg').textContent = 'Nenhum jogo ou avaliação registrado em ' + dbr + '.'; return; }
+                const txt = doDia.map(h => '• ' + h.jogo + ': ' + h.pontuacao).join('\n');
+                $('sFeito').value = ($('sFeito').value ? $('sFeito').value + '\n' : '') + txt;
+                $('sMsg').textContent = '';
+            };
+            $('sCancelar').onclick = limpar;
+            $('sSalvar').onclick = () => {
+                if (!$('sData').value) { alert('Informe a data da sessão.'); return; }
+                const presente = $('sPresenca').value === 'presente';
+                const dados = { data: $('sData').value, presenca: $('sPresenca').value,
+                    feito: presente ? $('sFeito').value.trim() : '', resposta: presente ? $('sResposta').value.trim() : '', conduta: presente ? $('sConduta').value.trim() : '' };
+                if (!editando && FonoSessoes.ler(nome).some(x => x.data === dados.data) && !confirm('Já existe uma sessão registrada em ' + FonoSessoes.br(dados.data) + '. Registrar outra no mesmo dia?')) return;
+                try { FonoSessoes.salvar(nome, editando ? { ...dados, id: editando } : dados); }
+                catch (e) { alert('Não foi possível salvar (armazenamento cheio).'); return; }
+                $('sMsg').textContent = '✅ Sessão de ' + FonoSessoes.br(dados.data) + ' salva.';
+                limpar(); desenhar();
+            };
+            function desenhar() {
+                const lista = FonoSessoes.ler(nome);
+                const f = FonoSessoes.frequencia(lista);
+                $('freqResumo').innerHTML = `<div><b>${f.presentes}</b><span>sessão(ões) realizada(s)</span></div>
+                    <div><b>${f.faltas}</b><span>falta(s)</span></div>
+                    <div><b>${f.justificadas}</b><span>falta(s) justificada(s)</span></div>
+                    <div><b>${f.pct === null ? '—' : f.pct + '%'}</b><span>de presença</span></div>`;
+                $('listaSessoes').innerHTML = lista.length ? lista.slice().reverse().map(x => `
+                    <div class="sessao ${x.presenca}">
+                        <div class="cab"><span>${FonoSessoes.br(x.data)} · ${FonoSessoes.PRESENCA[x.presenca] || esc(x.presenca)}</span>
+                        <span class="no-print"><button class="mini" data-ed="${x.id}" type="button">Editar</button> <button class="mini" data-del="${x.id}" type="button" style="color:#c0392b;border-color:#e8b4ae">Excluir</button></span></div>
+                        ${x.feito ? `<p><strong>Feito:</strong> ${esc(x.feito).replace(/\n/g, '<br>')}</p>` : ''}
+                        ${x.resposta ? `<p><strong>Resposta:</strong> ${esc(x.resposta).replace(/\n/g, '<br>')}</p>` : ''}
+                        ${x.conduta ? `<p><strong>Conduta:</strong> ${esc(x.conduta).replace(/\n/g, '<br>')}</p>` : ''}
+                    </div>`).join('') : '<p class="vazio">Nenhuma sessão registrada ainda.</p>';
+                $('listaSessoes').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+                    if (!confirm('Excluir este registro de sessão?')) return;
+                    FonoSessoes.remover(nome, b.dataset.del); desenhar();
+                });
+                $('listaSessoes').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => {
+                    const x = FonoSessoes.ler(nome).find(y => y.id === b.dataset.ed); if (!x) return;
+                    editando = x.id; $('sData').value = x.data; $('sPresenca').value = x.presenca; $('sPresenca').onchange();
+                    $('sFeito').value = x.feito || ''; $('sResposta').value = x.resposta || ''; $('sConduta').value = x.conduta || '';
+                    $('sSalvar').textContent = '💾 Salvar alterações'; $('sCancelar').style.display = '';
+                    $('formSessaoBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            }
+            limpar(); desenhar();
         }
 
         const nomeURL = new URLSearchParams(location.search).get('paciente');

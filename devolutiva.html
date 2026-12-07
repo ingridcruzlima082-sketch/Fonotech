@@ -62,6 +62,7 @@
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
+    <script src="sessoes.js"></script>
 </head>
 <body>
     <div class="voltar no-print"><a href="index.html"><button type="button">⬅️ Voltar ao Menu Principal</button></a></div>
@@ -185,11 +186,22 @@
             // Parecer (rascunho)
             const melhoras = ativ.filter(a => /^evolução/.test(a.tendencia));
             const quedas = ativ.filter(a => /^queda/.test(a.tendencia));
-            let parecer = `${esc(nome)} realizou atividades em <strong>${sessoes}</strong> dia(s) de atendimento registrados no período${periodo ? ' de ' + periodo : ''}, com ${ativ.length} tipo(s) de atividade terapêutica`;
+            const sess = FonoSessoes.noPeriodo(FonoSessoes.ler(nome), $('dataDe').value, $('dataAte').value);
+            const freq = FonoSessoes.frequencia(sess);
+            let parecer = '';
+            if (sess.length) {
+                parecer += `No período, ${esc(nome)} compareceu a <strong>${freq.presentes}</strong> sessão(ões)`;
+                if (freq.faltas || freq.justificadas) parecer += `, com ${freq.faltas} falta(s)${freq.justificadas ? ' e ' + freq.justificadas + ' falta(s) justificada(s)' : ''}`;
+                if (freq.pct !== null) parecer += ` (${freq.pct}% de presença)`;
+                parecer += '. ';
+            }
+            parecer += `${sess.length ? 'Foram registradas' : esc(nome) + ' realizou'} atividades em <strong>${sessoes}</strong> dia(s) no FonoTech${periodo ? ' (' + periodo + ')' : ''}, com ${ativ.length} tipo(s) de atividade terapêutica`;
             parecer += ativ.length ? ` (${ativ.map(a => esc(a.nome)).join(', ')}).` : '.';
             if (melhoras.length) parecer += ` Observou-se evolução em ${melhoras.map(a => `${esc(a.nome)} (${a.tendencia.replace('evolução de ', '')})`).join('; ')}.`;
             if (quedas.length) parecer += ` Houve oscilação/queda em ${quedas.map(a => `${esc(a.nome)} (${a.tendencia.replace('queda de ', '')})`).join('; ')}, o que indica necessidade de continuidade do trabalho nesses alvos.`;
-            parecer += ` <span class="italico">[Complete com: comportamento nas sessões, engajamento, participação da família e principais avanços observados clinicamente.]</span>`;
+            const obs = sess.filter(x => x.presenca === 'presente' && (x.resposta || x.conduta)).slice(-6);
+            if (obs.length) parecer += `<br><br><strong>Registros das sessões:</strong><br>${obs.map(x => `• ${FonoSessoes.br(x.data)}: ${esc(x.resposta || x.conduta)}`).join('<br>')}`;
+            parecer += ` <br><span class="italico">[Revise e complete com: comportamento nas sessões, engajamento, participação da família e principais avanços observados clinicamente.]</span>`;
 
             // Erros mais frequentes (para "o que precisa ser trabalhado")
             const errosCont = new Map();

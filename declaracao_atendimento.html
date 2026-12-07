@@ -77,12 +77,28 @@
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
+    <script src="sessoes.js"></script>
 </head>
 <body>
     <div class="no-print" style="max-width: 800px; margin: 10px auto;">
         <a href="documentos.html"><button type="button">⬅️ Voltar aos Documentos</button></a>
     </div>
 
+    <div class="no-print" id="painelDecl" style="max-width: 800px; margin: 10px auto; background:#FFFDF9; border:2px solid #CDD98D; border-radius:14px; padding:14px 18px; color:#581C23; font-family: inherit;">
+        <strong style="font-size:16px">⚙️ Preencher automaticamente</strong>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-top:8px; font-size:13.5px">
+            <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Paciente<input id="dPac" list="dPacLista" autocomplete="off" placeholder="Escolha o paciente" style="padding:8px 10px;border:1.5px solid #CDD98D;border-radius:10px;min-width:220px;font-size:15px"><datalist id="dPacLista"></datalist></label>
+            <label style="display:flex;flex-direction:column;gap:4px;font-weight:600">Tipo
+                <select id="dTipo" style="padding:8px 10px;border:1.5px solid #CDD98D;border-radius:10px;font-size:15px">
+                    <option value="hoje">Atendimento de hoje (com horário)</option>
+                    <option value="periodo">Período, com as datas das sessões</option>
+                </select></label>
+            <label class="dPer" style="display:none;flex-direction:column;gap:4px;font-weight:600">De<input type="date" id="dDe" style="padding:8px 10px;border:1.5px solid #CDD98D;border-radius:10px;font-size:15px"></label>
+            <label class="dPer" style="display:none;flex-direction:column;gap:4px;font-weight:600">Até<input type="date" id="dAte" style="padding:8px 10px;border:1.5px solid #CDD98D;border-radius:10px;font-size:15px"></label>
+            <button type="button" id="dGerar" style="padding:10px 16px;border:0;border-radius:10px;background:#581C23;color:#fff;font-weight:700;cursor:pointer">Preencher declaração</button>
+        </div>
+        <p id="dMsg" style="font-size:13px;margin:8px 0 0">O texto continua editável: depois de preencher, clique nele para ajustar.</p>
+    </div>
     <div class="pagina-documento">
         <!-- CABEÇALHO PROFISSIONAL (APENAS DADOS) -->
         <div class="cabecalho-doc">
@@ -104,7 +120,7 @@
         </div>
 
         <!-- CORPO DA DECLARAÇÃO (EDITÁVEL DIRETAMENTE NA PÁGINA) -->
-        <div class="conteudo-texto" contenteditable="true">
+        <div class="conteudo-texto" contenteditable="true" id="textoDecl">
             Declaro para os devidos fins que o(a) paciente <strong>[Nome do Paciente]</strong> esteve sob atendimento fonoaudiológico nesta data, no horário das _____ às _____ horas, sob meus cuidados profissionais.
         </div>
 
@@ -129,6 +145,45 @@
         const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
         const d = new Date();
         document.getElementById('dataAtualTexto').innerText = `Natal, RN, ${d.getDate()} de ${meses[d.getMonth()]} de ${d.getFullYear()}.`;
+
+        // Preenchimento automático com as sessões registradas na Ficha do Paciente
+        (function () {
+            const $ = id => document.getElementById(id);
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            let pacs = [];
+            try { pacs = (JSON.parse(localStorage.getItem('fonotech_pacientes')) || []).map(p => p && p.nome).filter(Boolean); } catch (e) { }
+            $('dPacLista').innerHTML = pacs.map(n => `<option value="${esc(n)}"></option>`).join('');
+            const inicial = new URLSearchParams(location.search).get('paciente') || (window.FonoAtual && FonoAtual.get()) || '';
+            $('dPac').value = inicial;
+            const iso = dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+            const hoje = new Date();
+            $('dDe').value = iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+            $('dAte').value = iso(hoje);
+            $('dTipo').onchange = () => document.querySelectorAll('.dPer').forEach(l => l.style.display = $('dTipo').value === 'periodo' ? 'flex' : 'none');
+            if (inicial) { $('dTipo').value = 'periodo'; $('dTipo').onchange(); }
+            $('dGerar').onclick = () => {
+                const nome = ($('dPac').value || '').trim();
+                if (!nome) { alert('Escolha o paciente.'); return; }
+                const n = `<strong>${esc(nome)}</strong>`;
+                if ($('dTipo').value === 'hoje') {
+                    $('textoDecl').innerHTML = `Declaro para os devidos fins que o(a) paciente ${n} esteve sob atendimento fonoaudiológico nesta data, no horário das _____ às _____ horas, sob meus cuidados profissionais.`;
+                    $('dMsg').textContent = '✅ Preenchido. Complete o horário clicando no texto.';
+                    return;
+                }
+                const de = $('dDe').value, ate = $('dAte').value;
+                const sess = FonoSessoes.noPeriodo(FonoSessoes.ler(nome), de, ate).filter(s => s.presenca === 'presente');
+                const br = FonoSessoes.br;
+                if (!sess.length) {
+                    $('textoDecl').innerHTML = `Declaro para os devidos fins que o(a) paciente ${n} esteve em acompanhamento fonoaudiológico sob meus cuidados profissionais no período de ${br(de)} a ${br(ate)}.`;
+                    $('dMsg').textContent = '⚠️ Nenhuma sessão com presença registrada nesse período (registre em Ficha do Paciente → Sessões e frequência). O texto foi preenchido sem as datas.';
+                    return;
+                }
+                const mesmoAno = de.slice(0, 4) === ate.slice(0, 4);
+                const datas = sess.map(s => mesmoAno ? br(s.data).slice(0, 5) : br(s.data));
+                $('textoDecl').innerHTML = `Declaro para os devidos fins que o(a) paciente ${n} esteve em acompanhamento fonoaudiológico sob meus cuidados profissionais no período de ${br(de)} a ${br(ate)}, tendo comparecido a <strong>${sess.length}</strong> sessão(ões), nas seguintes datas: ${datas.join(', ')}${mesmoAno ? ' de ' + ate.slice(0, 4) : ''}.`;
+                $('dMsg').textContent = `✅ Preenchido com ${sess.length} sessão(ões) do período.`;
+            };
+        })();
     </script>
 </body>
 </html>

@@ -25,6 +25,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="fichas.js"></script>
     <script src="paciente_atual.js"></script>
 </head>
 <body>
@@ -50,5 +51,6 @@
         <div style="text-align: right; margin-top: 35px;" class="no-print"><button onclick="window.print()" style="background:#1e293b; color:white; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button></div>
     </div>
     <script>document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');</script>
+    <script src="avaliacao_salvar.js"></script>
 </body>
 </html>
