@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Cadastro e Gestão de Pacientes - FonoTech</title>
+    <title>Pacientes - FonoTech</title>
     <link rel="stylesheet" href="style.css">
     <style>
         .form-cadastro {
@@ -87,60 +87,65 @@
 
     <div class="container-hub">
         <div class="cabecalho-hub">
-            <h1>👤 Cadastro e Gestão de Pacientes</h1>
-            <p>Registo de novos pacientes, dados clínicos e histórico de acompanhamento</p>
+            <h1>👥 Pacientes</h1>
+            <p>Escolha o paciente para abrir a ficha completa, ou cadastre um novo</p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <input type="text" id="buscaPac" placeholder="🔎 Buscar paciente..." autocomplete="off" style="flex:1;min-width:220px;max-width:420px;padding:11px 14px;border:1.5px solid #CDD98D;border-radius:12px;font-size:15px;font-family:'Lora',serif">
+            <button type="button" class="btn-salvar" id="btnNovo" style="margin:0">➕ Novo paciente</button>
         </div>
 
         <!-- FORMULÁRIO DE NOVO PACIENTE -->
-        <div class="form-cadastro">
-            <h2 style="margin-top: 0; font-size: 20px; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">Adicionar Novo Paciente</h2>
+        <div class="form-cadastro" id="boxNovo" style="display:none">
+            <h2 style="margin-top: 0; font-size: 20px; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">Novo paciente</h2>
             <form id="formPaciente" onsubmit="salvarPaciente(event)">
                 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px;">
                     <div class="form-group">
-                        <label>Nome Completo do Paciente:</label>
+                        <label>Nome completo do paciente:</label>
                         <input type="text" id="nome" required placeholder="Digite o nome completo...">
                     </div>
                     <div class="form-group">
-                        <label>Data de Nascimento:</label>
-                        <input type="date" id="nascimento" required>
+                        <label>Data de nascimento:</label>
+                        <input type="date" id="nascimento">
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                     <div class="form-group">
-                        <label>Nome do Responsável (se menor):</label>
-                        <input type="text" id="responsavel" placeholder="Nome do responsavel...">
+                        <label>Nome do responsável (se menor):</label>
+                        <input type="text" id="responsavel" placeholder="Nome do responsável...">
                     </div>
                     <div class="form-group">
-                        <label>Contacto / Telefone:</label>
+                        <label>Contato / telefone:</label>
                         <input type="text" id="contacto" placeholder="(00) 00000-0000">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Queixa Principal / Observações Clínicas:</label>
+                    <label>Queixa principal / observações clínicas:</label>
                     <textarea id="queixa" rows="3" placeholder="Descreva a queixa principal ou foco terapêutico..."></textarea>
                 </div>
-                <button type="submit" class="btn-salvar">💾 Guardar Paciente</button>
+                <button type="submit" class="btn-salvar">💾 Cadastrar e abrir a ficha</button>
+                <button type="button" id="btnCancelarNovo" style="margin-left:8px;background:#fff;border:1.5px solid #CDD98D;color:#581C23;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:'Lora',serif">Cancelar</button>
             </form>
         </div>
 
-        <!-- LISTA DE PACIENTES CADASTRADOS -->
+        <!-- LISTA DE PACIENTES -->
         <div class="secao-grid">
-            <h2>Pacientes Registados</h2>
             <div style="overflow-x: auto;">
                 <table class="tabela-pacientes">
                     <thead>
                         <tr>
-                            <th>Nome do Paciente</th>
+                            <th>Paciente</th>
                             <th>Responsável</th>
-                            <th>Contacto</th>
-                            <th>Ações</th>
+                            <th>Contato</th>
+                            <th>Último registro</th>
+                            <th></th>
                         </tr>
                     </thead>
-                    <tbody id="listaPacientes">
-                        <!-- Os pacientes salvos aparecem aqui dinamicamente -->
-                    </tbody>
+                    <tbody id="listaPacientes"></tbody>
                 </table>
             </div>
+            <p style="font-size:13px;color:#713f12;margin-top:10px">Para editar os dados do cadastro ou remover um paciente, abra a ficha dele e use <strong>✏️ Editar cadastro</strong>.</p>
         </div>
 
         <footer>
@@ -149,60 +154,67 @@
     </div>
 
     <script>
-        // Função simples para gerir salvamento via localStorage
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const ler = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
+        const dataBR = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+
+        function ultimoRegistro(nome) {
+            const k = nome.trim().toLowerCase();
+            const datas = ler('historico_' + k).map(h => dataBR(h && h.data)).filter(Boolean);
+            ler('sessoes_' + k).forEach(s => { if (s && s.data) datas.push(new Date(s.data + 'T00:00')); });
+            if (!datas.length) return '—';
+            return new Date(Math.max(...datas)).toLocaleDateString('pt-BR');
+        }
+
         function carregarPacientes() {
-            const pacientes = JSON.parse(localStorage.getItem('fonotech_pacientes')) || [];
+            const q = document.getElementById('buscaPac').value.trim().toLowerCase();
+            const pacientes = ler('fonotech_pacientes').filter(p => p && p.nome)
+                .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+                .filter(p => !q || p.nome.toLowerCase().includes(q) || String(p.responsavel || '').toLowerCase().includes(q));
             const tbody = document.getElementById('listaPacientes');
-            tbody.innerHTML = '';
-            
-            if (pacientes.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #713f12; font-style: italic;">Nenhum paciente registado ainda.</td></tr>';
+            if (!pacientes.length) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #713f12; font-style: italic;">${q ? 'Nenhum paciente encontrado.' : 'Nenhum paciente cadastrado ainda. Clique em ➕ Novo paciente.'}</td></tr>`;
                 return;
             }
-
-            pacientes.forEach((p, index) => {
-                tbody.innerHTML += `
-                    <tr>
-                        <td style="font-weight: 600;">${p.nome}</td>
-                        <td>${p.responsavel || '-'}</td>
-                        <td>${p.contacto || '-'}</td>
-                        <td>
-                            <a href="paciente.html?paciente=${encodeURIComponent(p.nome)}" style="display:inline-block;background: #581C23; color: white; padding: 6px 12px; border-radius: 8px; font-family: 'Lora', serif; font-size: 13px; text-decoration:none; margin-right:6px;">👤 Abrir ficha</a>
-                            <button onclick="removerPaciente(${index})" style="background: #F33F0A; color: white; border: none; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-family: 'Lora', serif; font-size: 13px;">Excluir</button>
-                        </td>
-                    </tr>
-                `;
-            });
+            tbody.innerHTML = pacientes.map(p => {
+                const link = 'paciente.html?paciente=' + encodeURIComponent(p.nome);
+                return `<tr style="cursor:pointer" onclick="location.href='${link}'">
+                    <td style="font-weight: 600;"><a href="${link}" style="color:#581C23;text-decoration:none">${esc(p.nome)}</a></td>
+                    <td>${esc(p.responsavel || '-')}</td>
+                    <td>${esc(p.contacto || '-')}</td>
+                    <td>${ultimoRegistro(p.nome)}</td>
+                    <td><a href="${link}" style="display:inline-block;background:#581C23;color:white;padding:6px 12px;border-radius:8px;font-family:'Lora',serif;font-size:13px;text-decoration:none;white-space:nowrap">👤 Abrir ficha</a></td>
+                </tr>`;
+            }).join('');
         }
 
         function salvarPaciente(event) {
             event.preventDefault();
-            const novoPaciente = {
-                nome: document.getElementById('nome').value,
-                nascimento: document.getElementById('nascimento').value,
-                responsavel: document.getElementById('responsavel').value,
-                contacto: document.getElementById('contacto').value,
-                queixa: document.getElementById('queixa').value
-            };
-
-            const pacientes = JSON.parse(localStorage.getItem('fonotech_pacientes')) || [];
-            pacientes.push(novoPaciente);
-            localStorage.setItem('fonotech_pacientes', JSON.stringify(pacientes));
-
-            document.getElementById('formPaciente').reset();
-            carregarPacientes();
-        }
-
-        function removerPaciente(index) {
-            if (confirm('Deseja realmente remover este paciente?')) {
-                const pacientes = JSON.parse(localStorage.getItem('fonotech_pacientes')) || [];
-                pacientes.splice(index, 1);
-                localStorage.setItem('fonotech_pacientes', JSON.stringify(pacientes));
-                carregarPacientes();
+            const nome = document.getElementById('nome').value.trim();
+            if (!nome) return;
+            const pacientes = ler('fonotech_pacientes');
+            if (pacientes.some(p => p && p.nome && p.nome.trim().toLowerCase() === nome.toLowerCase())) {
+                alert('Já existe um paciente com esse nome. Abra a ficha dele na lista.');
+                return;
             }
+            pacientes.push({
+                nome,
+                nascimento: document.getElementById('nascimento').value,
+                responsavel: document.getElementById('responsavel').value.trim(),
+                contacto: document.getElementById('contacto').value.trim(),
+                queixa: document.getElementById('queixa').value.trim()
+            });
+            localStorage.setItem('fonotech_pacientes', JSON.stringify(pacientes));
+            location.href = 'paciente.html?paciente=' + encodeURIComponent(nome);
         }
 
-        window.onload = carregarPacientes;
+        document.getElementById('btnNovo').onclick = () => { document.getElementById('boxNovo').style.display = ''; document.getElementById('nome').value = document.getElementById('buscaPac').value; document.getElementById('nome').focus(); };
+        document.getElementById('btnCancelarNovo').onclick = () => { document.getElementById('boxNovo').style.display = 'none'; document.getElementById('formPaciente').reset(); };
+        document.getElementById('buscaPac').oninput = carregarPacientes;
+        window.onload = () => {
+            carregarPacientes();
+            if (!ler('fonotech_pacientes').length || new URLSearchParams(location.search).has('novo')) document.getElementById('btnNovo').click();
+        };
     </script>
 </body>
 </html>

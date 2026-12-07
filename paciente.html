@@ -72,7 +72,7 @@
 </head>
 <body>
     <div class="wrap">
-        <div class="voltar no-print"><a href="index.html"><button type="button">⬅️ Voltar ao Menu Principal</button></a></div>
+        <div class="voltar no-print"><a href="pacientes.html"><button type="button">⬅️ Pacientes</button></a> <a href="index.html"><button type="button">🏠 Menu Principal</button></a></div>
         <div id="app"></div>
     </div>
 
@@ -184,10 +184,12 @@
                     <div>
                         <h1>👤 ${esc(nome)}</h1>
                         <div class="meta">
+                            ${cad.responsavel ? `<strong>Responsável:</strong> ${esc(cad.responsavel)}${cad.contacto ? ' · ' + esc(cad.contacto) : ''}<br>` : (cad.contacto ? `<strong>Contato:</strong> ${esc(cad.contacto)}<br>` : '')}
                             ${cad.queixa ? `<strong>Queixa:</strong> ${esc(cad.queixa)}<br>` : ''}
                             ${plano.diagnostico ? `<strong>Hipótese diagnóstica:</strong> ${esc(plano.diagnostico)}<br>` : ''}
-                            ${!cad.nome ? '<span class="vazio">Paciente não está no cadastro. </span><a href="pacientes.html">Cadastrar</a>' : ''}
+                            ${!cad.nome ? '<span class="vazio">Este nome ainda não está no cadastro.</span>' : ''}
                         </div>
+                        <button class="btn claro no-print" type="button" id="btnEditCad" style="margin-top:10px;padding:8px 14px;font-size:14px">${cad.nome ? '✏️ Editar cadastro' : '➕ Cadastrar este paciente'}</button>
                     </div>
                     <div class="num">
                         <div><b>${dias.length}</b><span>dia(s) com registro</span></div>
@@ -195,6 +197,23 @@
                         <div><b style="font-size:18px;line-height:1.9">${esc(ultimo || '—')}</b><span>último registro</span></div>
                     </div>
                 </div>
+            </div>
+
+            <div class="card no-print" id="boxCad" style="display:none">
+                <h2>${cad.nome ? 'Editar cadastro' : 'Cadastrar paciente'}</h2>
+                <div class="form-sessao">
+                    <label>Nome<input value="${esc(nome)}" disabled title="O nome não pode ser alterado aqui, porque ele liga o paciente a todos os registros."></label>
+                    <label>Data de nascimento<input type="date" id="cNasc" value="${esc(cad.nascimento || '')}"></label>
+                    <label>Responsável<input id="cResp" value="${esc(cad.responsavel || '')}"></label>
+                    <label>Contato / telefone<input id="cCont" value="${esc(cad.contacto || '')}"></label>
+                </div>
+                <div class="form-sessao" style="margin-top:10px"><label>Queixa principal / observações<textarea id="cQueixa">${esc(cad.queixa || '')}</textarea></label></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <button class="btn" type="button" id="cSalvar">💾 Salvar cadastro</button>
+                    <button class="btn claro" type="button" id="cCancelar">Cancelar</button>
+                    ${cad.nome ? '<button class="btn claro" type="button" id="cRemover" style="color:#c0392b !important;border-color:#e8b4ae">🗑️ Remover do cadastro</button>' : ''}
+                </div>
+                <p style="font-size:12.5px;margin:8px 0 0">Remover do cadastro tira o nome da lista de pacientes, mas mantém fichas, sessões e histórico guardados neste aparelho.</p>
             </div>
 
             <div class="card no-print">
@@ -266,7 +285,32 @@
             </div>
             <p class="so-impressao" style="font-size:12px">Impresso em ${new Date().toLocaleDateString('pt-BR')} · FonoTech</p>`;
             FonoGrafico.render($('grafico'), hist);
+            ligarCadastro(nome, cad);
             montarSessoes(nome, hist);
+        }
+
+        // ---------- cadastro (editar dentro da ficha) ----------
+        function ligarCadastro(nome, cad) {
+            const box = $('boxCad');
+            $('btnEditCad').onclick = () => { box.style.display = box.style.display === 'none' ? '' : 'none'; if (box.style.display === '') box.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+            $('cCancelar').onclick = () => { box.style.display = 'none'; };
+            $('cSalvar').onclick = () => {
+                const lista = ler('fonotech_pacientes') || [];
+                const k = nome.trim().toLowerCase();
+                let p = lista.find(x => x && x.nome && x.nome.trim().toLowerCase() === k);
+                if (!p) { p = { nome }; lista.push(p); }
+                p.nascimento = $('cNasc').value; p.responsavel = $('cResp').value.trim(); p.contacto = $('cCont').value.trim(); p.queixa = $('cQueixa').value.trim();
+                localStorage.setItem('fonotech_pacientes', JSON.stringify(lista));
+                location.reload();
+            };
+            const rem = $('cRemover');
+            if (rem) rem.onclick = () => {
+                if (!confirm('Remover ' + nome + ' da lista de pacientes?\n\nAs fichas, sessões e o histórico continuam guardados neste aparelho.')) return;
+                const lista = (ler('fonotech_pacientes') || []).filter(x => !(x && x.nome && x.nome.trim().toLowerCase() === nome.trim().toLowerCase()));
+                localStorage.setItem('fonotech_pacientes', JSON.stringify(lista));
+                FonoAtual.set('');
+                location.href = 'pacientes.html';
+            };
         }
 
         // ---------- sessões e frequência ----------
@@ -331,7 +375,7 @@
         }
 
         const nomeURL = new URLSearchParams(location.search).get('paciente');
-        if (nomeURL) ficha(nomeURL); else escolher();
+        if (nomeURL) ficha(nomeURL); else location.replace('pacientes.html');
     }
     </script>
 </body>
