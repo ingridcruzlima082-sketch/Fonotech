@@ -224,7 +224,7 @@
             const protocolos = [...new Set(avals.map(h => h.jogo))].join(', ');
 
             $('folha').innerHTML = `
-                <div class="logo" contenteditable="true">Vila Jardim Terapias</div>
+                <div class="logo" contenteditable="true">Ingrid Cruz · Fonoaudióloga</div>
                 <table class="doc"><tr><td class="cab">
                     <div class="tit">RELATÓRIO DE DEVOLUTIVA DE DESEMPENHO</div>
                     <p>APRENDIZ: <span contenteditable="true">${esc(nome)}</span></p>
@@ -273,8 +273,7 @@
                 <table class="doc">
                     <tr><th class="sec">LOCAL E DATA</th><th class="sec">NOME, CONSELHO RESP. TERAPÊUTICO E ASSINATURA</th></tr>
                     <tr><td contenteditable="true">Natal, ${hojeBR()}</td><td contenteditable="true">Fonoaudióloga e especialista · Ingrid Cruz · CRFa-813571<br><br><br>______________________________</td></tr>
-                </table>
-                <p class="rodape" contenteditable="true">Rua Dr. Orlando de Azevedo, 1941, Capim Macio – Natal/RN · CEP 59082-050 · (84) 9 9131-1747 · vilajardimterapias@gmail.com</p>`;
+                </table>`;
 
             $('folha').dataset.paciente = nome;
             ligarBotoes();
