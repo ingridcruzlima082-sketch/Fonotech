@@ -1,0 +1,105 @@
+// FonoTech: guarda os arquivos no aparelho para funcionar sem internet.
+// Quando houver internet, cada página é atualizada em segundo plano.
+const CACHE = 'fonotech-202612071133';
+const FILES = [
+ "./",
+ "./abfw.html",
+ "./anamnese_linguagem_infantil.html",
+ "./anamneses.html",
+ "./associacao_visual.html",
+ "./avaliacao_afasia.html",
+ "./avaliacao_disfagia.html",
+ "./avaliacao_gagueira.html",
+ "./avaliacao_linguagem.html",
+ "./avaliacao_mo.html",
+ "./avaliacao_voz.html",
+ "./avaliacoes.html",
+ "./balao_estourado.html",
+ "./caca_fonemas.html",
+ "./confias.html",
+ "./consciencia.html",
+ "./construtor_frases.html",
+ "./conversa_real.html",
+ "./correcao_frases.html",
+ "./declaracao_atendimento.html",
+ "./decodificacao.html",
+ "./detetive_ortografico.html",
+ "./documentos.html",
+ "./eco_ou_nao.html",
+ "./emoji_tradutor.html",
+ "./escalada_do_r.html",
+ "./espelho_magico.html",
+ "./evolucoes.html",
+ "./fabrica_historias.html",
+ "./fabrica_palavras.html",
+ "./fluencia.html",
+ "./formando_frases.html",
+ "./frase_correta.html",
+ "./ginastica_orofacial.html",
+ "./index.html",
+ "./intencao.html",
+ "./jogo_escrita.html",
+ "./jogo_forca.html",
+ "./jogo_logica.html",
+ "./jogo_memoria.html",
+ "./jogo_sequencia_logica.html",
+ "./jogos.html",
+ "./leitura_orofacial.html",
+ "./lince.html",
+ "./maratona_bochecha.html",
+ "./missao_plutao.html",
+ "./pacientes.html",
+ "./parecer.html",
+ "./planejamento.html",
+ "./proc.html",
+ "./protocolo_abfw_vocabulario.html",
+ "./protocolo_mbgr.html",
+ "./protocolo_proc.html",
+ "./radio_misteriosa.html",
+ "./receituario.html",
+ "./rede_social_fake.html",
+ "./relatorios.html",
+ "./rotina_diaria.html",
+ "./semaforo_fala.html",
+ "./tcle.html",
+ "./vocabulario.html",
+ "./style.css",
+ "./manifest.webmanifest",
+ "./icons/apple-touch-icon.png",
+ "./icons/icon-192.png",
+ "./icons/icon-512.png",
+ "./icons/icon-maskable-512.png",
+ "./imagem/ajuda.jpeg",
+ "./imagem/brinquedo.jpeg",
+ "./imagem/brinquedo_longe.jpeg",
+ "./imagem/continuar.jpeg",
+ "./imagem/%C3%A1gua.jpeg"
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('fonotech-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const isFont = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
+  if (url.origin !== location.origin && !isFont) return;
+  e.respondWith(caches.open(CACHE).then(async cache => {
+    const cached = await cache.match(req, { ignoreSearch: !isFont });
+    const fresh = fetch(req).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+      return res;
+    }).catch(() => null);
+    if (cached) { e.waitUntil(fresh); return cached; }
+    const res = await fresh;
+    if (res) return res;
+    if (req.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
+    return Response.error();
+  }));
+});

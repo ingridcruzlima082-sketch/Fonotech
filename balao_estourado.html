@@ -63,6 +63,15 @@ a.ib{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink
 @media(max-width:600px){.bar .ib{padding:0 8px;font-size:14px}.prompt{padding:10px 12px;gap:10px}.go{min-height:56px;padding:0 22px}}
 @media(prefers-reduced-motion:reduce){.shard,.shake,.boom div{animation:none}}
 </style>
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#581C23">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
 </head>
 <body>
 <div class="app">
