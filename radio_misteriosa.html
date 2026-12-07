@@ -27,6 +27,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -60,13 +61,14 @@
             let nome = document.getElementById('nomePaciente').value;
             if(!nome) return alert('Digite o nome');
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Rádio Misteriosa (Compreensão Auditiva)', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregar();
         }
         function carregar() {
             if(idx >= casos.length) {
-                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Fim da Atividade!</h1><p>Excelente desempenho auditivo.</p>";
+                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Fim da Atividade!</h1><p>Excelente desempenho auditivo.</p>" + FonoHist.concluir();
                 return;
             }
             let c = casos[idx];
@@ -81,6 +83,7 @@
                 btn.className = 'btn-opcao';
                 btn.innerText = o;
                 btn.onclick = () => {
+                    FonoHist.tentar(c.som, o === c.correta);
                     if(o === c.correta) {
                         document.getElementById('feedback').style.color = '#16a34a';
                         document.getElementById('feedback').innerText = "✨ Correto!";

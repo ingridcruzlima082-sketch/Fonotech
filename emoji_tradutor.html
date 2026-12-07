@@ -25,6 +25,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -59,22 +60,30 @@
             let nome = document.getElementById('nomePaciente').value;
             if(!nome) return alert('Digite o nome');
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Emoji Tradutor (Expressão Oral)', nome);
+            window.frasesEmoji = [];
+            FonoHist.botaoSalvar('telaJogo', textoEmoji);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregar();
         }
         function carregar() {
             if(idx >= desafios.length) {
-                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Atividade de pragmática concluída.</p>";
+                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Atividade de pragmática concluída.</p>" + FonoHist.concluir(null, textoEmoji());
                 return;
             }
             document.getElementById('numDesafio').innerText = idx + 1;
             document.getElementById('sequenciaEmojis').innerText = desafios[idx].emojis;
             document.getElementById('respostaTexto').value = "";
         }
+        function textoEmoji() {
+            const f = window.frasesEmoji || [];
+            return f.length + ' frase(s) produzida(s)' + (f.length ? ': ' + f.join(' | ') : '');
+        }
         function proximo() {
             let txt = document.getElementById('respostaTexto').value.trim();
             if(!txt) return alert('Escreva uma frase.');
+            window.frasesEmoji.push(desafios[idx].emojis + ' → "' + txt + '"');
             idx++;
             carregar();
         }

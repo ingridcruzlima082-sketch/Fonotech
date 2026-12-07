@@ -136,6 +136,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -208,6 +209,7 @@
                 return;
             }
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Jogo da Forca Clínico', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregarRodada();
@@ -218,6 +220,7 @@
                 document.getElementById('telaJogo').innerHTML = `
                     <h1>🎉 Parabéns!</h1>
                     <p class="sub">Todas as 15 rodadas do Jogo da Forca foram concluídas com sucesso!</p>
+                    ${FonoHist.concluir()}
                     <button onclick="location.reload()" style="padding:10px 20px; background:#1d4ed8; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Jogo</button>
                 `;
                 return;
@@ -279,6 +282,7 @@
                     document.getElementById('mensagemFeedback').style.color = "#16a34a";
                     document.getElementById('mensagemFeedback').innerText = "✨ Palavra descoberta com sucesso! Próxima rodada em instantes...";
                     desativarTecladoInteiro();
+                    FonoHist.item(palavraAtual + (erros ? ' (' + erros + ' erro' + (erros > 1 ? 's' : '') + ')' : ''), erros === 0);
                     rodadaAtual++;
                     setTimeout(carregarRodada, 1800);
                 }
@@ -290,6 +294,7 @@
                     document.getElementById('mensagemFeedback').style.color = "#dc2626";
                     document.getElementById('mensagemFeedback').innerText = `❌ Fim de jogo nesta rodada! A palavra era: ${palavraAtual}`;
                     desativarTecladoInteiro();
+                    FonoHist.item(palavraAtual + ' (não descobriu)', false);
                     rodadaAtual++;
                     setTimeout(carregarRodada, 2500);
                 }

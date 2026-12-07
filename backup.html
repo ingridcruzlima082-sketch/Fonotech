@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Backup e Restauração - FonoTech</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FFCFE2 !important; font-family: 'Lora', serif !important; color: #581C23 !important; margin: 0; padding: 20px; }
+        h1, h2 { font-family: 'Playfair Display', serif !important; }
+        .container-hub { max-width: 820px; margin: 20px auto; background: #FFFDF9; padding: clamp(20px, 4vw, 40px); border-radius: 20px; box-shadow: 0 8px 30px rgba(88, 28, 35, 0.08); border: 2px solid #CDD98D; }
+        .cabecalho-hub { text-align: center; margin-bottom: 25px; }
+        .cabecalho-hub h1 { font-size: 32px; margin: 0 0 8px; }
+        .cabecalho-hub p { color: #713f12; font-style: italic; margin: 0; }
+        .bloco { border: 2px solid #CDD98D; border-radius: 16px; padding: 20px 22px; margin-bottom: 20px; }
+        .bloco h2 { margin: 0 0 6px; font-size: 22px; }
+        .bloco p { margin: 6px 0 14px; line-height: 1.5; }
+        .acao { font-family: 'Lora', serif !important; font-weight: 600 !important; font-size: 16px !important; padding: 14px 22px !important; border-radius: 14px !important; border: 0 !important; cursor: pointer; background: #581C23 !important; color: #FFFDF9 !important; margin: 4px 8px 4px 0; }
+        .acao.sec { background: #CDD98D !important; color: #581C23 !important; }
+        .acao.perigo { background: #F33F0A !important; }
+        .resumo { background: #fff6fa; border-radius: 12px; padding: 12px 16px; margin: 10px 0; font-size: 15px; }
+        .msg { font-weight: 600; margin-top: 10px; }
+        .alerta { background: #F33F0A; color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+        .ok { background: #CDD98D; color: #581C23; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+        ol { padding-left: 20px; line-height: 1.6; }
+        .voltar { display: inline-block; margin-bottom: 6px; }
+    </style>
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#581C23">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+</head>
+<body>
+    <div style="max-width: 820px; margin: 0 auto;" class="voltar">
+        <a href="index.html" style="text-decoration: none;"><button type="button" style="padding: 10px 20px; background-color: #E4D4F2; color: #432c59; border-radius: 12px; border: 0; cursor: pointer;">⬅️ Voltar ao Menu Principal</button></a>
+    </div>
+
+    <div class="container-hub">
+        <div class="cabecalho-hub">
+            <h1>💾 Backup e Restauração</h1>
+            <p>Guarde uma cópia dos seus pacientes, avaliações e históricos de jogos</p>
+        </div>
+
+        <div id="status"></div>
+
+        <div class="bloco">
+            <h2>1. Fazer backup</h2>
+            <p>Gera um arquivo com <strong>todos os dados do FonoTech deste aparelho</strong>. Guarde no Google Drive, no e-mail ou no WhatsApp ("mensagem para mim mesmo"). Recomendado: uma vez por semana.</p>
+            <div class="resumo" id="resumoAtual"></div>
+            <button class="acao" id="btnBaixar" type="button">⬇️ Baixar arquivo de backup</button>
+            <button class="acao sec" id="btnCompartilhar" type="button" hidden>📤 Enviar (WhatsApp, Drive…)</button>
+            <p class="msg" id="msgBackup"></p>
+        </div>
+
+        <div class="bloco">
+            <h2>2. Restaurar um backup</h2>
+            <p>Use para recuperar os dados depois de trocar de aparelho, formatar ou limpar o navegador, ou para <strong>passar os dados do computador para o tablet</strong>.</p>
+            <input type="file" id="arquivo" accept=".json,application/json" hidden>
+            <button class="acao" id="btnEscolher" type="button">📂 Escolher arquivo de backup</button>
+            <div id="previa"></div>
+            <p class="msg" id="msgRestaurar"></p>
+        </div>
+
+        <div class="bloco">
+            <h2>Importante</h2>
+            <ol>
+                <li>Os dados do FonoTech ficam salvos <strong>só no aparelho e navegador</strong> onde foram digitados. O backup é a única cópia de segurança.</li>
+                <li>O arquivo contém dados de saúde dos pacientes. Guarde em local protegido e não compartilhe com terceiros.</li>
+                <li>O app instalado e o site aberto no navegador guardam dados separados em alguns aparelhos. Faça o backup a partir de onde você costuma cadastrar.</li>
+            </ol>
+        </div>
+
+        <footer>
+            <p>FonoTech &copy; 2026 - Plataforma Clínica Fonoaudiológica</p>
+        </footer>
+    </div>
+
+    <script>
+    {
+        const CHAVE_ULTIMO = 'fonotech_ultimo_backup';
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const lerJSON = (txt, padrao) => { try { const v = JSON.parse(txt); return v == null ? padrao : v; } catch (e) { return padrao; } };
+
+        function todosOsDados() {
+            const dados = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k === CHAVE_ULTIMO) continue;
+                dados[k] = localStorage.getItem(k);
+            }
+            return dados;
+        }
+
+        function contar(dados) {
+            const pac = lerJSON(dados['fonotech_pacientes'], []);
+            const jogos = lerJSON(dados['fonotech_historico_jogos'], []);
+            const hist = Object.keys(dados).filter(k => k.startsWith('historico_'));
+            return {
+                pacientes: Array.isArray(pac) ? pac.length : 0,
+                registrosJogos: Array.isArray(jogos) ? jogos.length : 0,
+                historicos: hist.length,
+                total: Object.keys(dados).length
+            };
+        }
+
+        function textoResumo(c) {
+            return `<strong>${c.pacientes}</strong> paciente(s) cadastrado(s) · <strong>${c.registrosJogos}</strong> registro(s) de jogos · <strong>${c.historicos}</strong> histórico(s) individuais · ${c.total} item(ns) no total`;
+        }
+
+        function diasDesde(iso) {
+            if (!iso) return null;
+            return Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+        }
+
+        function atualizarStatus() {
+            const c = contar(todosOsDados());
+            $('resumoAtual').innerHTML = 'Neste aparelho: ' + textoResumo(c);
+            const ult = localStorage.getItem(CHAVE_ULTIMO);
+            const d = diasDesde(ult);
+            if (d === null) $('status').innerHTML = '<p class="alerta">⚠️ Você ainda não fez nenhum backup neste aparelho.</p>';
+            else if (d >= 7) $('status').innerHTML = `<p class="alerta">⚠️ Último backup há ${d} dias (${new Date(ult).toLocaleDateString('pt-BR')}). Faça um novo backup.</p>`;
+            else $('status').innerHTML = `<p class="ok">✅ Último backup: ${new Date(ult).toLocaleDateString('pt-BR')} ${d === 0 ? '(hoje)' : `(há ${d} dia${d > 1 ? 's' : ''})`}.</p>`;
+        }
+
+        function montarArquivo() {
+            const agora = new Date();
+            const conteudo = { app: 'FonoTech', versao: 1, criadoEm: agora.toISOString(), dados: todosOsDados() };
+            const nome = 'fonotech-backup-' + agora.toISOString().slice(0, 10) + '.json';
+            return new File([JSON.stringify(conteudo, null, 1)], nome, { type: 'application/json' });
+        }
+
+        function marcarBackup(msg) {
+            localStorage.setItem(CHAVE_ULTIMO, new Date().toISOString());
+            $('msgBackup').textContent = msg;
+            atualizarStatus();
+        }
+
+        $('btnBaixar').onclick = () => {
+            const arq = montarArquivo();
+            const url = URL.createObjectURL(arq);
+            const a = document.createElement('a');
+            a.href = url; a.download = arq.name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            marcarBackup(`✅ Arquivo "${arq.name}" baixado. Guarde-o no Drive, e-mail ou WhatsApp.`);
+        };
+
+        try {
+            const teste = new File(['{}'], 't.json', { type: 'application/json' });
+            if (navigator.canShare && navigator.canShare({ files: [teste] })) {
+                $('btnCompartilhar').hidden = false;
+                $('btnCompartilhar').onclick = async () => {
+                    const arq = montarArquivo();
+                    try {
+                        await navigator.share({ files: [arq], title: 'Backup FonoTech' });
+                        marcarBackup('✅ Backup enviado.');
+                    } catch (e) {
+                        if (e.name !== 'AbortError') $('msgBackup').textContent = 'Não foi possível enviar. Use o botão "Baixar arquivo de backup".';
+                    }
+                };
+            }
+        } catch (e) { }
+
+        let pendente = null;
+        $('btnEscolher').onclick = () => $('arquivo').click();
+        $('arquivo').onchange = async () => {
+            const f = $('arquivo').files[0];
+            $('msgRestaurar').textContent = ''; $('previa').innerHTML = ''; pendente = null;
+            if (!f) return;
+            const json = lerJSON(await f.text(), null);
+            if (!json || json.app !== 'FonoTech' || typeof json.dados !== 'object') {
+                $('msgRestaurar').textContent = '⚠️ Esse arquivo não é um backup do FonoTech.';
+                $('arquivo').value = '';
+                return;
+            }
+            pendente = json.dados;
+            const c = contar(pendente);
+            $('previa').innerHTML = `<div class="resumo">Backup de <strong>${esc(new Date(json.criadoEm).toLocaleString('pt-BR'))}</strong>:<br>${textoResumo(c)}</div>
+                <button class="acao" id="btnJuntar" type="button">➕ Juntar com os dados deste aparelho</button>
+                <button class="acao perigo" id="btnSubstituir" type="button">♻️ Substituir tudo pelo backup</button>
+                <p style="font-size:14px;margin-top:8px"><strong>Juntar</strong>: mantém o que já está aqui e acrescenta o que faltar (recomendado).<br><strong>Substituir</strong>: apaga os dados deste aparelho e coloca os do backup.</p>`;
+            $('btnJuntar').onclick = () => restaurar('juntar');
+            $('btnSubstituir').onclick = () => restaurar('substituir');
+        };
+
+        function juntarValores(atual, novo) {
+            const a = lerJSON(atual, undefined), n = lerJSON(novo, undefined);
+            if (Array.isArray(a) && Array.isArray(n)) {
+                const vistos = new Set(a.map(x => JSON.stringify(x)));
+                const res = a.slice();
+                n.forEach(x => { const s = JSON.stringify(x); if (!vistos.has(s)) { vistos.add(s); res.push(x); } });
+                return JSON.stringify(res);
+            }
+            return atual;
+        }
+
+        function restaurar(modo) {
+            if (!pendente) return;
+            const msg = modo === 'substituir'
+                ? 'Isso vai APAGAR os dados atuais deste aparelho e colocar os do backup. Continuar?'
+                : 'Juntar os dados do backup com os deste aparelho?';
+            if (!confirm(msg)) return;
+            try {
+                if (modo === 'substituir') {
+                    const ult = localStorage.getItem(CHAVE_ULTIMO);
+                    localStorage.clear();
+                    if (ult) localStorage.setItem(CHAVE_ULTIMO, ult);
+                    Object.entries(pendente).forEach(([k, v]) => localStorage.setItem(k, v));
+                } else {
+                    Object.entries(pendente).forEach(([k, v]) => {
+                        const atual = localStorage.getItem(k);
+                        localStorage.setItem(k, atual === null ? v : juntarValores(atual, v));
+                    });
+                }
+                $('msgRestaurar').textContent = '✅ Backup restaurado com sucesso.';
+                $('previa').innerHTML = ''; pendente = null; $('arquivo').value = '';
+                atualizarStatus();
+            } catch (e) {
+                $('msgRestaurar').textContent = '⚠️ Não foi possível restaurar: o armazenamento do aparelho pode estar cheio.';
+            }
+        }
+
+        atualizarStatus();
+    }
+    </script>
+</body>
+</html>

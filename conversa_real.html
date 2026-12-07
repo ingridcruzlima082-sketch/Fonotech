@@ -27,6 +27,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -55,13 +56,14 @@
             let nome = document.getElementById('nomePaciente').value;
             if(!nome) return alert('Digite o nome');
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Conversa Real (Pragmática)', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregar();
         }
         function carregar() {
             if(idx >= sessoes.length) {
-                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Missões pragmáticas concluídas.</p>";
+                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Missões pragmáticas concluídas.</p>" + FonoHist.concluir();
                 return;
             }
             let s = sessoes[idx];
@@ -74,6 +76,7 @@
                 btn.className = 'btn-escolha';
                 btn.innerText = o.txt;
                 btn.onclick = () => {
+                    FonoHist.tentar('Situação ' + (idx + 1), !!o.ok);
                     if(o.ok) {
                         document.getElementById('feedback').style.color = '#16a34a';
                         document.getElementById('feedback').innerText = "✨ Excelente escolha social!";

@@ -27,6 +27,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -117,6 +118,7 @@
             let nome = document.getElementById('nomePaciente').value.trim();
             if(!nome) return alert('Por favor, digite o nome do paciente.');
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Detetive Ortográfico', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregarRodada();
@@ -127,6 +129,7 @@
                 document.getElementById('telaJogo').innerHTML = `
                     <h1>🎉 Parabéns!</h1>
                     <p class="sub">Todas as 15 rodadas do Detetive Ortográfico foram concluídas!</p>
+                    ${FonoHist.concluir()}
                     <button onclick="location.reload()" style="padding:10px 20px; background:#1d4ed8; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
                 `;
                 return;
@@ -145,6 +148,7 @@
                 if(index === item.erroIdx) {
                     span.className = 'palavra-clique';
                     span.onclick = () => {
+                        FonoHist.tentar('Frase ' + (rodada + 1) + ' (' + item.corr + ')', true);
                         document.getElementById('feedback').style.color = '#16a34a';
                         document.getElementById('feedback').innerText = `✨ Correto! Encontraste o erro ("${p}" deve ser "${item.corr}").`;
                         rodada++;
@@ -153,6 +157,7 @@
                 } else {
                     span.className = 'palavra-clique';
                     span.onclick = () => {
+                        FonoHist.tentar('Frase ' + (rodada + 1) + (item.corr ? ' (' + item.corr + ')' : ''), item.erroIdx === -1);
                         if(item.erroIdx === -1) {
                             document.getElementById('feedback').style.color = '#16a34a';
                             document.getElementById('feedback').innerText = `✨ Correto! Esta frase não tem erros.`;

@@ -28,6 +28,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -64,13 +65,14 @@
             let nome = document.getElementById('nomePaciente').value;
             if(!nome) return alert('Digite o nome');
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Eco ou Não? (Pares Mínimos)', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregar();
         }
         function carregar() {
             if(idx >= lista.length) {
-                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Treino de discriminação auditiva concluído.</p>";
+                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Treino de discriminação auditiva concluído.</p>" + FonoHist.concluir();
                 return;
             }
             document.getElementById('numRodada').innerText = idx + 1;
@@ -78,6 +80,7 @@
             document.getElementById('feedback').innerText = "";
         }
         function avaliar(resp) {
+            FonoHist.tentar(lista[idx].p1 + ' / ' + lista[idx].p2, resp === lista[idx].iguais);
             if(resp === lista[idx].iguais) {
                 document.getElementById('feedback').style.color = '#16a34a';
                 document.getElementById('feedback').innerText = "✨ Correto!";

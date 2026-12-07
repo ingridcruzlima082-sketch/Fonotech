@@ -24,6 +24,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -50,12 +51,17 @@
             document.getElementById('exibirNome').innerText = nome;
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
+            FonoHist.iniciar('Maratona da Bochecha (Tonicidade)', nome);
+            window.sopros = 0; window.baloesCheios = 0;
+            FonoHist.botaoSalvar('telaJogo', () => baloesCheios + ' balão(ões) cheio(s) · ' + sopros + ' sopro(s)/inflada(s) de bochecha · ' + FonoHist.minutos() + ' min');
         }
         function inflar() {
+            window.sopros = (window.sopros || 0) + 1;
             if(tamanho < 180) {
                 tamanho += 15;
                 document.getElementById('emojiBalao').style.fontSize = tamanho + 'px';
             } else {
+                window.baloesCheios = (window.baloesCheios || 0) + 1;
                 alert("Uau! Balão cheio ao máximo com sucesso!");
                 tamanho = 80;
                 document.getElementById('emojiBalao').style.fontSize = tamanho + 'px';

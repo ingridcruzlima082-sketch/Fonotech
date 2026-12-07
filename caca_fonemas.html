@@ -137,6 +137,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 
 <body>
@@ -292,14 +293,23 @@
         function sortearNovoAlvo() {
             const lista = bancoFonemas[fonemaAtual];
             alvoAtual = lista[Math.floor(Math.random() * lista.length)];
+            if (typeof placarCaca !== 'undefined') placarCaca.tentouAtual = false;
 
             document.getElementById('emojiAlvo').innerText = alvoAtual.emoji;
             document.getElementById('nomeAlvo').innerText = alvoAtual.nome;
             document.getElementById('feedback').innerText = "";
         }
 
+        const placarCaca = { alvos: 0, primeira: 0, tentErradas: 0, erros: [], tentouAtual: false };
         function verificarEscolha(itemClicado) {
             const feedback = document.getElementById('feedback');
+            if (alvoAtual && !placarCaca.tentouAtual) {
+                placarCaca.tentouAtual = true;
+                placarCaca.alvos++;
+                if (itemClicado.nome === alvoAtual.nome) placarCaca.primeira++;
+                else placarCaca.erros.push(alvoAtual.nome);
+            }
+            if (alvoAtual && itemClicado.nome !== alvoAtual.nome) placarCaca.tentErradas++;
 
             if (itemClicado.nome === alvoAtual.nome) {
                 feedback.innerText = "✨ Excelente! Você encontrou a figura!";
@@ -326,7 +336,9 @@
             historico.push({
                 jogo: `Caça-Fonemas (Treino de ${fonemaAtual.toUpperCase()})`,
                 sessao: historico.length + 1,
-                pontuacao: "Treino articulatório e discriminativo concluído",
+                pontuacao: placarCaca.alvos
+                    ? `${placarCaca.primeira}/${placarCaca.alvos} figuras encontradas de primeira (${Math.round(placarCaca.primeira / placarCaca.alvos * 100)}%)` + (placarCaca.tentErradas ? ` · ${placarCaca.tentErradas} tentativa(s) errada(s)` : '') + (placarCaca.erros.length ? ` · Com erro: ${placarCaca.erros.join(', ')}` : '')
+                    : "Treino articulatório e discriminativo realizado",
                 data: new Date().toLocaleDateString("pt-BR")
             });
 

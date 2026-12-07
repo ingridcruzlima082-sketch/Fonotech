@@ -109,6 +109,7 @@
 </head>
 <body>
     <div class="container-hub">
+        <div id="avisoBackup"></div>
         <div class="cabecalho-hub">
             <h1>FonoTech</h1>
             <p>Painel Clínico Geral &bull; Gestão, Anamneses, Avaliações e Jogos Fonoaudiológicos</p>
@@ -197,9 +198,31 @@
             </div>
         </div>
 
+        <!-- SEGURANÇA DOS DADOS -->
+        <div class="secao-grid">
+            <h2>Segurança dos Dados</h2>
+            <div class="botoes-grid">
+                <a href="backup.html"><button type="button">💾 Backup e Restauração dos Dados</button></a>
+            </div>
+        </div>
+
         <footer>
             <p>FonoTech &copy; 2026 - Todos os direitos reservados. Plataforma Clínica e Interativa.</p>
         </footer>
     </div>
+    <script>
+    // Lembrete de backup: aparece se nunca fez ou se faz 7 dias ou mais
+    (function () {
+        try {
+            const ult = localStorage.getItem('fonotech_ultimo_backup');
+            const temDados = localStorage.getItem('fonotech_pacientes');
+            if (!temDados) return;
+            const dias = ult ? Math.floor((Date.now() - new Date(ult).getTime()) / 86400000) : null;
+            if (dias !== null && dias < 7) return;
+            const txt = dias === null ? 'Você ainda não fez backup dos seus dados.' : `Seu último backup foi há ${dias} dias.`;
+            document.getElementById('avisoBackup').innerHTML = `<a href="backup.html" style="display:block;text-decoration:none;background:#F33F0A;color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:20px;font-weight:600;text-align:center">⚠️ ${txt} Toque aqui para fazer agora.</a>`;
+        } catch (e) { }
+    })();
+    </script>
 </body>
 </html>

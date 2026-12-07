@@ -111,6 +111,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="no-print" style="max-width: 800px; margin: 10px auto;">
@@ -174,13 +175,16 @@
             "TA - KA - PA"
         ];
 
+        const usadosFluencia = { prolongamento: [], ddk: [] };
         function iniciarProlongamento() {
             const aleatorio = listaProlongamentos[Math.floor(Math.random() * listaProlongamentos.length)];
+            usadosFluencia.prolongamento.push(aleatorio);
             document.getElementById('displayProlongamento').innerText = aleatorio;
         }
 
         function iniciarDDK() {
             const aleatorio = listaDDK[Math.floor(Math.random() * listaDDK.length)];
+            usadosFluencia.ddk.push(aleatorio);
             document.getElementById('displayDDK').innerText = aleatorio;
         }
 
@@ -197,7 +201,7 @@
             historico.push({
                 jogo: "Treino de Fluência e DDK",
                 sessao: historico.length + 1,
-                pontuacao: "Exercícios de prolongamento e agilidade aplicados",
+                pontuacao: `${usadosFluencia.prolongamento.length} estímulo(s) de prolongamento e ${usadosFluencia.ddk.length} sequência(s) de DDK trabalhados` + (usadosFluencia.ddk.length ? ` · DDK: ${[...new Set(usadosFluencia.ddk)].join(', ')}` : ''),
                 data: new Date().toLocaleDateString("pt-BR")
             });
 

@@ -24,6 +24,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -53,13 +54,14 @@
             let nome = document.getElementById('nomePaciente').value;
             if(!nome) return alert('Digite o nome');
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Rede Social Fake (Ironia e Duplo Sentido)', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregar();
         }
         function carregar() {
             if(idx >= posts.length) {
-                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Atividade concluída.</p>";
+                document.getElementById('telaJogo').innerHTML = "<h1>🎉 Parabéns!</h1><p>Atividade concluída.</p>" + FonoHist.concluir();
                 return;
             }
             let p = posts[idx];
@@ -72,6 +74,7 @@
                 btn.style = "padding:12px; font-weight:bold; background:#f3e8ff; color:#5b21b6; border:1px solid #d8b4fe; border-radius:6px; cursor:pointer;";
                 btn.innerText = o;
                 btn.onclick = () => {
+                    FonoHist.tentar('Post ' + (idx + 1), o === p.correta);
                     if(o === p.correta) {
                         document.getElementById('feedback').style.color = '#16a34a';
                         document.getElementById('feedback').innerText = "✨ Correto!";

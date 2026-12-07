@@ -130,6 +130,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -138,6 +139,7 @@
 
         <div class="painel-controle">
             <label for="seletorFonema"><strong>Selecionar Fonema / Alvo:</strong></label>
+            <input type="text" id="nomePacienteMemoria" placeholder="Escolha ou digite o paciente" style="padding:8px 10px;border-radius:8px;border:1px solid #ccc;min-width:200px">
             <select id="seletorFonema" onchange="mudarFonema()">
                 <optgroup label="Fonemas Isolados">
                     <option value="som_p">Fonema /P/ (Pato, Pote, Pia, Pipa)</option>
@@ -163,6 +165,7 @@
         </div>
 
         <div class="grid-memoria" id="gridMemoria"></div>
+        <div id="salvarMemoria"></div>
 
         <div>
             <a href="index.html" class="voltar-link">⬅️ Voltar para a Pasta de Jogos</a>
@@ -261,6 +264,8 @@
             grid.innerHTML = '';
             cartasViradas = [];
             paresEncontrados = 0;
+            window.jogadasMemoria = 0;
+            FonoHist.iniciar('Jogo da Memória dos Fonemas', document.getElementById('nomePacienteMemoria').value);
             document.getElementById('contadorPares').innerText = `${paresEncontrados} / ${totalParesJogo}`;
 
             itensOriginais.forEach((item, index) => {
@@ -300,8 +305,14 @@
             }
         }
 
+        function textoMemoria() {
+            const sel = document.getElementById('seletorFonema');
+            const alvo = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+            return paresEncontrados + '/' + totalParesJogo + ' pares encontrados em ' + (window.jogadasMemoria || 0) + ' jogadas (mínimo possível: ' + totalParesJogo + ') · Alvo: ' + alvo;
+        }
         function verificarPar() {
             const [carta1, carta2] = cartasViradas;
+            window.jogadasMemoria = (window.jogadasMemoria || 0) + 1;
 
             if (carta1.dataset.nome === carta2.dataset.nome) {
                 carta1.classList.add('encontrada');
@@ -312,7 +323,8 @@
 
                 if (paresEncontrados === totalParesJogo) {
                     setTimeout(() => {
-                        alert("🎉 Parabéns! Todos os pares foram encontrados com sucesso!");
+                        FonoHist._s.paciente = document.getElementById('nomePacienteMemoria').value;
+                        document.getElementById('salvarMemoria').innerHTML = '<h2 style="text-align:center">🎉 Parabéns! Todos os pares foram encontrados!</h2>' + FonoHist.concluir(null, textoMemoria());
                     }, 300);
                 }
             } else {

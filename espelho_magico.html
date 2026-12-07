@@ -24,6 +24,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -49,6 +50,8 @@
             document.getElementById('exibirNome').innerText = nome;
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
+            FonoHist.iniciar('Espelho Mágico (Articulação)', nome);
+            FonoHist.botaoSalvar('telaJogo', () => 'Treino articulatório com espelho (feedback visual) · ' + FonoHist.minutos() + ' min');
             
             navigator.mediaDevices.getUserMedia({ video: true })
                 .then(stream => { document.getElementById('webcam').srcObject = stream; })

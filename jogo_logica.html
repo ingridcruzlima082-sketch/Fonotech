@@ -131,6 +131,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -191,6 +192,7 @@
                 return;
             }
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Sequência Lógica (Letras e Números)', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregarDesafio();
@@ -201,6 +203,7 @@
                 document.getElementById('telaJogo').innerHTML = `
                     <h1>🎉 Parabéns!</h1>
                     <p class="sub">Todas as 15 rodadas de raciocínio lógico (letras e números) foram concluídas!</p>
+                    ${FonoHist.concluir()}
                     <button onclick="reiniciar()" style="padding:10px 20px; background:#1d4ed8; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
                 `;
                 return;
@@ -237,6 +240,7 @@
 
         function verificarResposta(escolha, correta) {
             const feedback = document.getElementById('mensagemFeedback');
+            FonoHist.tentar(desafios[indiceAtual].seq.join(' '), escolha === correta);
             if (escolha === correta) {
                 feedback.style.color = "#16a34a";
                 feedback.innerText = "✨ Excelente! Resposta correta!";

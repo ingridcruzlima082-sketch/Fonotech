@@ -128,6 +128,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -188,6 +189,7 @@
                 return;
             }
             document.getElementById('exibirNome').innerText = nome;
+            FonoHist.iniciar('Complete a Palavra (Linguagem Escrita)', nome);
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
             carregarPalavra();
@@ -198,6 +200,7 @@
                 document.getElementById('telaJogo').innerHTML = `
                     <h1>🎉 Parabéns!</h1>
                     <p class="sub">Todas as 15 rodadas foram concluídas com excelência!</p>
+                    ${FonoHist.concluir()}
                     <button onclick="location.reload()" style="padding:10px 20px; background:#1d4ed8; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
                 `;
                 return;
@@ -237,6 +240,7 @@
 
         function verificarLetra(escolhida, correta) {
             const feedback = document.getElementById('mensagemFeedback');
+            FonoHist.tentar(listaDesafios[atualIndex].palavra, escolhida === correta);
             if (escolhida === correta) {
                 feedback.style.color = "#16a34a";
                 feedback.innerText = "✨ Correto! Muito bem!";

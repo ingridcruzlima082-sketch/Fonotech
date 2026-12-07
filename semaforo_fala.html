@@ -30,6 +30,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="historico_jogos.js"></script>
 </head>
 <body>
     <div class="container">
@@ -63,9 +64,13 @@
             document.getElementById('exibirNome').innerText = nome;
             document.getElementById('telaIdentificacao').style.display = 'none';
             document.getElementById('telaJogo').style.display = 'block';
+            FonoHist.iniciar('Semáforo da Fala (Ritmo e Fluência)', nome);
+            window.sinais = { vermelho: 0, amarelo: 0, verde: 0 };
+            FonoHist.botaoSalvar('telaJogo', () => 'Treino de ritmo e pausas · ' + FonoHist.minutos() + ' min · Sinais usados: ' + sinais.verde + ' verde, ' + sinais.amarelo + ' amarelo, ' + sinais.vermelho + ' vermelho');
         }
         function mudar(cor) {
             document.querySelectorAll('.luz').forEach(l => l.classList.remove('ativo'));
+            if (window.sinais && cor in sinais) sinais[cor]++;
             if(cor === 'vermelho') {
                 document.getElementById('luzVermelha').classList.add('ativo');
                 document.getElementById('statusTexto').innerText = "🛑 Pausa / Silêncio";
