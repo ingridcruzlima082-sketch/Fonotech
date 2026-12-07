@@ -138,6 +138,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="fichas.js"></script>
 </head>
 <body>
     <div class="no-print" style="max-width: 1000px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
@@ -368,7 +369,7 @@
             document.getElementById('abfw_data').value = new Date().toLocaleDateString('pt-BR');
         }
 
-        const CHAVE_STORAGE = "ficha_abfw_vocabulario_dados_v4";
+        const CHAVE_STORAGE = FonoFicha.chave({ base: "ficha_abfw_vocabulario_dados_v4", campoNome: "abfw_nome" });
 
         function calcularTotalFiguras() {
             const tabelas = document.querySelectorAll('.tabela-vocab');

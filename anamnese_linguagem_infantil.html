@@ -101,6 +101,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="fichas.js"></script>
 </head>
 <body>
     <div class="no-print" style="max-width: 850px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
@@ -210,7 +211,7 @@
             document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');
         }
 
-        const CHAVE_STORAGE = "anamnese_linguagem_infantil_dados";
+        const CHAVE_STORAGE = FonoFicha.chave({ base: "anamnese_linguagem_infantil_dados", campoNome: "campo_nome" });
 
         document.querySelectorAll('.salvavel').forEach(el => {
             el.addEventListener('input', () => { salvarDados(); });
