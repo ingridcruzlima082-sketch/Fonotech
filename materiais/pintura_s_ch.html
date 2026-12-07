@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atividade de pintura – sons S e CH - Materiais FonoTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+</style>
+    <link rel="manifest" href="../manifest.webmanifest">
+    <meta name="theme-color" content="#581C23">
+    <link rel="icon" type="image/png" href="../icons/icon-192.png">
+    <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}))}</script>
+<style>
+  html, body { margin: 0; }
+  body { background: #f3e9ee !important; }
+  .barra { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; background: #581C23; color: #FFFDF9; font: 600 15px system-ui, sans-serif; }
+  .barra a, .barra button { font: 600 14px system-ui, sans-serif; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
+  .barra .claro { background: #FFCFE2; color: #581C23; }
+  .barra .forte { background: #CDD98D; color: #581C23; }
+  .barra h1 { font: 700 17px Georgia, serif; margin: 0; color: #FFFDF9; }
+  .paginas { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 22px 10px 40px; }
+  .rotulo { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; max-width: 900px; font: 600 14px system-ui, sans-serif; color: #581C23; }
+  .rotulo button { border: 1.5px solid #581C23; background: #fff; color: #581C23; border-radius: 8px; padding: 4px 10px; cursor: pointer; font: 600 13px system-ui, sans-serif; }
+  .folha { background: #fff; box-shadow: 0 6px 24px rgba(88,28,35,.15); overflow: hidden; position: relative; }
+  .folha > .conteudo { position: relative; }
+  @page retrato { size: A4 portrait; margin: 0; }
+  @page paisagem { size: A4 landscape; margin: 0; }
+  @media print {
+    body { background: #fff !important; }
+    .barra, .rotulo { display: none !important; }
+    .paginas { display: block; padding: 0; }
+    .bloco { break-after: page; page-break-after: always; }
+    .bloco:last-child { break-after: auto; page-break-after: auto; }
+    .bloco.retrato { page: retrato; }
+    .bloco.paisagem { page: paisagem; }
+    .folha { box-shadow: none; zoom: var(--zoom-imp, 1) !important; }
+    .so-uma .bloco:not(.imprimir) { display: none !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="barra">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <a class="claro" href="../materiais.html">⬅️ Biblioteca</a>
+    <h1>Atividade de pintura – sons S e CH</h1>
+  </div>
+  <button class="forte" type="button" onclick="imprimirTudo()">🖨️ Imprimir tudo (2 folhas)</button>
+</div>
+<div class="paginas">
+  <div class="bloco retrato">
+    <div class="rotulo"><span>1. Atividade – Caça aos sons</span><button type="button" onclick="imprimirUma(0)">🖨️ Imprimir só esta</button></div>
+    <div class="folha" data-w="794" style="width:794px;height:1123px;--zoom-imp:1"><div class="conteudo"><div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 40px 44px 36px; display: flex; flex-direction: column; gap: 14px; font-family: 'Nunito', system-ui, sans-serif; color: #1f1f1f; background: #ffffff; overflow: hidden">
+
+<div style="display: flex; gap: 24px; font-size: 16px; font-weight: 700">
+<div style="flex-grow: 1; display: flex; gap: 8px; align-items: flex-end"><span>Nome:</span><span style="flex-grow: 1; border-bottom: 2px solid #1f1f1f; height: 18px"></span></div>
+<div style="width: 200px; display: flex; gap: 8px; align-items: flex-end"><span>Data:</span><span style="flex-grow: 1; border-bottom: 2px solid #1f1f1f; height: 18px"></span></div>
+</div>
+
+<h1 style="margin: 0; font-size: 42px; font-weight: 900; line-height: 1.05; text-align: center; letter-spacing: -0.5px">Caça aos sons!</h1>
+
+<p style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.4; text-align: center">Diga o nome de cada figura em voz alta. Procure as que têm o som de <b>S</b> ou de <b>CH</b> e pinte com a cor certa. As outras figuras ficam sem pintar.</p>
+
+<div style="display: flex; gap: 16px; justify-content: center">
+<div style="display: flex; align-items: center; gap: 12px; border: 2.5px solid #2563EB; border-radius: 14px; padding: 8px 18px">
+<div style="width: 30px; height: 30px; border-radius: 50%; background: #2563EB"></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.2">Som de <span style="font-size: 22px">S</span> → pinte de <span style="color: #1D4ED8">AZUL</span><br><span style="font-size: 14px; font-weight: 700; color: #4b4b4b">“sssss” — a cobrinha</span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; border: 2.5px solid #DC2626; border-radius: 14px; padding: 8px 18px">
+<div style="width: 30px; height: 30px; border-radius: 50%; background: #DC2626"></div>
+<div style="font-size: 17px; font-weight: 800; line-height: 1.2">Som de <span style="font-size: 22px">CH</span> → pinte de <span style="color: #B91C1C">VERMELHO</span><br><span style="font-size: 14px; font-weight: 700; color: #4b4b4b">“chhhh” — o pedido de silêncio</span></div>
+</div>
+</div>
+
+<div style="flex-grow: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 10px">
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 1"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="50" cy="80" rx="36" ry="7"></ellipse>
+<path d="M74 42 Q90 41 88 55 Q86 67 70 63" fill="none"></path>
+<path d="M24 36 H76 L71 68 Q50 80 29 68 Z"></path>
+<path d="M39 29 Q35 23 39 17" fill="none"></path>
+<path d="M51 29 Q47 23 51 17" fill="none"></path>
+<path d="M63 29 Q59 23 63 17" fill="none"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 2"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="50" cy="52" r="34"></circle>
+<path d="M50 18 Q28 52 50 86" fill="none"></path>
+<path d="M50 18 Q72 52 50 86" fill="none"></path>
+<path d="M17 44 Q50 56 83 44" fill="none"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 3"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M76 50 L89 50 M68.4 31.6 L77.6 22.4 M50 24 L50 11 M31.6 31.6 L22.4 22.4 M24 50 L11 50 M31.6 68.4 L22.4 77.6 M50 76 L50 89 M68.4 68.4 L77.6 77.6" fill="none"></path>
+<circle cx="50" cy="50" r="19"></circle>
+<circle cx="43" cy="46" r="2" fill="#1f1f1f" stroke="none"></circle>
+<circle cx="57" cy="46" r="2" fill="#1f1f1f" stroke="none"></circle>
+<path d="M42 54 Q50 61 58 54" fill="none"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 4"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M49 30 L51 14" fill="none"></path>
+<path d="M51 19 Q63 8 74 16 Q63 26 51 19 Z"></path>
+<circle cx="31" cy="39" r="9"></circle>
+<circle cx="49" cy="39" r="9"></circle>
+<circle cx="67" cy="39" r="9"></circle>
+<circle cx="40" cy="55" r="9"></circle>
+<circle cx="58" cy="55" r="9"></circle>
+<circle cx="49" cy="71" r="9"></circle>
+<circle cx="31" cy="55" r="0.1" fill="none" stroke="none"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 5"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M27 44 L29 15 L47 30 Z"></path>
+<path d="M73 44 L71 15 L53 30 Z"></path>
+<circle cx="50" cy="56" r="28"></circle>
+<circle cx="40" cy="51" r="3" fill="#1f1f1f" stroke="none"></circle>
+<circle cx="60" cy="51" r="3" fill="#1f1f1f" stroke="none"></circle>
+<path d="M46 59 L54 59 L50 64 Z"></path>
+<path d="M50 64 Q46 70 41 67 M50 64 Q54 70 59 67" fill="none"></path>
+<path d="M32 61 L13 57 M32 66 L13 68 M68 61 L87 57 M68 66 L87 68" fill="none" stroke-width="2.5"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 6"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 45 H88 V55 H84 V65 H78 V55 H74 V67 H68 V55 H44 Z"></path>
+<circle cx="29" cy="50" r="17"></circle>
+<circle cx="25" cy="50" r="6"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 7"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 14 A36 36 0 1 0 86 62 A30 30 0 0 1 62 14 Z"></path>
+<path d="M80 20 L80 30 M75 25 L85 25" fill="none" stroke-width="2.5"></path>
+<path d="M88 42 L88 48 M85 45 L91 45" fill="none" stroke-width="2.5"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 8"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M24 80 Q12 86 22 90 L34 88 M76 80 Q88 86 78 90 L66 88" fill="none"></path>
+<circle cx="34" cy="37" r="11"></circle>
+<circle cx="66" cy="37" r="11"></circle>
+<ellipse cx="50" cy="63" rx="33" ry="23"></ellipse>
+<path d="M27 47 Q34 40 41 47" fill="none" stroke="none"></path>
+<circle cx="34" cy="36" r="4" fill="#1f1f1f" stroke="none"></circle>
+<circle cx="66" cy="36" r="4" fill="#1f1f1f" stroke="none"></circle>
+<path d="M34 59 Q50 71 66 59" fill="none"></path>
+<path d="M36 74 Q50 82 64 74" fill="none" stroke-width="2"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 9"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 74 Q38 80 46 86 Q54 92 42 97" fill="none"></path>
+<path d="M40 80 L46 83 L40 86 Z M48 90 L54 92 L49 96 Z" stroke-width="2.5"></path>
+<path d="M50 8 L78 40 L50 74 L22 40 Z"></path>
+<path d="M50 8 L50 74 M22 40 L78 40" fill="none"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 10"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M28 52 Q16 52 16 41 Q16 30 29 30 Q31 15 48 17 Q59 8 69 21 Q84 21 84 36 Q84 52 70 52 Z"></path>
+<path d="M30 60 C23 70 25 75 30 75 C35 75 37 70 30 60 Z"></path>
+<path d="M50 62 C43 72 45 77 50 77 C55 77 57 72 50 62 Z"></path>
+<path d="M70 60 C63 70 65 75 70 75 C75 75 77 70 70 60 Z"></path>
+<path d="M40 79 C34 87 36 92 40 92 C44 92 46 87 40 79 Z"></path>
+<path d="M60 79 C54 87 56 92 60 92 C64 92 66 87 60 79 Z"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 11"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="50" cy="17" r="5"></circle>
+<circle cx="50" cy="83" r="6"></circle>
+<path d="M30 70 Q30 40 38 30 Q44 22 50 22 Q56 22 62 30 Q70 40 70 70 L79 77 H21 Z"></path>
+<path d="M36 62 H64" fill="none" stroke-width="2.5"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 12"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 62 Q47 78 50 94" fill="none"></path>
+<path d="M50 80 Q62 68 72 74 Q62 86 50 80 Z"></path>
+<path d="M49 86 Q37 76 28 82 Q38 92 49 86 Z"></path>
+<circle cx="67" cy="38" r="11"></circle>
+<circle cx="58.5" cy="52.7" r="11"></circle>
+<circle cx="41.5" cy="52.7" r="11"></circle>
+<circle cx="33" cy="38" r="11"></circle>
+<circle cx="41.5" cy="23.3" r="11"></circle>
+<circle cx="58.5" cy="23.3" r="11"></circle>
+<circle cx="50" cy="38" r="10"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 13"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 52 Q40 24 68 46 L88 30 L84 52 L88 74 L68 58 Q40 80 18 52 Z"></path>
+<circle cx="31" cy="48" r="3" fill="#1f1f1f" stroke="none"></circle>
+<path d="M42 38 Q49 52 42 66" fill="none"></path>
+<path d="M52 48 Q55 52 52 56 M58 46 Q61 52 58 58" fill="none" stroke-width="2.5"></path>
+<circle cx="13" cy="34" r="3.5"></circle>
+<circle cx="19" cy="22" r="2.5"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 14"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 36 L37 20 L82 20 L65 36 Z"></path>
+<path d="M65 36 L82 20 L82 66 L65 82 Z"></path>
+<rect x="20" y="36" width="45" height="46" rx="3"></rect>
+<circle cx="31" cy="47" r="4" fill="#1f1f1f" stroke="none"></circle>
+<circle cx="42.5" cy="59" r="4" fill="#1f1f1f" stroke="none"></circle>
+<circle cx="54" cy="71" r="4" fill="#1f1f1f" stroke="none"></circle>
+<ellipse cx="51" cy="28" rx="5" ry="2.8" fill="#1f1f1f" stroke="none"></ellipse>
+<ellipse cx="70" cy="45" rx="2.6" ry="4" fill="#1f1f1f" stroke="none"></ellipse>
+<ellipse cx="77" cy="62" rx="2.6" ry="4" fill="#1f1f1f" stroke="none"></ellipse>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 15"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M32 50 L50 94 L68 50 Z"></path>
+<path d="M42 50 L56 79 M56 50 L62 64 M58 50 L45 80 M44 50 L38 64" fill="none" stroke-width="2"></path>
+<path d="M50 14 Q52 7 58 5" fill="none"></path>
+<path d="M29 52 Q27 25 50 23 Q73 25 71 52 Q66 47 61 52 Q55 47 50 52 Q45 47 39 52 Q34 47 29 52 Z"></path>
+<circle cx="50" cy="18" r="5.5"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 16"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M22 30 Q24 74 70 78 Q84 78 87 71 Q60 66 44 48 Q34 37 32 27 Z"></path>
+<path d="M22 30 L17 21 L26 18 L32 27"></path>
+<path d="M29 38 Q38 66 72 73" fill="none" stroke-width="2.5"></path>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 17"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 56 L41 90 H59 L56 56 Z"></path>
+<path d="M26 90 H74" fill="none"></path>
+<path d="M30 60 Q14 58 16 43 Q17 30 30 28 Q34 11 50 13 Q66 11 70 28 Q84 30 84 44 Q84 60 68 60 Z"></path>
+<circle cx="36" cy="40" r="3.5"></circle>
+<circle cx="60" cy="30" r="3.5"></circle>
+<circle cx="66" cy="48" r="3.5"></circle>
+<circle cx="48" cy="50" r="3.5"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 18"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 8 Q71 8 71 33 Q71 50 64 62 Q61 72 64 82 Q64 95 50 95 Q36 95 36 82 Q39 72 36 62 Q29 50 29 33 Q29 8 50 8 Z"></path>
+<path d="M50 15 Q65 15 65 34 Q65 48 59 60 Q56 72 58 82 Q58 89 50 89 Q42 89 42 82 Q44 72 41 60 Q35 48 35 34 Q35 15 50 15 Z" fill="none" stroke-width="2"></path>
+<path d="M50 27 Q38 38 31 52 M50 27 Q62 38 69 52" fill="none" stroke-width="5"></path>
+<circle cx="50" cy="27" r="3.5"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 19"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 66 V54 Q10 47 18 47 H29 L38 33 Q40 30 44 30 H64 Q68 30 70 34 L78 47 H84 Q91 47 91 55 V66 Z"></path>
+<path d="M42 35 H52 V47 H34 Z"></path>
+<path d="M56 35 H66 L72 47 H56 Z"></path>
+<circle cx="30" cy="67" r="10"></circle>
+<circle cx="72" cy="67" r="10"></circle>
+<circle cx="30" cy="67" r="3.5"></circle>
+<circle cx="72" cy="67" r="3.5"></circle>
+</g></svg>
+</div>
+
+
+<div style="border: 2px dashed #9a9a9a; border-radius: 16px; display: flex; align-items: center; justify-content: center; min-height: 0">
+<svg viewBox="0 0 100 100" width="112" height="112" role="img" aria-label="Figura 20"><g fill="#ffffff" stroke="#1f1f1f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M49 34 Q34 24 35 8 Q47 18 50 33 Z"></path>
+<path d="M50 33 Q46 18 51 5 Q57 18 50 33 Z"></path>
+<path d="M51 34 Q57 20 68 10 Q66 26 51 34 Z"></path>
+<path d="M50 95 Q35 62 37 42 Q40 33 50 33 Q60 33 63 42 Q65 62 50 95 Z"></path>
+<path d="M40 50 H47 M54 60 H60 M43 70 H49 M52 80 H56" fill="none" stroke-width="2.5"></path>
+</g></svg>
+</div>
+
+</div>
+
+<div style="display: flex; gap: 28px; justify-content: center; font-size: 17px; font-weight: 800">
+<div style="display: flex; gap: 8px; align-items: center">Quantas com <span style="color: #1D4ED8">S</span>? <span style="width: 44px; height: 30px; border: 2px solid #1f1f1f; border-radius: 8px"></span></div>
+<div style="display: flex; gap: 8px; align-items: center">Quantas com <span style="color: #B91C1C">CH</span>? <span style="width: 44px; height: 30px; border: 2px solid #1f1f1f; border-radius: 8px"></span></div>
+</div>
+
+</div></div></div>
+  </div>
+  <div class="bloco retrato">
+    <div class="rotulo"><span>2. Gabarito (terapeuta)</span><button type="button" onclick="imprimirUma(1)">🖨️ Imprimir só esta</button></div>
+    <div class="folha" data-w="794" style="width:794px;height:1123px;--zoom-imp:1"><div class="conteudo"><div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 64px 64px; display: flex; flex-direction: column; gap: 28px; font-family: 'Nunito', system-ui, sans-serif; color: #1f1f1f; background: #ffffff; overflow: hidden">
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 900; line-height: 1.1">Gabarito – Caça aos sons</h1>
+<p style="margin: 0; font-size: 16px; font-weight: 600; color: #4b4b4b">Para a terapeuta. Figuras numeradas da esquerda para a direita, linha por linha (1 a 20).</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+
+<div style="border: 2.5px solid #2563EB; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 20px; font-weight: 900; color: #1D4ED8">Som de S · azul (5)</div>
+<div style="font-size: 16px; font-weight: 700; line-height: 1.7">3 · sol<br>8 · sapo<br>11 · sino<br>15 · sorvete<br>20 · cenoura</div>
+</div>
+
+<div style="border: 2.5px solid #DC2626; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 20px; font-weight: 900; color: #B91C1C">Som de CH · vermelho (5)</div>
+<div style="font-size: 16px; font-weight: 700; line-height: 1.7">1 · xícara<br>6 · chave<br>10 · chuva<br>13 · peixe<br>18 · chinelo</div>
+</div>
+
+<div style="border: 2.5px solid #6b6b6b; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 20px; font-weight: 900; color: #3d3d3d">Sem esses sons (10)</div>
+<div style="font-size: 16px; font-weight: 700; line-height: 1.7">2 · bola<br>4 · uva<br>5 · gato<br>7 · lua<br>9 · pipa<br>12 · flor<br>14 · dado<br>16 · banana<br>17 · árvore<br>19 · carro</div>
+</div>
+
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 900">Observações</h2>
+<ul style="margin: 0; padding-left: 22px; font-size: 16px; font-weight: 600; line-height: 1.6; display: flex; flex-direction: column; gap: 6px">
+<li>Os sons-alvo estão em posição inicial ou medial, nunca em final de sílaba (evitei palavras como “lápis”).</li>
+<li>Duas figuras trabalham o som pela audição, não pela letra: <b>cenoura</b> (S escrito com C) e <b>xícara</b> / <b>peixe</b> (CH escrito com X).</li>
+<li>As figuras sem os alvos também não têm Z nem J, para não confundir com sons parecidos.</li>
+<li>Sugestão: depois de pintar, peça que ela nomeie cada figura pintada e conte quantas encontrou de cada som.</li>
+</ul>
+</div>
+
+</div></div></div>
+  </div>
+</div>
+<script>
+  // Tela: diminui as folhas para caber na largura; impressão: tamanho A4 real
+  function ajustar() {
+    document.querySelectorAll('.folha').forEach(f => {
+      const w = +f.dataset.w, disp = Math.min(window.innerWidth - 24, 900);
+      f.style.zoom = Math.min(1, disp / w);
+    });
+  }
+  addEventListener('resize', ajustar); ajustar();
+  function imprimir() {
+    document.querySelectorAll('.folha').forEach(f => f.style.zoom = '');
+    window.print();
+    setTimeout(ajustar, 300);
+  }
+  function imprimirTudo() { document.body.classList.remove('so-uma'); document.querySelectorAll('.bloco').forEach(b => b.classList.remove('imprimir')); imprimir(); }
+  function imprimirUma(i) {
+    document.body.classList.add('so-uma');
+    document.querySelectorAll('.bloco').forEach((b, k) => b.classList.toggle('imprimir', k === i));
+    imprimir();
+    setTimeout(() => document.body.classList.remove('so-uma'), 800);
+  }
+  addEventListener('beforeprint', () => document.querySelectorAll('.folha').forEach(f => f.style.zoom = ''));
+  addEventListener('afterprint', ajustar);
+</script>
+</body>
+</html>
