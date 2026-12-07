@@ -7,9 +7,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
     <style>
         body {
-            background-color: #FFCFE2 !important; /* Pastel Petal */
+            background-color: #F7F1FA !important; /* Pastel Petal */
             font-family: 'Lora', serif !important;
-            color: #581C23 !important;            /* Burgundy */
+            color: #4A4063 !important;            /* Burgundy */
             margin: 0;
             padding: 20px;
         }
@@ -20,24 +20,24 @@
         .container-hub {
             max-width: 1000px;
             margin: 30px auto;
-            background: #FFFDF9;
+            background: #FFFFFF;
             padding: 40px;
             border-radius: 20px;
-            box-shadow: 0 8px 30px rgba(88, 28, 35, 0.08);
-            border: 2px solid #CDD98D;
+            box-shadow: 0 8px 30px rgba(110, 90, 150, 0.08);
+            border: 2px solid #BFE3D2;
         }
         .cabecalho-hub {
             text-align: center;
             margin-bottom: 35px;
         }
         .cabecalho-hub h1 {
-            color: #581C23;
+            color: #4A4063;
             font-size: 34px;
             margin-bottom: 8px;
             font-weight: 700;
         }
         .cabecalho-hub p {
-            color: #713f12;
+            color: #7A6450;
             font-size: 16px;
             font-style: italic;
         }
@@ -45,8 +45,8 @@
             margin-bottom: 35px;
         }
         .secao-grid h2 {
-            color: #581C23;
-            border-bottom: 2px solid #CDD98D;
+            color: #4A4063;
+            border-bottom: 2px solid #BFE3D2;
             padding-bottom: 8px;
             margin-top: 30px;
             margin-bottom: 20px;
@@ -75,31 +75,32 @@
             display: flex !important;
             align-items: center !important;
             gap: 12px !important;
-            border: 1.5px solid #CDD98D !important;
-            box-shadow: 0 4px 12px rgba(88, 28, 35, 0.05) !important;
-            background-color: #CDD98D !important; /* Pale Amber */
-            color: #581C23 !important;            /* Burgundy */
+            border: 1.5px solid #BFE3D2 !important;
+            box-shadow: 0 4px 12px rgba(110, 90, 150, 0.05) !important;
+            background-color: #CDEFE0 !important; /* Pale Amber */
+            color: #4A4063 !important;            /* Burgundy */
         }
         .botoes-grid button:hover {
             transform: translateY(-3px) !important;
-            background-color: #F33F0A !important;  /* Blazing Flame */
-            color: #FFFDF9 !important;
-            border-color: #F33F0A !important;
-            box-shadow: 0 6px 18px rgba(243, 63, 10, 0.2) !important;
+            background-color: #FBD3C1 !important;  /* Blazing Flame */
+            color: #4A4063 !important;
+            border-color: #F5B9A1 !important;
+            box-shadow: 0 6px 18px rgba(240, 160, 130, 0.2) !important;
         }
         footer {
             margin-top: 40px;
             text-align: center;
             font-size: 13px;
-            color: #581C23;
-            border-top: 1px solid rgba(205, 217, 141, 0.5);
+            color: #4A4063;
+            border-top: 1px solid rgba(191, 227, 210, 0.5);
             padding-top: 20px;
             font-style: italic;
         }
     </style>
+    <link rel="stylesheet" href="paleta.css">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -211,7 +212,7 @@
             const dias = ult ? Math.floor((Date.now() - new Date(ult).getTime()) / 86400000) : null;
             if (dias !== null && dias < 7) return;
             const txt = dias === null ? 'Você ainda não fez backup dos seus dados.' : `Seu último backup foi há ${dias} dias.`;
-            document.getElementById('avisoBackup').innerHTML = `<a href="backup.html" style="display:block;text-decoration:none;background:#F33F0A;color:#fff;border-radius:14px;padding:12px 18px;margin-bottom:20px;font-weight:600;text-align:center">⚠️ ${txt} Toque aqui para fazer agora.</a>`;
+            document.getElementById('avisoBackup').innerHTML = `<a href="backup.html" style="display:block;text-decoration:none;background:#FBD3C1;color:#4A4063;border-radius:14px;padding:12px 18px;margin-bottom:20px;font-weight:600;text-align:center">⚠️ ${txt} Toque aqui para fazer agora.</a>`;
         } catch (e) { }
     })();
     </script>

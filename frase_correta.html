@@ -11,7 +11,7 @@
             width: 220px;
             height: 180px;
             margin: 0 auto 20px auto;
-            background-color: #e9d8a6;
+            background-color: #F3E9CE;
             border-radius: 12px;
             display: flex;
             align-items: center;
@@ -22,9 +22,9 @@
 
         .btn-opcao-frase {
             width: 100%;
-            background-color: #ffffff;
-            color: #005f73;
-            border: 2px solid #005f73;
+            background-color: #FFFFFF;
+            color: #296C7A;
+            border: 2px solid #A5DDE9;
             padding: 15px;
             margin-bottom: 12px;
             border-radius: 10px;
@@ -36,13 +36,13 @@
         }
 
         .btn-opcao-frase:hover {
-            background-color: #e0f2f1;
+            background-color: #DFF3F2;
             transform: scale(1.01);
         }
 
         .progresso-bar {
             width: 100%;
-            background-color: #ddd;
+            background-color: #ECE9F2;
             border-radius: 8px;
             overflow: hidden;
             margin-bottom: 20px;
@@ -50,14 +50,14 @@
 
         .progresso-preenchimento {
             height: 12px;
-            background-color: #0a9396;
+            background-color: #CBF5F6;
             width: 0%;
             transition: width 0.3s ease;
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -74,7 +74,7 @@
         <a href="jogos.html">
             <button type="button">⬅️ Voltar aos Jogos</button>
         </a>
-        <div style="font-size: 16px; font-weight: bold; color: #005f73;">
+        <div style="font-size: 16px; font-weight: bold; color: #296C7A;">
             Pontuação: <span id="pontos">0</span> / 12
         </div>
     </div>
@@ -96,7 +96,7 @@
 
         <!-- ÁREA DO JOGO -->
         <div id="areaJogo">
-            <h3 id="numeroRodada" style="color: #005f73; text-align: center;">Rodada 1 de 12</h3>
+            <h3 id="numeroRodada" style="color: #296C7A; text-align: center;">Rodada 1 de 12</h3>
             
             <div id="imagemIlustrativa" class="card-imagem-jogo">🐱💤</div>
 
@@ -107,9 +107,9 @@
 
         <!-- TELA DE FINALIZAÇÃO -->
         <div id="telaFinal" style="display: none; text-align: center; padding: 20px;">
-            <h2 style="color: #0a9396;">🎉 Atividade Concluída!</h2>
+            <h2 style="color: #29797A;">🎉 Atividade Concluída!</h2>
             <p id="resultadoTexto" style="font-size: 18px; font-weight: bold; margin: 20px 0;"></p>
-            <button type="button" onclick="reiniciarJogo()" style="background-color: #005f73;">🔄 Jogar Novamente</button>
+            <button type="button" onclick="reiniciarJogo()" style="background-color: #CDEBEA;">🔄 Jogar Novamente</button>
         </div>
     </div>
 

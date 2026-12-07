@@ -11,17 +11,17 @@
             max-width: 800px;
             margin: 0 auto;
             text-align: center;
-            background: #ffffff;
+            background: #FFFFFF;
             padding: 20px;
             border-radius: 16px;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-            border: 2px solid #7209b7;
+            border: 2px solid #CEA5E9;
             padding-bottom: 70px;
         }
 
         .painel-selecao {
-            background-color: #f8f9fa;
-            border: 2px dashed #7209b7;
+            background-color: #FAF6FB;
+            border: 2px dashed #CEA5E9;
             padding: 15px;
             border-radius: 12px;
             margin-bottom: 20px;
@@ -36,9 +36,9 @@
         }
 
         .btn-fonema {
-            background-color: #e0aaff;
-            color: #3c096c;
-            border: 2px solid #7209b7;
+            background-color: #E6CBF6;
+            color: #53297A;
+            border: 2px solid #CEA5E9;
             padding: 10px 16px;
             font-size: 15px;
             font-weight: bold;
@@ -48,13 +48,13 @@
         }
 
         .btn-fonema.ativo {
-            background-color: #7209b7;
-            color: #ffffff;
+            background-color: #E5CBF6;
+            color: #4A4063;
         }
 
         .alvo-sorteado {
-            background-color: #fff3bf;
-            border: 3px solid #ee9b00;
+            background-color: #F7F1D4;
+            border: 3px solid #E9D1A5;
             border-radius: 14px;
             padding: 15px;
             margin: 15px 0;
@@ -76,8 +76,8 @@
         }
 
         .carta-lince {
-            background-color: #f8f9fa;
-            border: 2px solid #ced4da;
+            background-color: #FAF6FB;
+            border: 2px solid #B0C7DD;
             border-radius: 12px;
             padding: 15px 5px;
             cursor: pointer;
@@ -91,8 +91,8 @@
 
         .carta-lince:hover {
             transform: scale(1.05);
-            border-color: #7209b7;
-            background-color: #f3e8ff;
+            border-color: #CEA5E9;
+            background-color: #FAF6FB;
         }
 
         .carta-lince .emoji {
@@ -102,7 +102,7 @@
         .carta-lince .nome {
             font-size: 14px;
             font-weight: bold;
-            color: #333;
+            color: #4A4063;
             margin-top: 5px;
         }
 
@@ -112,16 +112,16 @@
             min-height: 30px;
         }
 
-        .sucesso { color: #2b9348; }
-        .erro { color: #ae2012; }
+        .sucesso { color: #297A40; }
+        .erro { color: #7A3029; }
 
         footer {
             position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
-            background-color: #005f73;
-            color: #ffffff;
+            background-color: #CDEBEA;
+            color: #4A4063;
             text-align: center;
             padding: 10px;
             font-size: 14px;
@@ -130,7 +130,7 @@
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -148,12 +148,12 @@
     </a>
 
     <div class="container-jogo">
-        <h1 style="color: #7209b7; margin-top: 0;">🎯 Caça-Fonemas</h1>
-        <p style="color: #555;">Selecione o fonema-alvo da sessão e encontre a figura sorteada no tabuleiro!</p>
+        <h1 style="color: #5A297A; margin-top: 0;">🎯 Caça-Fonemas</h1>
+        <p style="color: #6E6884;">Selecione o fonema-alvo da sessão e encontre a figura sorteada no tabuleiro!</p>
 
         <div class="campo-form no-print" style="max-width: 350px; margin: 0 auto 15px auto;">
             <label for="nomePaciente"><strong>Paciente:</strong></label>
-            <input type="text" id="nomePaciente" placeholder="Digite o nome do paciente" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; text-align: center;">
+            <input type="text" id="nomePaciente" placeholder="Digite o nome do paciente" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #D6D1E0; text-align: center;">
         </div>
 
         <!-- SELEÇÃO DE FONEMAS -->
@@ -171,9 +171,9 @@
 
         <!-- ALVO SORTEADO -->
         <div class="alvo-sorteado">
-            <span style="font-size: 14px; color: #555; font-weight: bold;">ENCONTRE NO TABULEIRO:</span>
+            <span style="font-size: 14px; color: #6E6884; font-weight: bold;">ENCONTRE NO TABULEIRO:</span>
             <span class="figura-alvo" id="emojiAlvo">❓</span>
-            <span id="nomeAlvo" style="font-size: 18px; font-weight: bold; color: #005f73;">Clique em Sortear</span>
+            <span id="nomeAlvo" style="font-size: 18px; font-weight: bold; color: #296C7A;">Clique em Sortear</span>
         </div>
 
         <div class="mensagem-feedback" id="feedback"></div>
@@ -185,8 +185,8 @@
 
         <!-- CONTROLES -->
         <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;" class="no-print">
-            <button type="button" onclick="sortearNovoAlvo()" style="background-color: #ee9b00;">🎲 Sortear Nova Figura</button>
-            <button type="button" onclick="salvarHistorico()" style="background-color: #2b9348;">💾 Salvar Sessão no Histórico</button>
+            <button type="button" onclick="sortearNovoAlvo()" style="background-color: #F6E7CB;">🎲 Sortear Nova Figura</button>
+            <button type="button" onclick="salvarHistorico()" style="background-color: #D0F1D9;">💾 Salvar Sessão no Histórico</button>
         </div>
     </div>
 

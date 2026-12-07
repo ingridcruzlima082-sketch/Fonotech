@@ -8,17 +8,17 @@
         .pagina-relatorio {
             max-width: 850px;
             margin: 30px auto 80px auto;
-            background: #fff;
+            background: #FFFFFF;
             padding: 50px;
             border-radius: 8px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.06);
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            color: #222;
+            color: #4A4063;
         }
 
         /* Cabeçalho profissional e limpo */
         .cabecalho-minimalista {
-            border-bottom: 1.5px solid #1e293b;
+            border-bottom: 1.5px solid #B0C1DD;
             padding-bottom: 15px;
             margin-bottom: 25px;
             display: flex;
@@ -29,14 +29,14 @@
         .titulo-doc {
             font-size: 18px;
             font-weight: bold;
-            color: #1e293b;
+            color: #4A4063;
             letter-spacing: 0.5px;
             text-transform: uppercase;
         }
 
         .sub-titulo-doc {
             font-size: 12px;
-            color: #64748b;
+            color: #6E6884;
             margin-top: 2px;
         }
 
@@ -44,7 +44,7 @@
             text-align: right;
             font-size: 12px;
             line-height: 1.4;
-            color: #475569;
+            color: #424F61;
         }
 
         /* Tabela estruturada limpa */
@@ -56,14 +56,14 @@
         }
 
         .tabela-cabecalho th, .tabela-cabecalho td {
-            border: 1px solid #cbd5e1;
+            border: 1px solid #B0C5DD;
             padding: 8px 12px;
             text-align: left;
         }
 
         .tabela-cabecalho th {
-            background-color: #f8fafc;
-            color: #334155;
+            background-color: #FAF6FB;
+            color: #3D4E66;
             font-weight: 600;
             width: 28%;
         }
@@ -74,7 +74,7 @@
             background: transparent;
             font-family: inherit;
             font-size: 13px;
-            color: #1e293b;
+            color: #4A4063;
             outline: none;
         }
 
@@ -84,17 +84,17 @@
 
         /* Títulos em Negrito com Tom Azul Profissional e fundo levemente destacado */
         .secao-titulo-bloco {
-            background-color: #f1f5f9;
-            color: #1d4ed8; /* Azul profissional */
+            background-color: #FAF6FB;
+            color: #293E7A; /* Azul profissional */
             padding: 8px 12px;
             font-size: 13px;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border-left: 4px solid #1d4ed8;
-            border-top: 1px solid #e2e8f0;
-            border-right: 1px solid #e2e8f0;
-            border-bottom: 1px solid #e2e8f0;
+            border-left: 4px solid #A5B7E9;
+            border-top: 1px solid #B0C4DD;
+            border-right: 1px solid #B0C4DD;
+            border-bottom: 1px solid #B0C4DD;
             margin-bottom: 8px;
         }
 
@@ -107,11 +107,11 @@
             line-height: 1.6;
             background-color: transparent;
             outline: none;
-            color: #1e293b;
+            color: #4A4063;
         }
 
         .secao-conteudo-editavel:focus {
-            background-color: #fafbfc;
+            background-color: #FAF6FB;
             border-radius: 4px;
         }
 
@@ -121,8 +121,8 @@
         }
 
         .input-busca-container {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: #FAF6FB;
+            border: 1px solid #B0C4DD;
             padding: 15px 20px;
             border-radius: 8px;
             margin-bottom: 25px;
@@ -131,14 +131,14 @@
         .campo-busca {
             width: 60%;
             padding: 8px 12px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #B0C5DD;
             border-radius: 4px;
             font-size: 13px;
         }
 
         .btn-acao {
-            background-color: #1e293b;
-            color: white;
+            background-color: #DCE3F0;
+            color: #4A4063;
             border: none;
             padding: 8px 16px;
             border-radius: 4px;
@@ -149,7 +149,7 @@
         }
 
         .btn-acao:hover {
-            background-color: #0f172a;
+            background-color: #D2DAEF;
         }
 
         /* Regras de Impressão: Sem caixas ou bordas extras nos blocos */
@@ -157,15 +157,15 @@
             @page { margin: 1.5cm; }
             .no-print { display: none !important; }
             .ocultar-impressao { display: none !important; }
-            body { background: white !important; padding: 0 !important; }
+            body { background: #FFFFFF !important; padding: 0 !important; }
             .pagina-relatorio { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
             .secao-conteudo-editavel { border: none !important; background: transparent !important; }
-            .secao-titulo-bloco { background-color: #f8fafc !important; -webkit-print-color-adjust: exact; }
+            .secao-titulo-bloco { background-color: #FAF6FB !important; -webkit-print-color-adjust: exact; }
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -176,14 +176,14 @@
 </head>
 <body>
     <div class="no-print" style="max-width: 850px; margin: 20px auto;">
-        <a href="index.html" style="text-decoration: none;"><button type="button" style="padding: 8px 16px; background: #64748b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar ao Menu Principal</button></a>
+        <a href="index.html" style="text-decoration: none;"><button type="button" style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar ao Menu Principal</button></a>
     </div>
 
     <div class="pagina-relatorio">
         <!-- ÁREA DE BUSCA -->
         <div class="input-busca-container no-print">
-            <h3 style="margin-top: 0; color: #1e293b; font-size: 15px;">Carregar Dados do Paciente</h3>
-            <p style="font-size: 12px; color: #64748b; margin-bottom: 12px;">Digite o nome do paciente para buscar registros ou edite livremente abaixo:</p>
+            <h3 style="margin-top: 0; color: #4A4063; font-size: 15px;">Carregar Dados do Paciente</h3>
+            <p style="font-size: 12px; color: #6E6884; margin-bottom: 12px;">Digite o nome do paciente para buscar registros ou edite livremente abaixo:</p>
             <input type="text" id="nomePacienteBusca" class="campo-busca" placeholder="Nome completo do paciente...">
             <button type="button" class="btn-acao" onclick="carregarDadosPaciente()">Carregar Dados</button>
         </div>

@@ -15,8 +15,8 @@
         }
 
         .card-figura {
-            background-color: #ffffff;
-            border: 3px solid #e0e0e0;
+            background-color: #FFFFFF;
+            border: 3px solid #D6D1E0;
             border-radius: 12px;
             padding: 20px;
             font-size: 50px;
@@ -28,12 +28,12 @@
 
         .card-figura:hover {
             transform: scale(1.05);
-            border-color: #e76f51;
+            border-color: #E9B3A5;
         }
 
         .painel-alvo {
-            background-color: #ffffff;
-            border: 3px dashed #e76f51;
+            background-color: #FFFFFF;
+            border: 3px dashed #E9B3A5;
             border-radius: 12px;
             padding: 15px;
             text-align: center;
@@ -44,23 +44,23 @@
         .tempo-destaque {
             font-size: 22px;
             font-weight: bold;
-            color: #d90429;
+            color: #7A2937;
         }
 
         .painel-sessao-destaque {
-            background-color: #fff3bf;
-            border: 1px solid #ffe066;
+            background-color: #F7F1D4;
+            border: 1px solid #E9DBA5;
             border-radius: 8px;
             padding: 10px 15px;
             display: inline-block;
             margin-top: 10px;
-            color: #856404;
+            color: #7A6629;
             font-weight: bold;
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -79,14 +79,14 @@
         </a>
     </div>
 
-    <h1 style="text-align: center; color: #e76f51;">👁️ Lince da Nomeação Rápida</h1>
+    <h1 style="text-align: center; color: #7A3929;">👁️ Lince da Nomeação Rápida</h1>
     <p style="text-align: center;">Ache a figura destacada no tabuleiro e faça a nomeação antes que o tempo se esgote!</p>
 
     <!-- IDENTIFICAÇÃO DO PACIENTE -->
     <div style="text-align: center; margin-bottom: 20px;" class="no-print">
         <label for="pacienteJogo"><strong>Paciente:</strong></label>
         <input type="text" id="pacienteJogo" placeholder="Digite o nome do paciente" style="width: 250px; display: inline-block;" oninput="verificarSessoesAnteriores()">
-        <button onclick="iniciarPartida()" style="background-color: #e76f51;">🚀 Iniciar Partida (10 Rodadas)</button>
+        <button onclick="iniciarPartida()" style="background-color: #F6D4CB;">🚀 Iniciar Partida (10 Rodadas)</button>
 
         <br>
         <div id="painelInfoSessao" class="painel-sessao-destaque" style="display: none;"></div>
@@ -97,10 +97,10 @@
 
         <div style="display: flex; justify-content: space-around; align-items: center; max-width: 600px; margin: 0 auto;">
             <div>
-                <h3>🎯 Rodada: <span id="numeroRodada" style="color: #e76f51;">1</span>/10</h3>
+                <h3>🎯 Rodada: <span id="numeroRodada" style="color: #7A3929;">1</span>/10</h3>
             </div>
             <div>
-                <h3>🏆 Acertos: <span id="contadorAcertos" style="color: #2a9d8f;">0</span></h3>
+                <h3>🏆 Acertos: <span id="contadorAcertos" style="color: #297A70;">0</span></h3>
             </div>
             <div>
                 <h3>⏳ Tempo: <span id="cronometro" class="tempo-destaque">10</span>s</h3>
@@ -108,9 +108,9 @@
         </div>
 
         <div class="painel-alvo">
-            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #555;">ENCONTRE E NOMEIE:</p>
+            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #6E6884;">ENCONTRE E NOMEIE:</p>
             <div id="figuraAlvo" style="font-size: 70px; margin-top: 5px;">❓</div>
-            <p id="nomeFiguraAlvo" style="font-size: 18px; font-weight: bold; color: #e76f51; margin-bottom: 0;"></p>
+            <p id="nomeFiguraAlvo" style="font-size: 18px; font-weight: bold; color: #7A3929; margin-bottom: 0;"></p>
         </div>
 
         <div class="grid-lince" id="tabuleiro"></div>

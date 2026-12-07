@@ -7,8 +7,8 @@
     <link rel="stylesheet" href="style.css">
     <style>
         .painel-pergunta {
-            background-color: #ffffff;
-            border: 2px solid #4361ee;
+            background-color: #FFFFFF;
+            border: 2px solid #A5B1E9;
             border-radius: 12px;
             padding: 20px;
             max-width: 650px;
@@ -20,7 +20,7 @@
         .letra-destaque {
             font-size: 90px;
             font-weight: 800;
-            color: #4361ee;
+            color: #29377A;
             margin: 5px 0;
             text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
         }
@@ -34,8 +34,8 @@
         }
 
         .card-resposta {
-            background-color: #ffffff;
-            border: 2px solid #4361ee;
+            background-color: #FFFFFF;
+            border: 2px solid #A5B1E9;
             border-radius: 12px;
             padding: 15px;
             text-align: center;
@@ -44,7 +44,7 @@
         }
 
         .card-resposta:hover {
-            background-color: #eef2ff;
+            background-color: #FAF6FB;
             transform: scale(1.04);
         }
 
@@ -55,24 +55,24 @@
         .card-resposta p {
             font-size: 15px;
             font-weight: bold;
-            color: #3f37c9;
+            color: #2D297A;
             margin: 5px 0 0 0;
         }
 
         .painel-sessao-destaque {
-            background-color: #fff3bf;
-            border: 1px solid #ffe066;
+            background-color: #F7F1D4;
+            border: 1px solid #E9DBA5;
             border-radius: 8px;
             padding: 10px 15px;
             display: inline-block;
             margin-top: 10px;
-            color: #856404;
+            color: #7A6629;
             font-weight: bold;
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -91,14 +91,14 @@
         </a>
     </div>
 
-    <h1 style="text-align: center; color: #4361ee;">📖 Jogo de Decodificação Leitora</h1>
+    <h1 style="text-align: center; color: #29377A;">📖 Jogo de Decodificação Leitora</h1>
     <p style="text-align: center;">Observe a letra em destaque e escolha a figura que começa com o som dessa letra!</p>
 
     <!-- IDENTIFICAÇÃO DO PACIENTE E PAINEL DE SESSÕES -->
     <div style="text-align: center; margin-bottom: 20px;" class="no-print">
         <label for="pacienteJogo"><strong>Paciente:</strong></label>
         <input type="text" id="pacienteJogo" placeholder="Digite o nome do paciente" style="width: 250px; display: inline-block;" oninput="verificarSessoesAnteriores()">
-        <button onclick="iniciarPartida()" style="background-color: #4361ee;">🚀 Iniciar Partida (12 Questões)</button>
+        <button onclick="iniciarPartida()" style="background-color: #CBD2F6;">🚀 Iniciar Partida (12 Questões)</button>
 
         <br>
         <div id="painelInfoSessao" class="painel-sessao-destaque" style="display: none;"></div>
@@ -109,20 +109,20 @@
 
         <div style="display: flex; justify-content: space-around; align-items: center; max-width: 650px; margin: 0 auto;">
             <div>
-                <h3>🎯 Questão: <span id="numeroRodada" style="color: #4361ee;">1</span>/12</h3>
+                <h3>🎯 Questão: <span id="numeroRodada" style="color: #29377A;">1</span>/12</h3>
             </div>
             <div>
-                <h3>🏆 Acertos: <span id="contadorAcertos" style="color: #2a9d8f;">0</span></h3>
+                <h3>🏆 Acertos: <span id="contadorAcertos" style="color: #297A70;">0</span></h3>
             </div>
         </div>
 
         <!-- PAINEL DA LETRA DESTACADA -->
         <div class="painel-pergunta">
-            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #555;">QUAL FIGURA COMEÇA COM A LETRA:</p>
+            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #6E6884;">QUAL FIGURA COMEÇA COM A LETRA:</p>
             <div id="letraAlvo" class="letra-destaque">A</div>
         </div>
 
-        <p style="text-align: center; font-weight: bold; color: #333;">Clique na opção correta abaixo:</p>
+        <p style="text-align: center; font-weight: bold; color: #4A4063;">Clique na opção correta abaixo:</p>
 
         <!-- OPÇÕES DE FIGURAS -->
         <div class="grid-alternativas" id="containerAlternativas"></div>

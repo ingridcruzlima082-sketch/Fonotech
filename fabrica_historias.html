@@ -15,8 +15,8 @@
         }
 
         .card-palavra {
-            background-color: #ffffff;
-            border: 2px dashed #7209b7;
+            background-color: #FFFFFF;
+            border: 2px dashed #CEA5E9;
             border-radius: 12px;
             padding: 20px 10px;
             text-align: center;
@@ -31,13 +31,13 @@
         .texto-palavra {
             font-size: 18px;
             font-weight: bold;
-            color: #7209b7;
+            color: #5A297A;
             text-transform: uppercase;
         }
 
         .caixa-narrativa {
-            background-color: #f8f9fa;
-            border: 1px solid #ced4da;
+            background-color: #FAF6FB;
+            border: 1px solid #B0C7DD;
             border-radius: 8px;
             padding: 15px;
             margin-top: 15px;
@@ -45,7 +45,7 @@
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +62,7 @@
         <a href="jogos.html">
             <button type="button">⬅️ Voltar aos Jogos</button>
         </a>
-        <div style="font-size: 16px; font-weight: bold; color: #7209b7;">
+        <div style="font-size: 16px; font-weight: bold; color: #5A297A;">
             História: <span id="numHistoria">1</span> / 5
         </div>
     </div>
@@ -82,7 +82,7 @@
         <div id="areaJogo">
             
             <div style="text-align: center;">
-                <button type="button" onclick="sortearPalavras()" style="background-color: #7209b7; font-size: 16px; padding: 12px 25px;">
+                <button type="button" onclick="sortearPalavras()" style="background-color: #E5CBF6; font-size: 16px; padding: 12px 25px;">
                     🎲 Sortear Novas Palavras
                 </button>
             </div>
@@ -111,7 +111,7 @@
 
             <br>
             <div style="text-align: right;">
-                <button type="button" onclick="proximaHistoria()" style="background-color: #0a9396; font-size: 16px;">
+                <button type="button" onclick="proximaHistoria()" style="background-color: #CBF5F6; font-size: 16px;">
                     ➡️ Registrar e Próxima História
                 </button>
             </div>
@@ -120,9 +120,9 @@
 
         <!-- TELA DE FINALIZAÇÃO -->
         <div id="telaFinal" style="display: none; text-align: center; padding: 20px;">
-            <h2 style="color: #7209b7;">🎉 Atividade de Fala Espontânea Concluída!</h2>
+            <h2 style="color: #5A297A;">🎉 Atividade de Fala Espontânea Concluída!</h2>
             <p id="resultadoTexto" style="font-size: 18px; font-weight: bold; margin: 20px 0;"></p>
-            <button type="button" onclick="reiniciarJogo()" style="background-color: #7209b7;">🔄 Nova Sessão de Histórias</button>
+            <button type="button" onclick="reiniciarJogo()" style="background-color: #E5CBF6;">🔄 Nova Sessão de Histórias</button>
         </div>
 
     </div>

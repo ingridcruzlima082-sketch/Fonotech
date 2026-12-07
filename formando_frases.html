@@ -9,8 +9,8 @@
     <style>
         .caixa-construcao {
             min-height: 80px;
-            background-color: #f1f8f9;
-            border: 2px dashed #0a9396;
+            background-color: #FAF6FB;
+            border: 2px dashed #A5E7E9;
             border-radius: 12px;
             padding: 15px;
             display: flex;
@@ -21,8 +21,8 @@
         }
 
         .bloco-palavra {
-            background-color: #005f73;
-            color: white;
+            background-color: #CDEBEA;
+            color: #4A4063;
             padding: 12px 18px;
             border-radius: 8px;
             font-size: 18px;
@@ -37,12 +37,12 @@
         }
 
         .bloco-disponivel {
-            background-color: #0a9396;
+            background-color: #CBF5F6;
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,7 +59,7 @@
         <a href="jogos.html">
             <button type="button">⬅️ Voltar aos Jogos</button>
         </a>
-        <div style="font-size: 16px; font-weight: bold; color: #005f73;">
+        <div style="font-size: 16px; font-weight: bold; color: #296C7A;">
             Concluídas: <span id="pontos">0</span> / 8
         </div>
     </div>
@@ -75,8 +75,8 @@
         </div>
 
         <div id="areaJogo">
-            <h3 id="numeroRodada" style="color: #005f73;">Frase 1 de 8</h3>
-            <p style="font-size: 14px; color: #666;">Clique nas palavras abaixo para montá-las no quadro em ordem:</p>
+            <h3 id="numeroRodada" style="color: #296C7A;">Frase 1 de 8</h3>
+            <p style="font-size: 14px; color: #6E6884;">Clique nas palavras abaixo para montá-las no quadro em ordem:</p>
 
             <!-- SUAS PALAVRAS SELECIONADAS -->
             <label><strong>Sua Frase Montada:</strong></label>
@@ -91,16 +91,16 @@
             </div>
 
             <div style="display: flex; gap: 10px;">
-                <button type="button" onclick="limparFrase()" style="background-color: #ee9b00;">🔄 Limpar Frase</button>
-                <button type="button" onclick="validarFrase()" style="background-color: #28a745; font-weight: bold;">✅ Verificar Frase</button>
+                <button type="button" onclick="limparFrase()" style="background-color: #F6E7CB;">🔄 Limpar Frase</button>
+                <button type="button" onclick="validarFrase()" style="background-color: #CEF3D6; font-weight: bold;">✅ Verificar Frase</button>
             </div>
         </div>
 
         <!-- TELA DE FINALIZAÇÃO -->
         <div id="telaFinal" style="display: none; text-align: center; padding: 20px;">
-            <h2 style="color: #0a9396;">🎉 Excelente Trabalho de Leitura e Escrita!</h2>
+            <h2 style="color: #29797A;">🎉 Excelente Trabalho de Leitura e Escrita!</h2>
             <p id="resultadoTexto" style="font-size: 18px; font-weight: bold; margin: 20px 0;"></p>
-            <button type="button" onclick="reiniciarJogo()" style="background-color: #005f73;">🔄 Reiniciar Atividade</button>
+            <button type="button" onclick="reiniciarJogo()" style="background-color: #CDEBEA;">🔄 Reiniciar Atividade</button>
         </div>
     </div>
 

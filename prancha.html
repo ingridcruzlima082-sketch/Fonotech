@@ -6,72 +6,72 @@
     <title>Prancha de Comunicação - FonoTech</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        body { background: #FFCFE2 !important; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif !important; color: #581C23 !important; margin: 0; padding: 14px; }
+        body { background: #F7F1FA !important; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif !important; color: #4A4063 !important; margin: 0; padding: 14px; }
         * { box-sizing: border-box; }
         .wrap { max-width: 1100px; margin: 0 auto; }
-        .barra { background: #FFFDF9; border: 2px solid #CDD98D; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; }
+        .barra { background: #FFFFFF; border: 2px solid #BFE3D2; border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; }
         .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         h1 { font-family: Georgia, serif; font-size: 24px; margin: 0; }
-        .b { border: 0; border-radius: 10px; padding: 9px 14px; font: 600 14px system-ui, sans-serif; cursor: pointer; background: #581C23; color: #fff; }
-        .b.sec { background: #CDD98D; color: #581C23; }
-        .b.claro { background: #fff; color: #581C23; border: 1.5px solid #CDD98D; }
-        .b.perigo { background: #fff; color: #c0392b; border: 1.5px solid #e8b4ae; }
-        .b[aria-pressed="true"] { background: #581C23; color: #fff; }
-        input, select { font: 15px system-ui, sans-serif; padding: 8px 10px; border: 1.5px solid #CDD98D; border-radius: 10px; background: #fff; color: #581C23; }
-        .chip { padding: 6px 12px; border-radius: 999px; background: #CDD98D; color: #581C23; border: 0; cursor: pointer; font-weight: 600; font-size: 14px; }
-        .chip.on { background: #581C23; color: #fff; }
+        .b { border: 0; border-radius: 10px; padding: 9px 14px; font: 600 14px system-ui, sans-serif; cursor: pointer; background: #E8D5F5; color: #4A4063; }
+        .b.sec { background: #CDEFE0; color: #4A4063; }
+        .b.claro { background: #FFFFFF; color: #4A4063; border: 1.5px solid #BFE3D2; }
+        .b.perigo { background: #FFFFFF; color: #7A3029; border: 1.5px solid #E6AEA8; }
+        .b[aria-pressed="true"] { background: #E8D5F5; color: #4A4063; }
+        input, select { font: 15px system-ui, sans-serif; padding: 8px 10px; border: 1.5px solid #BFE3D2; border-radius: 10px; background: #FFFFFF; color: #4A4063; }
+        .chip { padding: 6px 12px; border-radius: 999px; background: #CDEFE0; color: #4A4063; border: 0; cursor: pointer; font-weight: 600; font-size: 14px; }
+        .chip.on { background: #E8D5F5; color: #4A4063; }
         .modos { display: flex; gap: 6px; }
 
         /* Prancha */
-        .prancha { display: grid; gap: 10px; background: #FFFDF9; border-radius: 16px; padding: 12px; border: 2px solid #CDD98D; }
-        .cel { position: relative; border: 3px solid #333; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; aspect-ratio: 1 / 1; cursor: pointer; user-select: none; overflow: hidden; background: #fff; }
+        .prancha { display: grid; gap: 10px; background: #FFFFFF; border-radius: 16px; padding: 12px; border: 2px solid #BFE3D2; }
+        .cel { position: relative; border: 3px solid #D6D1E0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; aspect-ratio: 1 / 1; cursor: pointer; user-select: none; overflow: hidden; background: #FFFFFF; }
         .cel .fig { font-size: clamp(32px, 7vw, 74px); line-height: 1.1; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; }
         .cel .fig img { max-width: 92%; max-height: 100%; object-fit: contain; border-radius: 8px; }
-        .cel .rot { font-weight: 800; font-size: clamp(13px, 2vw, 20px); text-align: center; color: #111; text-transform: uppercase; letter-spacing: .3px; line-height: 1.1; padding-top: 4px; overflow-wrap: anywhere; }
+        .cel .rot { font-weight: 800; font-size: clamp(13px, 2vw, 20px); text-align: center; color: #4A4063; text-transform: uppercase; letter-spacing: .3px; line-height: 1.1; padding-top: 4px; overflow-wrap: anywhere; }
         .cel:active { transform: scale(.96); }
-        .cel.sel { outline: 4px solid #F33F0A; outline-offset: 2px; }
-        .cel.nova { border-style: dashed; border-color: #b9a; background: #fffafc; color: #8a6a7a; }
+        .cel.sel { outline: 4px solid #F5B9A1; outline-offset: 2px; }
+        .cel.nova { border-style: dashed; border-color: #DDB0C7; background: #FFFAFC; color: #6E6884; }
         .cel.nova .fig { font-size: 42px; }
 
         /* Tira de frase */
-        .tira { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid #581C23; border-radius: 16px; padding: 8px; min-height: 92px; margin-bottom: 10px; }
+        .tira { display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 3px solid #CBB3E6; border-radius: 16px; padding: 8px; min-height: 92px; margin-bottom: 10px; }
         .tira .itens { flex: 1; display: flex; gap: 6px; overflow-x: auto; min-height: 72px; align-items: center; }
-        .tira .mini { flex: none; width: 72px; height: 72px; border: 2px solid #333; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; background: #fff; }
-        .tira .mini small { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #111; }
+        .tira .mini { flex: none; width: 72px; height: 72px; border: 2px solid #D6D1E0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 30px; background: #FFFFFF; }
+        .tira .mini small { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #4A4063; }
         .tira .mini img { max-width: 60px; max-height: 44px; }
-        .tira .vazio { color: #999; font-size: 14px; padding-left: 6px; }
+        .tira .vazio { color: #6E6884; font-size: 14px; padding-left: 6px; }
         .tira button { font-size: 26px; width: 60px; height: 60px; border-radius: 14px; border: 0; cursor: pointer; flex: none; }
 
         /* Editor */
         .editor { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
         @media (max-width: 820px) { .editor { grid-template-columns: 1fr; } }
-        .painel { background: #FFFDF9; border: 2px solid #CDD98D; border-radius: 16px; padding: 12px 14px; }
+        .painel { background: #FFFFFF; border: 2px solid #BFE3D2; border-radius: 16px; padding: 12px 14px; }
         .painel h3 { margin: 0 0 8px; font-size: 16px; }
         .painel label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
         .cats { display: flex; flex-wrap: wrap; gap: 6px; }
-        .cats button { border: 2px solid #333; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; font-weight: 700; }
-        .cats button.on { outline: 3px solid #F33F0A; }
+        .cats button { border: 2px solid #D6D1E0; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; font-weight: 700; }
+        .cats button.on { outline: 3px solid #F5B9A1; }
         .biblio { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; margin-top: 8px; }
-        .biblio button { border: 1.5px solid #ddd; background: #fff; border-radius: 10px; padding: 4px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-size: 26px; }
-        .biblio button small { font-size: 10px; color: #333; text-align: center; line-height: 1.1; }
-        .biblio button:hover { border-color: #F33F0A; }
+        .biblio button { border: 1.5px solid #D6D1E0; background: #FFFFFF; border-radius: 10px; padding: 4px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-size: 26px; }
+        .biblio button small { font-size: 10px; color: #4A4063; text-align: center; line-height: 1.1; }
+        .biblio button:hover { border-color: #F5B9A1; }
         .abas { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-        .abas button { border: 0; background: #f3eedc; color: #581C23; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
-        .abas button.on { background: #581C23; color: #fff; }
+        .abas button { border: 0; background: #F3EEDC; color: #4A4063; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+        .abas button.on { background: #E8D5F5; color: #4A4063; }
         .legenda-cores { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; margin-top: 8px; }
         .legenda-cores span { display: inline-flex; align-items: center; gap: 4px; }
-        .legenda-cores i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #333; display: inline-block; }
+        .legenda-cores i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid #D6D1E0; display: inline-block; }
         .aviso { font-size: 13px; margin: 6px 0 0; }
 
         /* Impressão */
         .imp-only { display: none; }
         @media print {
-            body { background: #fff !important; padding: 0; }
+            body { background: #FFFFFF !important; padding: 0; }
             .no-print, #seloPaciente { display: none !important; }
             .imp-only { display: block; }
             .prancha { border: 0; padding: 0; gap: 0; }
             .print-solto .prancha { display: flex !important; flex-wrap: wrap; gap: 0; }
-            .print-solto .cel { width: var(--tam); height: var(--tam); aspect-ratio: auto; border-radius: 6px; margin: 0; border: 2px solid #333; outline: 1px dashed #999; outline-offset: 2mm; margin: 2.5mm; }
+            .print-solto .cel { width: var(--tam); height: var(--tam); aspect-ratio: auto; border-radius: 6px; margin: 0; border: 2px solid #D6D1E0; outline: 1px dashed #D6D1E0; outline-offset: 2mm; margin: 2.5mm; }
             .print-prancha .cel { border-radius: 8px; }
             .cel { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .cel .fig { font-size: calc(var(--tam) * 0.55); }
@@ -81,7 +81,7 @@
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -117,9 +117,9 @@
     <div id="vUsar">
         <div class="tira no-print">
             <div class="itens" id="tira"><span class="vazio">Toque nas figuras para montar a frase…</span></div>
-            <button type="button" id="tFalar" title="Falar a frase" style="background:#1f9d55;color:#fff">🔊</button>
-            <button type="button" id="tApagar" title="Apagar a última" style="background:#f2a600;color:#fff">⌫</button>
-            <button type="button" id="tLimpar" title="Limpar a frase" style="background:#ec4647;color:#fff">🗑️</button>
+            <button type="button" id="tFalar" title="Falar a frase" style="background:#CCF5DD;color:#4A4063">🔊</button>
+            <button type="button" id="tApagar" title="Apagar a última" style="background:#F6E8CB;color:#4A4063">⌫</button>
+            <button type="button" id="tLimpar" title="Limpar a frase" style="background:#F6CBCB;color:#4A4063">🗑️</button>
         </div>
         <div class="linha no-print" style="margin:-2px 0 10px;font-size:13px">
             <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="optFalar" checked style="width:18px;height:18px"> Falar ao tocar</label>
@@ -147,14 +147,14 @@
         <div id="pranchaBox"><div class="prancha" id="prancha"></div></div>
         <div class="painel no-print" id="vEditar" style="display:none">
             <div id="edCelula"></div>
-            <hr style="border:0;border-top:1.5px solid #eee3c7;margin:12px 0">
+            <hr style="border:0;border-top:1.5px solid #E5D4A9;margin:12px 0">
             <h3>➕ Adicionar figura</h3>
             <input id="busca" placeholder="🔎 Buscar (ex.: água, brincar, feliz)" style="width:100%">
             <div class="abas" id="abas"></div>
             <div class="biblio" id="biblio"></div>
             <label style="margin-top:10px">Ou use uma foto do aparelho (objeto real, pessoa da família…)
                 <input type="file" id="foto" accept="image/*"></label>
-            <hr style="border:0;border-top:1.5px solid #eee3c7;margin:12px 0">
+            <hr style="border:0;border-top:1.5px solid #E5D4A9;margin:12px 0">
             <h3>⚙️ Prancha</h3>
             <label>Nome da prancha<input id="pNome"></label>
             <label>Colunas<select id="pCols"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label>
@@ -304,7 +304,7 @@
             return;
         }
         box.style.gridTemplateColumns = `repeat(${p.cols}, minmax(0, 1fr))`;
-        box.innerHTML = p.itens.map(celHTML).join('') + (modo === 'editar' ? `<div class="cel nova" id="celNova"><div class="fig">➕</div><div class="rot" style="color:#8a6a7a">adicionar</div></div>` : '');
+        box.innerHTML = p.itens.map(celHTML).join('') + (modo === 'editar' ? `<div class="cel nova" id="celNova"><div class="fig">➕</div><div class="rot" style="color:#6E6884">adicionar</div></div>` : '');
         box.querySelectorAll('.cel[data-id]').forEach(c => {
             const it = p.itens.find(i => i.id === c.dataset.id);
             const acao = () => modo === 'editar' ? (celSel = it.id, desenharPrancha(), editorCelula()) : modo === 'usar' ? tocar(it) : null;

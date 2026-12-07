@@ -4,20 +4,20 @@
     <meta charset="UTF-8">
     <title>Maratona da Bochecha - FonoTech</title>
     <style>
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; text-align: center; }
-        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-        h1 { color: #1e293b; margin-bottom: 5px; font-size: 24px; }
-        p.sub { color: #64748b; margin-bottom: 25px; font-size: 14px; }
-        .form-identificacao { margin: 20px 0; padding: 20px; background: #f1f5f9; border-radius: 8px; border: 1px solid #cbd5e1; }
-        .form-identificacao input { padding: 10px; font-size: 15px; width: 80%; max-width: 350px; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 8px; outline: none; }
-        .btn-iniciar { background-color: #1d4ed8; color: white; border: none; padding: 10px 25px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 15px; display: block; margin-left: auto; margin-right: auto; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #FAF6FB; color: #4A4063; margin: 0; padding: 20px; text-align: center; }
+        .container { max-width: 800px; margin: 0 auto; background: #FFFFFF; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        h1 { color: #4A4063; margin-bottom: 5px; font-size: 24px; }
+        p.sub { color: #6E6884; margin-bottom: 25px; font-size: 14px; }
+        .form-identificacao { margin: 20px 0; padding: 20px; background: #FAF6FB; border-radius: 8px; border: 1px solid #B0C5DD; }
+        .form-identificacao input { padding: 10px; font-size: 15px; width: 80%; max-width: 350px; border: 1px solid #B0C5DD; border-radius: 6px; margin-top: 8px; outline: none; }
+        .btn-iniciar { background-color: #CFE0F7; color: #4A4063; border: none; padding: 10px 25px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 15px; display: block; margin-left: auto; margin-right: auto; }
         .jogo-area { display: none; }
         .balao { font-size: 80px; transition: 0.3s; margin: 20px 0; }
-        .voltar-link { display: inline-block; margin-top: 30px; text-decoration: none; color: #64748b; font-weight: bold; }
+        .voltar-link { display: inline-block; margin-top: 30px; text-decoration: none; color: #6E6884; font-weight: bold; }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,10 +37,10 @@
             <button type="button" class="btn-iniciar" onclick="iniciar()">Iniciar 🚀</button>
         </div>
         <div id="telaJogo" class="jogo-area">
-            <div style="font-size: 13px; color: #64748b; margin-bottom: 10px;">Paciente: <strong id="exibirNome"></strong></div>
+            <div style="font-size: 13px; color: #6E6884; margin-bottom: 10px;">Paciente: <strong id="exibirNome"></strong></div>
             <p>Mantenha as bochechas bem infladas! Clique para inflar o balão:</p>
             <div class="balao" id="emojiBalao">🎈</div>
-            <button onclick="inflar()" style="padding: 12px 25px; background: #2563eb; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Soprar / Inflar 💨</button>
+            <button onclick="inflar()" style="padding: 12px 25px; background: #CBD8F6; color: #4A4063; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">Soprar / Inflar 💨</button>
         </div>
         <a href="index.html" class="voltar-link">⬅️ Voltar para a Pasta de Jogos</a>
     </div>

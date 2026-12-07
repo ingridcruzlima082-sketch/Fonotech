@@ -6,12 +6,12 @@
     <link rel="stylesheet" href="style.css">
     <style>
         .form-cadastro {
-            background: #FFFDF9;
+            background: #FFFFFF;
             padding: 25px;
             border-radius: 16px;
-            border: 1.5px solid #CDD98D;
+            border: 1.5px solid #BFE3D2;
             margin-bottom: 30px;
-            box-shadow: 0 4px 15px rgba(88, 28, 35, 0.05);
+            box-shadow: 0 4px 15px rgba(110, 90, 150, 0.05);
         }
         .form-group {
             margin-bottom: 15px;
@@ -20,21 +20,21 @@
             display: block;
             font-weight: bold;
             margin-bottom: 5px;
-            color: #581C23;
+            color: #4A4063;
         }
         .form-group input, .form-group textarea, .form-group select {
             width: 100%;
             padding: 12px;
-            border: 1px solid #CDD98D;
+            border: 1px solid #BFE3D2;
             border-radius: 10px;
             font-family: 'Lora', serif;
             font-size: 14.5px;
             box-sizing: border-box;
-            background-color: #FFFDF9;
+            background-color: #FFFFFF;
         }
         .btn-salvar {
-            background-color: #F33F0A !important;
-            color: white !important;
+            background-color: #FBD3C1 !important;
+            color: #4A4063 !important;
             border: none;
             padding: 12px 25px;
             font-size: 15px;
@@ -43,7 +43,7 @@
             cursor: pointer;
             font-family: 'Lora', serif;
             transition: 0.2s;
-            box-shadow: 0 4px 12px rgba(243, 63, 10, 0.2);
+            box-shadow: 0 4px 12px rgba(240, 160, 130, 0.2);
         }
         .btn-salvar:hover {
             transform: translateY(-2px);
@@ -53,25 +53,25 @@
             width: 100%;
             border-collapse: collapse;
             margin-top: 20px;
-            background: #FFFDF9;
+            background: #FFFFFF;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 4px 15px rgba(88, 28, 35, 0.05);
+            box-shadow: 0 4px 15px rgba(110, 90, 150, 0.05);
         }
         .tabela-pacientes th, .tabela-pacientes td {
             padding: 15px;
             text-align: left;
-            border-bottom: 1px solid #CDD98D;
+            border-bottom: 1px solid #BFE3D2;
         }
         .tabela-pacientes th {
-            background-color: #CDD98D;
-            color: #581C23;
+            background-color: #CDEFE0;
+            color: #4A4063;
             font-family: 'Playfair Display', serif;
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -92,13 +92,13 @@
         </div>
 
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
-            <input type="text" id="buscaPac" placeholder="🔎 Buscar paciente..." autocomplete="off" style="flex:1;min-width:220px;max-width:420px;padding:11px 14px;border:1.5px solid #CDD98D;border-radius:12px;font-size:15px;font-family:'Lora',serif">
+            <input type="text" id="buscaPac" placeholder="🔎 Buscar paciente..." autocomplete="off" style="flex:1;min-width:220px;max-width:420px;padding:11px 14px;border:1.5px solid #BFE3D2;border-radius:12px;font-size:15px;font-family:'Lora',serif">
             <button type="button" class="btn-salvar" id="btnNovo" style="margin:0">➕ Novo paciente</button>
         </div>
 
         <!-- FORMULÁRIO DE NOVO PACIENTE -->
         <div class="form-cadastro" id="boxNovo" style="display:none">
-            <h2 style="margin-top: 0; font-size: 20px; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">Novo paciente</h2>
+            <h2 style="margin-top: 0; font-size: 20px; border-bottom: 2px solid #BFE3D2; padding-bottom: 8px;">Novo paciente</h2>
             <form id="formPaciente" onsubmit="salvarPaciente(event)">
                 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px;">
                     <div class="form-group">
@@ -125,7 +125,7 @@
                     <textarea id="queixa" rows="3" placeholder="Descreva a queixa principal ou foco terapêutico..."></textarea>
                 </div>
                 <button type="submit" class="btn-salvar">💾 Cadastrar e abrir a ficha</button>
-                <button type="button" id="btnCancelarNovo" style="margin-left:8px;background:#fff;border:1.5px solid #CDD98D;color:#581C23;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:'Lora',serif">Cancelar</button>
+                <button type="button" id="btnCancelarNovo" style="margin-left:8px;background:#FFFFFF;border:1.5px solid #BFE3D2;color:#4A4063;padding:10px 16px;border-radius:10px;cursor:pointer;font-family:'Lora',serif">Cancelar</button>
             </form>
         </div>
 
@@ -145,7 +145,7 @@
                     <tbody id="listaPacientes"></tbody>
                 </table>
             </div>
-            <p style="font-size:13px;color:#713f12;margin-top:10px">Para editar os dados do cadastro ou remover um paciente, abra a ficha dele e use <strong>✏️ Editar cadastro</strong>.</p>
+            <p style="font-size:13px;color:#7A6450;margin-top:10px">Para editar os dados do cadastro ou remover um paciente, abra a ficha dele e use <strong>✏️ Editar cadastro</strong>.</p>
         </div>
 
         <footer>
@@ -173,17 +173,17 @@
                 .filter(p => !q || p.nome.toLowerCase().includes(q) || String(p.responsavel || '').toLowerCase().includes(q));
             const tbody = document.getElementById('listaPacientes');
             if (!pacientes.length) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #713f12; font-style: italic;">${q ? 'Nenhum paciente encontrado.' : 'Nenhum paciente cadastrado ainda. Clique em ➕ Novo paciente.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #7A6450; font-style: italic;">${q ? 'Nenhum paciente encontrado.' : 'Nenhum paciente cadastrado ainda. Clique em ➕ Novo paciente.'}</td></tr>`;
                 return;
             }
             tbody.innerHTML = pacientes.map(p => {
                 const link = 'paciente.html?paciente=' + encodeURIComponent(p.nome);
                 return `<tr style="cursor:pointer" onclick="location.href='${link}'">
-                    <td style="font-weight: 600;"><a href="${link}" style="color:#581C23;text-decoration:none">${esc(p.nome)}</a></td>
+                    <td style="font-weight: 600;"><a href="${link}" style="color:#4A4063;text-decoration:none">${esc(p.nome)}</a></td>
                     <td>${esc(p.responsavel || '-')}</td>
                     <td>${esc(p.contacto || '-')}</td>
                     <td>${ultimoRegistro(p.nome)}</td>
-                    <td><a href="${link}" style="display:inline-block;background:#581C23;color:white;padding:6px 12px;border-radius:8px;font-family:'Lora',serif;font-size:13px;text-decoration:none;white-space:nowrap">👤 Abrir ficha</a></td>
+                    <td><a href="${link}" style="display:inline-block;background:#E8D5F5;color:#4A4063;padding:6px 12px;border-radius:8px;font-family:'Lora',serif;font-size:13px;text-decoration:none;white-space:nowrap">👤 Abrir ficha</a></td>
                 </tr>`;
             }).join('');
         }

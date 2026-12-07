@@ -1,13 +1,28 @@
 /* Importação da tipografia refinada estilo Alice (Playfair Display & Lora) */
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
 
-/* Variáveis Globais da Paleta FonoTech */
+/* Paleta Pastel FonoTech */
 :root {
-    --bg-pastel-petal: #FFCFE2; /* Fundo geral */
-    --burgundy: #581C23;        /* Títulos, textos principais e elementos fortes */
-    --pale-amber: #CDD98D;      /* Cards, caixas de destaque e fundos secundários */
-    --blazing-flame: #F33F0A;   /* Botões de ação, destaque e hover */
-    --card-bg: #FFFDF9;         /* Fundo dos containers centrais */
+    /* Fundos e superfícies */
+    --bg-pastel-petal: #F7F1FA; /* Fundo geral (lilás clarinho) */
+    --card-bg: #FFFFFF;         /* Fundo dos containers */
+    /* Tons pastel da paleta */
+    --rosa: #F8D7E3;
+    --pessego: #FBD3C1;
+    --amarelo: #FDF1C3;
+    --menta: #CDEFE0;
+    --azul: #CFE0F7;
+    --lilas: #E8D5F5;
+    --salvia: #DCEBC9;
+    /* Bordas */
+    --borda: #E3D7EE;
+    --borda-menta: #BFE3D2;
+    /* Textos */
+    --burgundy: #4A4063;        /* Texto principal (ameixa acinzentado) */
+    --texto-suave: #6E6884;
+    /* Nomes antigos mantidos por compatibilidade */
+    --pale-amber: #CDEFE0;      /* agora menta */
+    --blazing-flame: #FBD3C1;   /* agora pêssego (destaque/hover) */
 }
 
 body {
@@ -31,7 +46,7 @@ h1, h2, h3, h4, .cabecalho-hub h1, .secao-grid h2 {
     background: var(--card-bg);
     padding: 40px;
     border-radius: 20px;
-    box-shadow: 0 8px 30px rgba(88, 28, 35, 0.08);
+    box-shadow: 0 8px 30px rgba(110, 90, 150, 0.08);
     border: 2px solid var(--pale-amber);
 }
 
@@ -47,7 +62,7 @@ h1, h2, h3, h4, .cabecalho-hub h1, .secao-grid h2 {
 }
 
 .cabecalho-hub p, p.sub {
-    color: #713f12;
+    color: #7A6450;
     font-size: 15.5px;
     font-style: italic;
 }
@@ -92,7 +107,7 @@ h1, h2, h3, h4, .cabecalho-hub h1, .secao-grid h2 {
     align-items: center !important;
     gap: 12px !important;
     border: 1.5px solid var(--pale-amber) !important;
-    box-shadow: 0 4px 12px rgba(88, 28, 35, 0.05) !important;
+    box-shadow: 0 4px 12px rgba(110, 90, 150, 0.05) !important;
     background-color: var(--pale-amber) !important;
     color: var(--burgundy) !important;
 }
@@ -100,28 +115,28 @@ h1, h2, h3, h4, .cabecalho-hub h1, .secao-grid h2 {
 .botoes-grid button:hover, .btn-opcao:hover {
     transform: translateY(-3px) !important;
     background-color: var(--blazing-flame) !important;
-    color: #FFFDF9 !important;
+    color: #4A4063 !important;
     border-color: var(--blazing-flame) !important;
-    box-shadow: 0 6px 18px rgba(243, 63, 10, 0.2) !important;
+    box-shadow: 0 6px 18px rgba(240, 160, 130, 0.2) !important;
 }
 
 /* Botões de Voltar e Ações do Topo */
 .no-print a button, .btn-voltar-topo {
-    background-color: var(--burgundy) !important;
-    color: var(--bg-pastel-petal) !important;
+    background-color: var(--lilas) !important;
+    color: var(--burgundy) !important;
     border-radius: 12px !important;
     padding: 10px 20px !important;
     font-family: 'Lora', serif !important;
     font-weight: bold !important;
     border: none !important;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(88, 28, 35, 0.1);
+    box-shadow: 0 4px 12px rgba(110, 90, 150, 0.1);
     transition: 0.2s;
 }
 
 .no-print a button:hover, .btn-voltar-topo:hover {
     background-color: var(--blazing-flame) !important;
-    color: white !important;
+    color: #4A4063 !important;
 }
 
 footer {
@@ -129,7 +144,25 @@ footer {
     text-align: center;
     font-size: 13px;
     color: var(--burgundy);
-    border-top: 1px solid rgba(205, 217, 141, 0.5);
+    border-top: 1px solid rgba(191, 227, 210, 0.5);
     padding-top: 20px;
     font-style: italic;
 }
+
+/* ===== Paleta pastel completa: cada seção ganha um tom ===== */
+.secao-grid:nth-of-type(7n+1) .botoes-grid button { background-color: var(--lilas) !important; border-color: #D5BEEC !important; }
+.secao-grid:nth-of-type(7n+2) .botoes-grid button { background-color: var(--rosa) !important; border-color: #EFBFD1 !important; }
+.secao-grid:nth-of-type(7n+3) .botoes-grid button { background-color: var(--azul) !important; border-color: #B7D0EF !important; }
+.secao-grid:nth-of-type(7n+4) .botoes-grid button { background-color: var(--amarelo) !important; border-color: #F2E2A0 !important; }
+.secao-grid:nth-of-type(7n+5) .botoes-grid button { background-color: var(--menta) !important; border-color: var(--borda-menta) !important; }
+.secao-grid:nth-of-type(7n+6) .botoes-grid button { background-color: var(--pessego) !important; border-color: #F3BCA4 !important; }
+.secao-grid:nth-of-type(7n+7) .botoes-grid button { background-color: var(--salvia) !important; border-color: #C7DCAE !important; }
+.secao-grid .botoes-grid button { color: var(--burgundy) !important; }
+.secao-grid .botoes-grid button:hover { filter: brightness(0.96) saturate(1.25); }
+.secao-grid:nth-of-type(7n+1) h2 { border-bottom-color: #D5BEEC !important; }
+.secao-grid:nth-of-type(7n+2) h2 { border-bottom-color: #EFBFD1 !important; }
+.secao-grid:nth-of-type(7n+3) h2 { border-bottom-color: #B7D0EF !important; }
+.secao-grid:nth-of-type(7n+4) h2 { border-bottom-color: #F2E2A0 !important; }
+.secao-grid:nth-of-type(7n+5) h2 { border-bottom-color: var(--borda-menta) !important; }
+.secao-grid:nth-of-type(7n+6) h2 { border-bottom-color: #F3BCA4 !important; }
+.secao-grid:nth-of-type(7n+7) h2 { border-bottom-color: #C7DCAE !important; }

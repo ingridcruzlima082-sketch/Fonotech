@@ -6,12 +6,12 @@
     <link rel="stylesheet" href="style.css">
     <style>
         .card-relatorio {
-            background: #FFFDF9;
+            background: #FFFFFF;
             padding: 25px;
             border-radius: 12px;
-            border: 1.5px solid #CDD98D;
+            border: 1.5px solid #BFE3D2;
             margin-bottom: 25px;
-            box-shadow: 0 4px 15px rgba(88, 28, 35, 0.05);
+            box-shadow: 0 4px 15px rgba(110, 90, 150, 0.05);
         }
         .tabela-desempenho {
             width: 100%;
@@ -22,23 +22,23 @@
         .tabela-desempenho th, .tabela-desempenho td {
             padding: 12px;
             text-align: left;
-            border-bottom: 1px solid #CDD98D;
+            border-bottom: 1px solid #BFE3D2;
             font-size: 14.5px;
         }
         .tabela-desempenho th {
-            background-color: #CDD98D;
-            color: #581C23;
+            background-color: #CDEFE0;
+            color: #4A4063;
             font-family: 'Playfair Display', serif;
         }
         @media print {
             .no-print { display: none !important; }
-            body { background: white !important; padding: 0 !important; }
+            body { background: #FFFFFF !important; padding: 0 !important; }
             .container-hub { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -61,29 +61,29 @@
 
         <!-- SELEÇÃO DE PACIENTE -->
         <div class="card-relatorio">
-            <h2 style="margin-top: 0; font-size: 18px; color: #581C23; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">Seleção de Paciente</h2>
+            <h2 style="margin-top: 0; font-size: 18px; color: #4A4063; border-bottom: 2px solid #BFE3D2; padding-bottom: 8px;">Seleção de Paciente</h2>
             <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; align-items: end; margin-top: 15px;">
                 <div>
-                    <label style="font-weight: bold; display: block; margin-bottom: 5px; color: #581C23;">Escolher Paciente:</label>
-                    <select id="selectPaciente" onchange="carregarDesempenho()" style="width: 100%; padding: 12px; border: 1px solid #CDD98D; border-radius: 10px; font-family: 'Lora', serif; background: #FFFDF9; font-size: 14.5px; box-sizing: border-box;">
+                    <label style="font-weight: bold; display: block; margin-bottom: 5px; color: #4A4063;">Escolher Paciente:</label>
+                    <select id="selectPaciente" onchange="carregarDesempenho()" style="width: 100%; padding: 12px; border: 1px solid #BFE3D2; border-radius: 10px; font-family: 'Lora', serif; background: #FFFFFF; font-size: 14.5px; box-sizing: border-box;">
                         <option value="">Selecione um paciente...</option>
                     </select>
                 </div>
                 <div>
-                    <button type="button" onclick="carregarDesempenho()" class="no-print" style="background-color: #CDD98D; color: #581C23; border: 1.5px solid #581C23; padding: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 100%; font-family: 'Lora', serif; font-size: 14.5px;">🔄 Atualizar</button>
+                    <button type="button" onclick="carregarDesempenho()" class="no-print" style="background-color: #CDEFE0; color: #4A4063; border: 1.5px solid #CBB3E6; padding: 12px; font-weight: bold; border-radius: 10px; cursor: pointer; width: 100%; font-family: 'Lora', serif; font-size: 14.5px;">🔄 Atualizar</button>
                 </div>
             </div>
         </div>
 
         <!-- GRÁFICO DE EVOLUÇÃO -->
         <div class="card-relatorio" id="cardGrafico" style="display:none">
-            <h2 style="margin-top: 0; font-size: 18px; color: #581C23; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">📈 Gráfico de evolução</h2>
+            <h2 style="margin-top: 0; font-size: 18px; color: #4A4063; border-bottom: 2px solid #BFE3D2; padding-bottom: 8px;">📈 Gráfico de evolução</h2>
             <div id="graficoEvolucao"></div>
         </div>
 
         <!-- TABELA DE ATIVIDADES REALIZADAS -->
         <div class="card-relatorio">
-            <h2 style="margin-top: 0; font-size: 18px; color: #581C23; border-bottom: 2px solid #CDD98D; padding-bottom: 8px;">Atividades Realizadas e Desempenho</h2>
+            <h2 style="margin-top: 0; font-size: 18px; color: #4A4063; border-bottom: 2px solid #BFE3D2; padding-bottom: 8px;">Atividades Realizadas e Desempenho</h2>
             <div style="overflow-x: auto;">
                 <table class="tabela-desempenho">
                     <thead>
@@ -94,14 +94,14 @@
                         </tr>
                     </thead>
                     <tbody id="tabelaResultados">
-                        <tr><td colspan="3" style="text-align: center; color: #713f12; font-style: italic;">Selecione um paciente acima para ver o relatório.</td></tr>
+                        <tr><td colspan="3" style="text-align: center; color: #7A6450; font-style: italic;">Selecione um paciente acima para ver o relatório.</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
         <div style="text-align: center; margin-top: 30px;" class="no-print">
-            <button type="button" onclick="window.print()" style="background-color: #F33F0A; color: white; border: none; padding: 12px 30px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; font-family: 'Lora', serif; box-shadow: 0 4px 12px rgba(243, 63, 10, 0.2);">🖨️ Imprimir Relatório</button>
+            <button type="button" onclick="window.print()" style="background-color: #FBD3C1; color: #4A4063; border: none; padding: 12px 30px; font-size: 16px; font-weight: bold; border-radius: 12px; cursor: pointer; font-family: 'Lora', serif; box-shadow: 0 4px 12px rgba(240, 160, 130, 0.2);">🖨️ Imprimir Relatório</button>
         </div>
 
         <footer>
@@ -129,7 +129,7 @@
             desenharGrafico(nomePaciente);
 
             if (!nomePaciente) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #713f12; font-style: italic;">Selecione um paciente para carregar o relatório.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #7A6450; font-style: italic;">Selecione um paciente para carregar o relatório.</td></tr>';
                 return;
             }
 
@@ -137,16 +137,16 @@
             const historicoPaciente = historicoGeral.filter(item => item.paciente === nomePaciente);
 
             if (historicoPaciente.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #713f12; font-style: italic;">Ainda não existem registos de jogos guardados para este paciente.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #7A6450; font-style: italic;">Ainda não existem registos de jogos guardados para este paciente.</td></tr>';
                 return;
             }
 
             historicoPaciente.forEach((h) => {
                 tbody.innerHTML += `
                     <tr>
-                        <td style="font-weight: 600; color: #581C23;">${h.atividade}</td>
-                        <td><span style="background: #CDD98D; padding: 5px 12px; border-radius: 6px; font-weight: bold; color: #581C23; display: inline-block;">${h.desempenho}</span></td>
-                        <td style="color: #666; font-size: 13.5px;">${h.data}</td>
+                        <td style="font-weight: 600; color: #4A4063;">${h.atividade}</td>
+                        <td><span style="background: #CDEFE0; padding: 5px 12px; border-radius: 6px; font-weight: bold; color: #4A4063; display: inline-block;">${h.desempenho}</span></td>
+                        <td style="color: #6E6884; font-size: 13.5px;">${h.data}</td>
                     </tr>
                 `;
             });

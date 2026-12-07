@@ -6,41 +6,41 @@
     <title>Relatório de Devolutiva - FonoTech</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        body { background: #FFCFE2 !important; font-family: Arial, Helvetica, sans-serif !important; color: #1f1f1f !important; margin: 0; padding: 20px; }
-        .painel { max-width: 860px; margin: 0 auto 18px; background: #FFFDF9; border: 2px solid #CDD98D; border-radius: 18px; padding: 18px 22px; color: #581C23; }
-        .painel h1 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 26px; color: #581C23; }
+        body { background: #F7F1FA !important; font-family: Arial, Helvetica, sans-serif !important; color: #4A4063 !important; margin: 0; padding: 20px; }
+        .painel { max-width: 860px; margin: 0 auto 18px; background: #FFFFFF; border: 2px solid #BFE3D2; border-radius: 18px; padding: 18px 22px; color: #4A4063; }
+        .painel h1 { margin: 0 0 4px; font-family: Georgia, serif; font-size: 26px; color: #4A4063; }
         .painel p { margin: 4px 0 12px; font-size: 14px; }
         .linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
         .linha label { display: flex; flex-direction: column; font-size: 13px; font-weight: 700; gap: 4px; }
-        .linha input, .linha select { padding: 9px 10px; border-radius: 10px; border: 1.5px solid #CDD98D; font-size: 15px; min-width: 150px; background: #fff; }
-        .btn { padding: 10px 16px; border: 0; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; background: #581C23; color: #fff; }
-        .btn.sec { background: #CDD98D; color: #581C23; }
+        .linha input, .linha select { padding: 9px 10px; border-radius: 10px; border: 1.5px solid #BFE3D2; font-size: 15px; min-width: 150px; background: #FFFFFF; }
+        .btn { padding: 10px 16px; border: 0; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; background: #E8D5F5; color: #4A4063; }
+        .btn.sec { background: #CDEFE0; color: #4A4063; }
         .aviso { font-size: 13px; margin-top: 10px; }
         .voltar { max-width: 860px; margin: 0 auto 10px; }
-        .voltar button { padding: 10px 20px; background: #E4D4F2; color: #432c59; border-radius: 12px; border: 0; cursor: pointer; }
+        .voltar button { padding: 10px 20px; background: #E2D6F5; color: #52366D; border-radius: 12px; border: 0; cursor: pointer; }
 
         /* Documento (folha A4) */
-        #folha { max-width: 860px; margin: 0 auto; background: #fff; padding: 36px 40px; box-shadow: 0 8px 30px rgba(88, 28, 35, .1); font-size: 12pt; line-height: 1.4; }
-        #folha [contenteditable="true"]:hover { outline: 1px dashed #c9c9c9; }
-        #folha [contenteditable="true"]:focus { outline: 2px solid #CDD98D; }
-        .logo { text-align: center; font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: #3f6b3a; margin-bottom: 12px; letter-spacing: .5px; }
+        #folha { max-width: 860px; margin: 0 auto; background: #FFFFFF; padding: 36px 40px; box-shadow: 0 8px 30px rgba(110, 90, 150, .1); font-size: 12pt; line-height: 1.4; }
+        #folha [contenteditable="true"]:hover { outline: 1px dashed #D6D1E0; }
+        #folha [contenteditable="true"]:focus { outline: 2px solid #BFE3D2; }
+        .logo { text-align: center; font-family: Georgia, serif; font-size: 20px; font-weight: 700; color: #3E6A39; margin-bottom: 12px; letter-spacing: .5px; }
         table.doc { width: 100%; border-collapse: collapse; margin: 0 0 14px; table-layout: fixed; }
-        table.doc td, table.doc th { border: 1px solid #bdbdbd; padding: 7px 9px; vertical-align: top; text-align: left; word-wrap: break-word; }
-        .cab { background: #e5f4e4; }
+        table.doc td, table.doc th { border: 1px solid #D6D1E0; padding: 7px 9px; vertical-align: top; text-align: left; word-wrap: break-word; }
+        .cab { background: #E5F5E3; }
         .cab .tit { font-weight: 700; font-size: 13pt; margin-bottom: 6px; }
         .cab p { margin: 2px 0; font-weight: 700; }
-        th.sec { background: #e7f1fb; text-align: left; font-weight: 700; }
-        th.col { background: #f0efec; font-weight: 700; }
+        th.sec { background: #E7F1FB; text-align: left; font-weight: 700; }
+        th.col { background: #ECE9F2; font-weight: 700; }
         .legenda { font-size: 10.5pt; margin: -8px 0 14px; }
-        .rodape { font-size: 9.5pt; text-align: center; color: #444; margin-top: 10px; }
-        .italico { font-style: italic; color: #555; }
-        .del { border: 0; background: none; color: #c0392b; cursor: pointer; font-size: 13px; position: absolute; right: -28px; top: 6px; }
+        .rodape { font-size: 9.5pt; text-align: center; color: #4A4063; margin-top: 10px; }
+        .italico { font-style: italic; color: #6E6884; }
+        .del { border: 0; background: none; color: #7A3029; cursor: pointer; font-size: 13px; position: absolute; right: -28px; top: 6px; }
         table.doc tr td:last-child { position: relative; }
-        .add { border: 1px dashed #bbb; background: #fafafa; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; margin: -8px 0 14px; }
+        .add { border: 1px dashed #D6D1E0; background: #FAF6FB; border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 12px; margin: -8px 0 14px; }
         select.desemp { font-size: 11pt; padding: 2px; }
         .so-impressao { display: none; }
         @media print {
-            body { background: #fff !important; padding: 0; }
+            body { background: #FFFFFF !important; padding: 0; }
             .no-print { display: none !important; }
             #folha { box-shadow: none; padding: 0; max-width: none; }
             #folha [contenteditable="true"]:hover, #folha [contenteditable="true"]:focus { outline: none; }
@@ -54,7 +54,7 @@
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -84,7 +84,7 @@
             <button class="btn sec" id="btnImprimir" type="button">🖨️ Imprimir / PDF</button>
         </div>
         <p class="aviso" id="aviso"></p>
-        <div id="boxRascunho" class="aviso" style="display:none;background:#fff6fa;border-radius:10px;padding:8px 12px"></div>
+        <div id="boxRascunho" class="aviso" style="display:none;background:#FAF6FB;border-radius:10px;padding:8px 12px"></div>
     </div>
 
     <div id="folha">
@@ -329,7 +329,7 @@
             const r = lerRascunho(n), box = $('boxRascunho');
             if (!r) { box.style.display = 'none'; return; }
             box.style.display = '';
-            box.innerHTML = `${prefixo || '📝 Rascunho salvo'} · ${quando(r.salvoEm)} <button type="button" id="btnApagarR" style="margin-left:8px;border:1px solid #c0392b;color:#c0392b;background:#fff;border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12.5px">🗑️ Apagar rascunho</button>`;
+            box.innerHTML = `${prefixo || '📝 Rascunho salvo'} · ${quando(r.salvoEm)} <button type="button" id="btnApagarR" style="margin-left:8px;border:1px solid #E9ACA5;color:#7A3029;background:#FFFFFF;border-radius:8px;padding:3px 10px;cursor:pointer;font-size:12.5px">🗑️ Apagar rascunho</button>`;
             $('btnApagarR').onclick = () => {
                 if (!confirm('Apagar o rascunho salvo de ' + n + '?')) return;
                 localStorage.removeItem(chaveR(n));

@@ -66,7 +66,7 @@ window.FonoJogos = (function () {
         <button type="button" data-c="todas">Todas (${total})</button>
         ${CATEGORIAS.map(c => `<button type="button" data-c="${c.id}">${esc(c.nome)} (${c.jogos.length})</button>`).join('')}
       </div>
-      <input class="fj-busca" placeholder="🔎 Buscar jogo…" autocomplete="off" style="width:100%;max-width:380px;padding:10px 12px;border-radius:12px;border:1.5px solid #CDD98D;font-size:15px;margin-bottom:6px;box-sizing:border-box">` : '') +
+      <input class="fj-busca" placeholder="🔎 Buscar jogo…" autocomplete="off" style="width:100%;max-width:380px;padding:10px 12px;border-radius:12px;border:1.5px solid #BFE3D2;font-size:15px;margin-bottom:6px;box-sizing:border-box">` : '') +
       `<div class="fj-cats"></div>`;
     const box = el.querySelector('.fj-cats');
     function desenhar() {
@@ -83,7 +83,7 @@ window.FonoJogos = (function () {
       }).join('') || '<p style="font-style:italic">Nenhum jogo encontrado.</p>';
       if (opcoes.filtros) el.querySelectorAll('.fj-filtros button').forEach(b => {
         const on = b.dataset.c === filtro;
-        b.style.cssText = `border:0;border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:13.5px;${on ? 'background:#581C23;color:#fff' : 'background:#f3e8ff;color:#5b21b6'}`;
+        b.style.cssText = `border:0;border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:13.5px;${on ? 'background:#E8D5F5;color:#4A4063' : 'background:#FAF6FB;color:#49297A'}`;
       });
     }
     if (opcoes.filtros) {

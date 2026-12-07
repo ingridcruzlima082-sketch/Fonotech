@@ -8,15 +8,15 @@
         .pagina-doc { 
             max-width: 850px; 
             margin: 30px auto; 
-            background: #fff; 
+            background: #FFFFFF; 
             padding: 50px; 
             border-radius: 8px; 
             box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
             font-family: 'Helvetica Neue', Arial, sans-serif; 
-            color: #222; 
+            color: #4A4063; 
         }
         .cabecalho { 
-            border-bottom: 1.5px solid #1e293b; 
+            border-bottom: 1.5px solid #B0C1DD; 
             padding-bottom: 15px; 
             margin-bottom: 25px; 
             display: flex; 
@@ -31,15 +31,15 @@
             table-layout: fixed; /* Força a tabela a respeitar rigorosamente as larguras das colunas */
         }
         .tabela-info th, .tabela-info td { 
-            border: 1px solid #cbd5e1; 
+            border: 1px solid #B0C5DD; 
             padding: 8px 12px; 
             text-align: left; 
             word-wrap: break-word;
             overflow: hidden;
         }
         .tabela-info th { 
-            background-color: #f8fafc; 
-            color: #334155; 
+            background-color: #FAF6FB; 
+            color: #3D4E66; 
         }
         .tabela-info input { 
             width: 100%; 
@@ -51,50 +51,50 @@
             box-sizing: border-box;
         }
         .secao-titulo { 
-            background-color: #f1f5f9; 
-            color: #1d4ed8; 
+            background-color: #FAF6FB; 
+            color: #293E7A; 
             padding: 8px 12px; 
             font-size: 13px; 
             font-weight: bold; 
             text-transform: uppercase; 
-            border-left: 4px solid #1d4ed8; 
-            border: 1px solid #e2e8f0; 
+            border-left: 4px solid #A5B7E9; 
+            border: 1px solid #B0C4DD; 
             margin-top: 25px; 
             margin-bottom: 10px; 
         }
         .secao-texto { 
-            border: 1px solid #e2e8f0; 
+            border: 1px solid #B0C4DD; 
             padding: 10px; 
             min-height: 70px; 
             font-size: 13.5px; 
             line-height: 1.6; 
             outline: none; 
-            color: #1e293b; 
+            color: #4A4063; 
             border-radius: 4px;
-            background-color: #fafbfc;
+            background-color: #FAF6FB;
         }
         .secao-texto:focus { 
-            background-color: #fff; 
-            border-color: #1d4ed8; 
+            background-color: #FFFFFF; 
+            border-color: #A5B7E9; 
         }
         .status-salvamento {
             font-size: 12px;
-            color: #15803d;
+            color: #297A47;
             font-weight: 600;
-            background: #dcfce7;
+            background: #DFF9E8;
             padding: 4px 10px;
             border-radius: 6px;
             display: inline-block;
         }
         @media print { 
             .no-print { display: none !important; } 
-            body { background: white !important; padding: 0 !important; } 
+            body { background: #FFFFFF !important; padding: 0 !important; } 
             .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } 
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,13 +106,13 @@
 </head>
 <body>
     <div class="no-print" style="max-width: 850px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="anamneses.html"><button style="padding: 8px 16px; background: #64748b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
+        <a href="anamneses.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
         <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
     </div>
 
     <div class="pagina-doc">
         <div class="cabecalho">
-            <div><strong>FICHA DE ANAMNESE</strong><br><span style="font-size:12px; color:#64748b;">Linguagem Infantil</span></div>
+            <div><strong>FICHA DE ANAMNESE</strong><br><span style="font-size:12px; color:#6E6884;">Linguagem Infantil</span></div>
             <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
         </div>
 
@@ -157,10 +157,10 @@
 
         <!-- QUEIXA E EVOLUÇÃO -->
         <div class="secao-titulo">3. Queixa Principal e Evolução</div>
-        <label style="font-size: 12px; font-weight: bold; color: #475569;">Queixa Principal:</label>
+        <label style="font-size: 12px; font-weight: bold; color: #424F61;">Queixa Principal:</label>
         <div class="secao-conteudo secao-texto salvavel-div" id="campo_queixa" contenteditable="true">Descreva o motivo da consulta fonoaudiológica...</div>
         
-        <label style="font-size: 12px; font-weight: bold; color: #475569; margin-top: 10px; display: block;">Evolução da Queixa (Como começou, se foi repentina/gradual, sintomas associados):</label>
+        <label style="font-size: 12px; font-weight: bold; color: #424F61; margin-top: 10px; display: block;">Evolução da Queixa (Como começou, se foi repentina/gradual, sintomas associados):</label>
         <div class="secao-conteudo secao-texto salvavel-div" id="campo_evolucao" contenteditable="true">Descreva como e quando os sintomas surgiram...</div>
 
         <!-- HISTÓRICO MÉDICO E PRÉ/PERI-NATAL -->
@@ -178,7 +178,7 @@
             <tr><th>Uso de Medicamentos:</th><td colspan="3"><input type="text" id="campo_meds" class="salvavel" placeholder="Descrever se houve uso na gestação..."></td></tr>
         </table>
         
-        <label style="font-size: 12px; font-weight: bold; color: #475569;">Intercorrências na Gestação (Hipertensão, Diabetes, Toxoplasmose, Caxumba, etc.):</label>
+        <label style="font-size: 12px; font-weight: bold; color: #424F61;">Intercorrências na Gestação (Hipertensão, Diabetes, Toxoplasmose, Caxumba, etc.):</label>
         <div class="secao-conteudo secao-texto salvavel-div" id="campo_intercorrencias" contenteditable="true">Descrever intercorrências gestacionais...</div>
 
         <!-- DESENVOLVIMENTO, AUDIÇÃO E HÁBITOS -->
@@ -202,8 +202,8 @@
 
         <!-- BOTÕES DE AÇÃO -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button onclick="limparFormulario()" style="background:#fee2e2; color:#b91c1c; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar / Nova Ficha</button>
-            <button onclick="window.print()" style="background:#1e293b; color:white; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
+            <button onclick="limparFormulario()" style="background:#FAE6E6; color:#7A2929; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar / Nova Ficha</button>
+            <button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
         </div>
     </div>
 

@@ -53,24 +53,24 @@ window.FonoFicha = (function () {
     // 3) barra do paciente no topo
     const barra = document.createElement('div');
     barra.className = 'no-print';
-    barra.style.cssText = 'max-width:1000px;margin:16px auto 0;background:#FFFDF9;border:2px solid #CDD98D;border-radius:14px;padding:12px 16px;font-family:inherit;color:#581C23';
+    barra.style.cssText = 'max-width:1000px;margin:16px auto 0;background:#FFFFFF;border:2px solid #BFE3D2;border-radius:14px;padding:12px 16px;font-family:inherit;color:#4A4063';
     const ir = n => { const u = new URL(location.href); if (n) u.searchParams.set('paciente', n); else u.searchParams.delete('paciente'); return u.pathname.split('/').pop() + u.search; };
     barra.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
         <strong>👤 Paciente:</strong>
-        <input id="fichaPaciente" list="fichaPacLista" autocomplete="off" placeholder="Escolha ou digite o paciente" value="${esc(paciente)}" style="padding:8px 10px;border-radius:10px;border:1.5px solid #CDD98D;font-size:15px;min-width:230px">
+        <input id="fichaPaciente" list="fichaPacLista" autocomplete="off" placeholder="Escolha ou digite o paciente" value="${esc(paciente)}" style="padding:8px 10px;border-radius:10px;border:1.5px solid #BFE3D2;font-size:15px;min-width:230px">
         <datalist id="fichaPacLista">${pacientes().map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
-        <button type="button" id="fichaAbrir" style="padding:8px 14px;border:0;border-radius:10px;background:#581C23;color:#fff;font-weight:700;cursor:pointer">Abrir ficha</button>
-        ${paciente ? `<a href="${esc(ir(''))}" style="font-size:13px;color:#581C23">trocar / ficha avulsa</a>` : ''}
+        <button type="button" id="fichaAbrir" style="padding:8px 14px;border:0;border-radius:10px;background:#E8D5F5;color:#4A4063;font-weight:700;cursor:pointer">Abrir ficha</button>
+        ${paciente ? `<a href="${esc(ir(''))}" style="font-size:13px;color:#4A4063">trocar / ficha avulsa</a>` : ''}
       </div>
       ${paciente
         ? `<div style="margin-top:8px;font-size:14px">✅ Você está na ficha de <strong>${esc(paciente)}</strong>. Tudo o que preencher fica salvo só para este paciente.</div>`
-        : `<div style="margin-top:8px;font-size:14px;background:#ffe3d6;border-radius:8px;padding:8px 10px">⚠️ <strong>Escolha o paciente e clique em "Abrir ficha"</strong> antes de preencher. Sem paciente, esta é uma ficha avulsa: ela é substituída na próxima vez que alguém preencher sem paciente.</div>`}
+        : `<div style="margin-top:8px;font-size:14px;background:#F9E5DC;border-radius:8px;padding:8px 10px">⚠️ <strong>Escolha o paciente e clique em "Abrir ficha"</strong> antes de preencher. Sem paciente, esta é uma ficha avulsa: ela é substituída na próxima vez que alguém preencher sem paciente.</div>`}
       ${paciente && temAvulsa
-        ? `<div style="margin-top:8px;font-size:14px">Existe uma <strong>ficha avulsa</strong> (preenchida sem paciente). <button type="button" id="fichaVincular" style="padding:5px 10px;border:1px solid #581C23;border-radius:8px;background:#fff;color:#581C23;cursor:pointer;font-weight:700">Trazer a ficha avulsa para ${esc(paciente)}</button></div>`
+        ? `<div style="margin-top:8px;font-size:14px">Existe uma <strong>ficha avulsa</strong> (preenchida sem paciente). <button type="button" id="fichaVincular" style="padding:5px 10px;border:1px solid #CBB3E6;border-radius:8px;background:#FFFFFF;color:#4A4063;cursor:pointer;font-weight:700">Trazer a ficha avulsa para ${esc(paciente)}</button></div>`
         : ''}
       ${salvas.length
-        ? `<div style="margin-top:8px;font-size:13px">Fichas salvas: ${salvas.map(n => `<a href="${esc(ir(n))}" style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;background:${n.toLowerCase() === paciente.toLowerCase() ? '#581C23;color:#fff' : '#CDD98D;color:#581C23'};text-decoration:none">${esc(n)}</a>`).join('')}</div>`
+        ? `<div style="margin-top:8px;font-size:13px">Fichas salvas: ${salvas.map(n => `<a href="${esc(ir(n))}" style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;background:${n.toLowerCase() === paciente.toLowerCase() ? '#581C23;color:#4A4063' : '#CDD98D;color:#4A4063'};text-decoration:none">${esc(n)}</a>`).join('')}</div>`
         : ''}`;
     document.body.insertBefore(barra, document.body.firstChild);
 

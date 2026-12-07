@@ -88,7 +88,7 @@
       const desempenho = textoPronto || F.resumo(extra);
       const r = F.salvar(s.paciente, s.jogo, desempenho);
       s.salvo = r.ok;
-      return `<div style="margin:16px auto 0;max-width:560px;padding:12px 16px;border-radius:12px;background:${r.ok ? '#CDD98D' : '#ffd5c8'};color:#581C23;font-weight:600;text-align:left">${r.ok ? '💾 ' : '⚠️ '}${esc(r.msg)}<br><span style="font-weight:400;font-size:14px">${esc(desempenho)}</span></div>`;
+      return `<div style="margin:16px auto 0;max-width:560px;padding:12px 16px;border-radius:12px;background:${r.ok ? '#CDD98D' : '#ffd5c8'};color:#4A4063;font-weight:600;text-align:left">${r.ok ? '💾 ' : '⚠️ '}${esc(r.msg)}<br><span style="font-weight:400;font-size:14px">${esc(desempenho)}</span></div>`;
     },
     // Botão "Encerrar e salvar" para atividades sem pontuação automática
     botaoSalvar(onde, montarTexto, rotulo) {
@@ -97,7 +97,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = rotulo || '💾 Encerrar e salvar no histórico';
-      b.style.cssText = 'padding:12px 22px;border:0;border-radius:12px;background:#581C23;color:#FFFDF9;font-weight:700;font-size:15px;cursor:pointer';
+      b.style.cssText = 'padding:12px 22px;border:0;border-radius:12px;background:#E8D5F5;color:#4A4063;font-weight:700;font-size:15px;cursor:pointer';
       const msg = document.createElement('div');
       b.onclick = () => {
         if (F._s && F._s.salvo) { if (!confirm('Esta sessão já foi salva. Salvar de novo?')) return; F._s.salvo = false; }

@@ -8,19 +8,19 @@
         .pagina-documento {
             max-width: 800px;
             margin: 20px auto 80px auto;
-            background: #fff;
+            background: #FFFFFF;
             padding: 50px;
             border-radius: 8px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.05);
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            color: #222;
+            color: #4A4063;
         }
 
         .cabecalho-doc {
             display: flex;
             justify-content: flex-end;
             align-items: flex-start;
-            border-bottom: 2px solid #005f73;
+            border-bottom: 2px solid #A5DDE9;
             padding-bottom: 15px;
             margin-bottom: 25px;
         }
@@ -29,12 +29,12 @@
             text-align: right;
             font-size: 14px;
             line-height: 1.5;
-            color: #333;
+            color: #4A4063;
         }
 
         .bloco-identificacao {
-            background-color: #f8f9fa;
-            border-left: 4px solid #005f73;
+            background-color: #FAF6FB;
+            border-left: 4px solid #A5DDE9;
             padding: 15px 20px;
             margin-bottom: 30px;
             border-radius: 4px;
@@ -43,14 +43,14 @@
         .bloco-identificacao h3 {
             margin: 0 0 10px 0;
             font-size: 15px;
-            color: #005f73;
+            color: #296C7A;
             letter-spacing: 0.5px;
         }
 
         .campo-id {
             width: 100%;
             padding: 8px;
-            border: 1px solid #ccc;
+            border: 1px solid #D6D1E0;
             border-radius: 4px;
             font-family: inherit;
             font-size: 14px;
@@ -62,7 +62,7 @@
             text-align: center;
             font-size: 20px;
             font-weight: bold;
-            color: #005f73;
+            color: #296C7A;
             margin: 30px 0;
             letter-spacing: 0.5px;
             text-decoration: underline;
@@ -85,14 +85,14 @@
         @media print {
             @page { margin: 2cm; }
             .no-print, button { display: none !important; }
-            body { background: white !important; padding: 0 !important; }
+            body { background: #FFFFFF !important; padding: 0 !important; }
             .pagina-documento { border: none !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
             .campo-id { border: none !important; background: transparent !important; padding: 0 !important; }
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -153,11 +153,11 @@
 
         <!-- BOTÃO DE IMPRESSÃO -->
         <div style="text-align: right; margin-top: 40px;" class="no-print">
-            <button type="button" onclick="window.print()" style="background-color: #005f73; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;">🖨️ Imprimir / Salvar PDF</button>
+            <button type="button" onclick="window.print()" style="background-color: #CDEBEA; color: #4A4063; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold;">🖨️ Imprimir / Salvar PDF</button>
         </div>
     </div>
 
-    <footer class="no-print" style="position: fixed; bottom: 0; left: 0; width: 100%; background: #005f73; color: white; text-align: center; padding: 10px;">
+    <footer class="no-print" style="position: fixed; bottom: 0; left: 0; width: 100%; background: #CDEBEA; color: #4A4063; text-align: center; padding: 10px;">
         <p><strong>Ingrid Cruz</strong> | Fonoaudióloga | CRFa 8-13571</p>
     </footer>
 </body>

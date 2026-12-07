@@ -6,8 +6,8 @@
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: #FAF6FB;
+            color: #4A4063;
             margin: 0;
             padding: 20px;
             text-align: center;
@@ -15,33 +15,33 @@
         .container {
             max-width: 800px;
             margin: 0 auto;
-            background: #fff;
+            background: #FFFFFF;
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.06);
         }
-        h1 { color: #1e293b; margin-bottom: 5px; font-size: 24px; }
-        p.sub { color: #64748b; margin-bottom: 25px; font-size: 14px; }
+        h1 { color: #4A4063; margin-bottom: 5px; font-size: 24px; }
+        p.sub { color: #6E6884; margin-bottom: 25px; font-size: 14px; }
         .form-identificacao {
             margin: 20px 0;
             padding: 20px;
-            background: #f1f5f9;
+            background: #FAF6FB;
             border-radius: 8px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #B0C5DD;
         }
         .form-identificacao input {
             padding: 10px;
             font-size: 15px;
             width: 80%;
             max-width: 350px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #B0C5DD;
             border-radius: 6px;
             margin-top: 8px;
             outline: none;
         }
         .btn-iniciar {
-            background-color: #1d4ed8;
-            color: white;
+            background-color: #CFE0F7;
+            color: #4A4063;
             border: none;
             padding: 10px 25px;
             font-size: 16px;
@@ -53,11 +53,11 @@
             margin-left: auto;
             margin-right: auto;
         }
-        .btn-iniciar:hover { background-color: #1e40af; }
+        .btn-iniciar:hover { background-color: #CBD5F6; }
         .jogo-area { display: none; }
         .bloco-desafio {
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
+            background: #FAF6FB;
+            border: 1px solid #B0C5DD;
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 25px;
@@ -73,8 +73,8 @@
             font-weight: bold;
         }
         .item-seq {
-            background: #ffffff;
-            border: 2px solid #3b82f6;
+            background: #FFFFFF;
+            border: 2px solid #A5BFE9;
             width: 60px;
             height: 60px;
             display: flex;
@@ -82,12 +82,12 @@
             justify-content: center;
             border-radius: 8px;
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            color: #1e293b;
+            color: #4A4063;
         }
         .item-vazio {
-            background: #fef08a;
-            border: 2px dashed #ca8a04;
-            color: #ca8a04;
+            background: #F6F1CB;
+            border: 2px dashed #E9D3A5;
+            color: #7A6029;
         }
         .opcoes-container {
             display: flex;
@@ -96,8 +96,8 @@
             margin-top: 20px;
         }
         .botao-opcao {
-            background-color: #3b82f6;
-            color: white;
+            background-color: #CBDBF6;
+            color: #4A4063;
             border: none;
             padding: 12px 24px;
             font-size: 22px;
@@ -106,7 +106,7 @@
             cursor: pointer;
             transition: background 0.2s;
         }
-        .botao-opcao:hover { background-color: #1d4ed8; }
+        .botao-opcao:hover { background-color: #CFE0F7; }
         .mensagem {
             font-weight: bold;
             font-size: 16px;
@@ -117,14 +117,14 @@
             display: inline-block;
             margin-top: 30px;
             text-decoration: none;
-            color: #64748b;
+            color: #6E6884;
             font-weight: bold;
         }
-        .voltar-link:hover { color: #1e293b; }
+        .voltar-link:hover { color: #4A4063; }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -141,14 +141,14 @@
 
         <!-- TELA DE IDENTIFICAÇÃO -->
         <div id="telaIdentificacao" class="form-identificacao">
-            <label for="nomePaciente" style="font-weight: bold; color: #1e293b; display: block;">Nome do Paciente:</label>
+            <label for="nomePaciente" style="font-weight: bold; color: #4A4063; display: block;">Nome do Paciente:</label>
             <input type="text" id="nomePaciente" placeholder="Digite o nome completo do paciente...">
             <button type="button" class="btn-iniciar" onclick="iniciarAtividade()">Iniciar Atividade 🚀</button>
         </div>
 
         <!-- ÁREA DO JOGO -->
         <div id="telaJogo" class="jogo-area">
-            <div style="font-size: 13px; color: #64748b; margin-bottom: 15px;">Paciente: <strong id="exibirNome" style="color: #1e293b;"></strong></div>
+            <div style="font-size: 13px; color: #6E6884; margin-bottom: 15px;">Paciente: <strong id="exibirNome" style="color: #4A4063;"></strong></div>
             <div class="bloco-desafio">
                 <div>Questão <span id="numQuestao">1</span> de 15</div>
                 <div class="sequencia-display" id="sequenciaDisplay"></div>
@@ -205,7 +205,7 @@
                     <h1>🎉 Parabéns!</h1>
                     <p class="sub">Todas as 15 rodadas de raciocínio lógico (letras e números) foram concluídas!</p>
                     ${FonoHist.concluir()}
-                    <button onclick="reiniciar()" style="padding:10px 20px; background:#1d4ed8; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
+                    <button onclick="reiniciar()" style="padding:10px 20px; background:#CFE0F7; color:#4A4063; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
                 `;
                 return;
             }
@@ -243,12 +243,12 @@
             const feedback = document.getElementById('mensagemFeedback');
             FonoHist.tentar(desafios[indiceAtual].seq.join(' '), escolha === correta);
             if (escolha === correta) {
-                feedback.style.color = "#16a34a";
+                feedback.style.color = "#297A47";
                 feedback.innerText = "✨ Excelente! Resposta correta!";
                 indiceAtual++;
                 setTimeout(carregarDesafio, 1200);
             } else {
-                feedback.style.color = "#dc2626";
+                feedback.style.color = "#7A2929";
                 feedback.innerText = "❌ Ops, tente novamente!";
             }
         }

@@ -11,23 +11,23 @@
             max-width: 750px;
             margin: 0 auto;
             text-align: center;
-            background: #ffffff;
+            background: #FFFFFF;
             padding: 25px;
             border-radius: 16px;
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
-            border: 2px solid #ee9b00;
+            border: 2px solid #E9D1A5;
         }
 
         .placar-rodada {
             font-size: 18px;
             font-weight: bold;
-            color: #005f73;
+            color: #296C7A;
             margin-bottom: 20px;
         }
 
         .painel-sequencia {
-            background-color: #f8f9fa;
-            border: 3px dashed #0a9396;
+            background-color: #FAF6FB;
+            border: 3px dashed #A5E7E9;
             border-radius: 14px;
             padding: 25px 15px;
             display: flex;
@@ -40,7 +40,7 @@
 
         .item-sequencia {
             font-size: 55px;
-            background: #ffffff;
+            background: #FFFFFF;
             width: 80px;
             height: 80px;
             display: flex;
@@ -48,13 +48,13 @@
             justify-content: center;
             border-radius: 12px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-            border: 2px solid #e0e0e0;
+            border: 2px solid #D6D1E0;
         }
 
         .item-interrogacao {
-            background: #fff3bf;
-            border: 3px solid #ee9b00;
-            color: #d9480f;
+            background: #F7F1D4;
+            border: 3px solid #E9D1A5;
+            color: #7A4029;
             font-weight: bold;
             font-size: 45px;
             animation: pulse 1.5s infinite;
@@ -78,8 +78,8 @@
             font-size: 60px;
             width: 100px;
             height: 100px;
-            background-color: #ffffff;
-            border: 3px solid #005f73;
+            background-color: #FFFFFF;
+            border: 3px solid #A5DDE9;
             border-radius: 16px;
             cursor: pointer;
             transition: all 0.2s ease-in-out;
@@ -91,8 +91,8 @@
 
         .btn-opcao-figura:hover {
             transform: scale(1.1);
-            background-color: #e0f2f1;
-            border-color: #0a9396;
+            background-color: #DFF3F2;
+            border-color: #A5E7E9;
         }
 
         .mensagem-feedback {
@@ -102,8 +102,8 @@
             margin-bottom: 15px;
         }
 
-        .sucesso { color: #2b9348; }
-        .erro { color: #ae2012; }
+        .sucesso { color: #297A40; }
+        .erro { color: #7A3029; }
 
         .controles-jogo {
             display: flex;
@@ -114,7 +114,7 @@
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -132,12 +132,12 @@
     </a>
 
     <div class="container-jogo">
-        <h1 style="color: #005f73; margin-top: 0;">🧩 Sequência Lógica Visual</h1>
-        <p style="color: #555; font-size: 16px;">Qual é a figura que vem a seguir?</p>
+        <h1 style="color: #296C7A; margin-top: 0;">🧩 Sequência Lógica Visual</h1>
+        <p style="color: #6E6884; font-size: 16px;">Qual é a figura que vem a seguir?</p>
 
         <div class="campo-form no-print" style="max-width: 400px; margin: 0 auto 15px auto;">
             <label for="nomePaciente"><strong>Paciente:</strong></label>
-            <input type="text" id="nomePaciente" placeholder="Digite o nome do paciente" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; text-align: center;">
+            <input type="text" id="nomePaciente" placeholder="Digite o nome do paciente" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #D6D1E0; text-align: center;">
         </div>
 
         <div class="placar-rodada">
@@ -159,13 +159,13 @@
 
         <!-- CONTROLES -->
         <div class="controles-jogo no-print">
-            <button type="button" onclick="reiniciarJogo()" style="background-color: #ee9b00;">🔄 Reiniciar Jogo</button>
-            <button type="button" onclick="salvarResultado()" style="background-color: #2b9348;">💾 Salvar no Histórico</button>
+            <button type="button" onclick="reiniciarJogo()" style="background-color: #F6E7CB;">🔄 Reiniciar Jogo</button>
+            <button type="button" onclick="salvarResultado()" style="background-color: #D0F1D9;">💾 Salvar no Histórico</button>
         </div>
     </div>
 
     <!-- RODAPÉ FIXO -->
-    <footer class="no-print" style="position: fixed; bottom: 0; left: 0; width: 100%; background-color: #005f73; color: white; text-align: center; padding: 10px; font-size: 14px;">
+    <footer class="no-print" style="position: fixed; bottom: 0; left: 0; width: 100%; background-color: #CDEBEA; color: #4A4063; text-align: center; padding: 10px; font-size: 14px;">
         <p><strong>Ingrid Cruz</strong> | Fonoaudióloga | CRFa 8-13571</p>
     </footer>
 
@@ -256,7 +256,7 @@
             const containerOpcoes = document.getElementById("opcoesContainer");
             const feedback = document.getElementById("feedback");
 
-            painel.innerHTML = `<div style="font-size: 40px; font-weight: bold; color: #005f73;">🎉 Jogo Concluído!</div>`;
+            painel.innerHTML = `<div style="font-size: 40px; font-weight: bold; color: #296C7A;">🎉 Jogo Concluído!</div>`;
             containerOpcoes.innerHTML = "";
             feedback.innerText = `Sua pontuação final foi de ${pontuacao} de 100 pontos!`;
             feedback.className = "mensagem-feedback sucesso";

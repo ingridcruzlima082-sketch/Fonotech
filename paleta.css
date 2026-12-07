@@ -1,0 +1,41 @@
+/* Paleta Pastel FonoTech */
+:root {
+    /* Fundos e superfícies */
+    --bg-pastel-petal: #F7F1FA; /* Fundo geral (lilás clarinho) */
+    --card-bg: #FFFFFF;         /* Fundo dos containers */
+    /* Tons pastel da paleta */
+    --rosa: #F8D7E3;
+    --pessego: #FBD3C1;
+    --amarelo: #FDF1C3;
+    --menta: #CDEFE0;
+    --azul: #CFE0F7;
+    --lilas: #E8D5F5;
+    --salvia: #DCEBC9;
+    /* Bordas */
+    --borda: #E3D7EE;
+    --borda-menta: #BFE3D2;
+    /* Textos */
+    --burgundy: #4A4063;        /* Texto principal (ameixa acinzentado) */
+    --texto-suave: #6E6884;
+    /* Nomes antigos mantidos por compatibilidade */
+    --pale-amber: #CDEFE0;      /* agora menta */
+    --blazing-flame: #FBD3C1;   /* agora pêssego (destaque/hover) */
+}
+
+/* ===== Paleta pastel completa: cada seção ganha um tom ===== */
+.secao-grid:nth-of-type(7n+1) .botoes-grid button { background-color: var(--lilas) !important; border-color: #D5BEEC !important; }
+.secao-grid:nth-of-type(7n+2) .botoes-grid button { background-color: var(--rosa) !important; border-color: #EFBFD1 !important; }
+.secao-grid:nth-of-type(7n+3) .botoes-grid button { background-color: var(--azul) !important; border-color: #B7D0EF !important; }
+.secao-grid:nth-of-type(7n+4) .botoes-grid button { background-color: var(--amarelo) !important; border-color: #F2E2A0 !important; }
+.secao-grid:nth-of-type(7n+5) .botoes-grid button { background-color: var(--menta) !important; border-color: var(--borda-menta) !important; }
+.secao-grid:nth-of-type(7n+6) .botoes-grid button { background-color: var(--pessego) !important; border-color: #F3BCA4 !important; }
+.secao-grid:nth-of-type(7n+7) .botoes-grid button { background-color: var(--salvia) !important; border-color: #C7DCAE !important; }
+.secao-grid .botoes-grid button { color: var(--burgundy) !important; }
+.secao-grid .botoes-grid button:hover { filter: brightness(0.96) saturate(1.25); }
+.secao-grid:nth-of-type(7n+1) h2 { border-bottom-color: #D5BEEC !important; }
+.secao-grid:nth-of-type(7n+2) h2 { border-bottom-color: #EFBFD1 !important; }
+.secao-grid:nth-of-type(7n+3) h2 { border-bottom-color: #B7D0EF !important; }
+.secao-grid:nth-of-type(7n+4) h2 { border-bottom-color: #F2E2A0 !important; }
+.secao-grid:nth-of-type(7n+5) h2 { border-bottom-color: var(--borda-menta) !important; }
+.secao-grid:nth-of-type(7n+6) h2 { border-bottom-color: #F3BCA4 !important; }
+.secao-grid:nth-of-type(7n+7) h2 { border-bottom-color: #C7DCAE !important; }

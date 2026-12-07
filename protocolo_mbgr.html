@@ -8,15 +8,15 @@
         .pagina-doc { 
             max-width: 900px; 
             margin: 30px auto; 
-            background: #fff; 
+            background: #FFFFFF; 
             padding: 40px; 
             border-radius: 8px; 
             box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
             font-family: 'Helvetica Neue', Arial, sans-serif; 
-            color: #222; 
+            color: #4A4063; 
         }
         .cabecalho-doc { 
-            border-bottom: 1.5px solid #1e293b; 
+            border-bottom: 1.5px solid #B0C1DD; 
             padding-bottom: 12px; 
             margin-bottom: 20px; 
             text-align: center;
@@ -28,13 +28,13 @@
             font-size: 13px; 
         }
         .tabela-info th, .tabela-info td { 
-            border: 1px solid #1e293b; 
+            border: 1px solid #B0C1DD; 
             padding: 6px 10px; 
             text-align: left; 
         }
         .tabela-info th { 
-            background-color: #f1f5f9; 
-            color: #1e293b; 
+            background-color: #FAF6FB; 
+            color: #4A4063; 
         }
         .tabela-info input { 
             width: 100%; 
@@ -45,26 +45,26 @@
             outline: none; 
         }
         .painel-resumo {
-            background-color: #fef08a;
-            border: 1px solid #ca8a04;
+            background-color: #F6F1CB;
+            border: 1px solid #E9D3A5;
             padding: 12px 15px;
             border-radius: 6px;
             margin-bottom: 20px;
             font-size: 14px;
             font-weight: bold;
-            color: #713f12;
+            color: #7A6450;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .secao-titulo { 
-            background-color: #e2e8f0; 
-            color: #1e293b; 
+            background-color: #DFE8F3; 
+            color: #4A4063; 
             padding: 6px 10px; 
             font-size: 13px; 
             font-weight: bold; 
             text-transform: uppercase; 
-            border: 1px solid #1e293b; 
+            border: 1px solid #B0C1DD; 
             margin-top: 20px; 
             margin-bottom: -1px; 
         }
@@ -75,13 +75,13 @@
             font-size: 12.5px; 
         }
         .tabela-mbgr th, .tabela-mbgr td { 
-            border: 1px solid #cbd5e1; 
+            border: 1px solid #B0C5DD; 
             padding: 8px 10px; 
             text-align: left; 
         }
         .tabela-mbgr th { 
-            background-color: #f8fafc; 
-            color: #334155; 
+            background-color: #FAF6FB; 
+            color: #3D4E66; 
         }
         .tabela-mbgr input[type="text"] { 
             width: 100%; 
@@ -92,26 +92,26 @@
             outline: none; 
             text-align: center;
             font-weight: bold;
-            color: #1d4ed8;
+            color: #293E7A;
         }
         .status-salvamento {
             font-size: 12px;
-            color: #15803d;
+            color: #297A47;
             font-weight: 600;
-            background: #dcfce7;
+            background: #DFF9E8;
             padding: 4px 10px;
             border-radius: 6px;
             display: inline-block;
         }
         @media print { 
             .no-print { display: none !important; } 
-            body { background: white !important; padding: 0 !important; } 
+            body { background: #FFFFFF !important; padding: 0 !important; } 
             .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 10px !important; } 
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -123,15 +123,15 @@
 </head>
 <body>
     <div class="no-print" style="max-width: 900px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="avaliacoes.html"><button style="padding: 8px 16px; background: #64748b; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
+        <a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
         <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
     </div>
 
     <div class="pagina-doc">
         <div class="cabecalho-doc">
-            <div style="font-size: 11px; font-weight: bold; color: #64748b;">AVALIAÇÃO MIOFUNCIONAL OROFACIAL</div>
-            <div style="font-size: 16px; font-weight: bold; color: #1e293b; margin-top: 4px;">PROTOCOLO MBGR (Versão Clínica Simplificada)</div>
-            <div style="font-size: 13px; font-weight: bold; color: #1d4ed8; margin-top: 2px;">Folha Consolidada de Lançamento de Escores[cite: 15]</div>
+            <div style="font-size: 11px; font-weight: bold; color: #6E6884;">AVALIAÇÃO MIOFUNCIONAL OROFACIAL</div>
+            <div style="font-size: 16px; font-weight: bold; color: #4A4063; margin-top: 4px;">PROTOCOLO MBGR (Versão Clínica Simplificada)</div>
+            <div style="font-size: 13px; font-weight: bold; color: #293E7A; margin-top: 2px;">Folha Consolidada de Lançamento de Escores[cite: 15]</div>
         </div>
 
         <!-- IDENTIFICAÇÃO -->
@@ -147,7 +147,7 @@
         <!-- PAINEL DE SOMA AUTOMÁTICA DOS ESCORES -->
         <div class="painel-resumo">
             <span>📊 Escore Geral Acumulado (Soma das Alterações):</span>
-            <span id="escoreTotal" style="font-size: 18px; background: #ca8a04; color: white; padding: 3px 12px; border-radius: 4px;">0 pontos</span>
+            <span id="escoreTotal" style="font-size: 18px; background: #F6E8CB; color: #4A4063; padding: 3px 12px; border-radius: 4px;">0 pontos</span>
         </div>
 
         <!-- TABELA CONSOLIDADA SIMPLIFICADA -->
@@ -161,32 +161,32 @@
             <tr>
                 <td>1. Postura Corporal (Cabeça e Ombros)[cite: 15]</td>
                 <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #64748b; font-weight: bold;">7[cite: 15]</td>
+                <td style="text-align: center; color: #6E6884; font-weight: bold;">7[cite: 15]</td>
             </tr>
             <tr>
                 <td>2. Exame Extra-Oral (Face, Masseter, Lábios, Perfil)[cite: 15]</td>
                 <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #64748b; font-weight: bold;">39[cite: 15]</td>
+                <td style="text-align: center; color: #6E6884; font-weight: bold;">39[cite: 15]</td>
             </tr>
             <tr>
                 <td>3. Exame Intra-Oral (Língua, Bochechas, Palato, Oclusão)[cite: 15]</td>
                 <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #64748b; font-weight: bold;">61[cite: 15]</td>
+                <td style="text-align: center; color: #6E6884; font-weight: bold;">61[cite: 15]</td>
             </tr>
             <tr>
                 <td>4. Mobilidade (Lábios, Língua, Bochechas, Mandíbula)[cite: 15]</td>
                 <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #64748b; font-weight: bold;">118[cite: 15]</td>
+                <td style="text-align: center; color: #6E6884; font-weight: bold;">118[cite: 15]</td>
             </tr>
             <tr>
                 <td>5. Tônus e Sensibilidade (Dor à palpação)[cite: 15]</td>
                 <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #64748b; font-weight: bold;">18[cite: 15]</td>
+                <td style="text-align: center; color: #6E6884; font-weight: bold;">18[cite: 15]</td>
             </tr>
             <tr>
                 <td>6. Funções Orais (Respiração, Mastigação, Deglutição, Fala e Voz)[cite: 15]</td>
                 <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #64748b; font-weight: bold;">107[cite: 15]</td>
+                <td style="text-align: center; color: #6E6884; font-weight: bold;">107[cite: 15]</td>
             </tr>
         </table>
 
@@ -203,8 +203,8 @@
 
         <!-- BOTÕES DE AÇÃO -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button onclick="limparFormulario()" style="background:#fee2e2; color:#b91c1c; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar Ficha</button>
-            <button onclick="window.print()" style="background:#1e293b; color:white; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
+            <button onclick="limparFormulario()" style="background:#FAE6E6; color:#7A2929; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar Ficha</button>
+            <button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
         </div>
     </div>
 

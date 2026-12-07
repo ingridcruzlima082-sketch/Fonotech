@@ -4,26 +4,26 @@
     <meta charset="UTF-8">
     <title>Fábrica de Palavras - FonoTech</title>
     <style>
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 20px; text-align: center; }
-        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
-        h1 { color: #1e293b; margin-bottom: 5px; font-size: 24px; }
-        p.sub { color: #64748b; margin-bottom: 25px; font-size: 14px; }
-        .form-identificacao { margin: 20px 0; padding: 20px; background: #f1f5f9; border-radius: 8px; border: 1px solid #cbd5e1; }
-        .form-identificacao input { padding: 10px; font-size: 15px; width: 80%; max-width: 350px; border: 1px solid #cbd5e1; border-radius: 6px; margin-top: 8px; outline: none; }
-        .btn-iniciar { background-color: #1d4ed8; color: white; border: none; padding: 10px 25px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 15px; display: block; margin-left: auto; margin-right: auto; }
-        .btn-iniciar:hover { background-color: #1e40af; }
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #FAF6FB; color: #4A4063; margin: 0; padding: 20px; text-align: center; }
+        .container { max-width: 800px; margin: 0 auto; background: #FFFFFF; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        h1 { color: #4A4063; margin-bottom: 5px; font-size: 24px; }
+        p.sub { color: #6E6884; margin-bottom: 25px; font-size: 14px; }
+        .form-identificacao { margin: 20px 0; padding: 20px; background: #FAF6FB; border-radius: 8px; border: 1px solid #B0C5DD; }
+        .form-identificacao input { padding: 10px; font-size: 15px; width: 80%; max-width: 350px; border: 1px solid #B0C5DD; border-radius: 6px; margin-top: 8px; outline: none; }
+        .btn-iniciar { background-color: #CFE0F7; color: #4A4063; border: none; padding: 10px 25px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 15px; display: block; margin-left: auto; margin-right: auto; }
+        .btn-iniciar:hover { background-color: #CBD5F6; }
         .jogo-area { display: none; }
         .silabas-container { display: flex; justify-content: center; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
-        .bloco-silaba { background: #3b82f6; color: white; padding: 15px 22px; font-size: 20px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.2s; user-select: none; }
-        .bloco-silaba:hover { background: #1d4ed8; }
-        .bloco-silaba.usado { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+        .bloco-silaba { background: #CBDBF6; color: #4A4063; padding: 15px 22px; font-size: 20px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: background 0.2s; user-select: none; }
+        .bloco-silaba:hover { background: #CFE0F7; }
+        .bloco-silaba.usado { background: #D3DFEE; color: #6E6884; cursor: not-allowed; }
         .slot-montagem { display: flex; justify-content: center; gap: 8px; margin: 25px 0; min-height: 50px; }
-        .slot { width: 65px; height: 50px; border: 2px dashed #3b82f6; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; background: #f8fafc; color: #1e293b; }
-        .voltar-link { display: inline-block; margin-top: 30px; text-decoration: none; color: #64748b; font-weight: bold; }
+        .slot { width: 65px; height: 50px; border: 2px dashed #A5BFE9; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; background: #FAF6FB; color: #4A4063; }
+        .voltar-link { display: inline-block; margin-top: 30px; text-decoration: none; color: #6E6884; font-weight: bold; }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,7 +47,7 @@
 
         <!-- ÁREA DO JOGO -->
         <div id="telaJogo" class="jogo-area">
-            <div style="font-size: 13px; color: #64748b; margin-bottom: 10px;">Paciente: <strong id="exibirNome"></strong></div>
+            <div style="font-size: 13px; color: #6E6884; margin-bottom: 10px;">Paciente: <strong id="exibirNome"></strong></div>
             <div>Rodada <span id="numRodada">1</span> de 15</div>
             
             <div style="font-size: 70px; margin: 15px 0;" id="emojiDica">🦆</div>
@@ -60,7 +60,7 @@
             <div class="silabas-container" id="silabasContainer"></div>
             
             <div style="margin-top: 15px;">
-                <button onclick="limpar()" style="padding: 8px 18px; background: #64748b; color: white; border:none; border-radius:6px; cursor:pointer; font-weight: bold;">Desfazer / Limpar</button>
+                <button onclick="limpar()" style="padding: 8px 18px; background: #D3DEEE; color: #4A4063; border:none; border-radius:6px; cursor:pointer; font-weight: bold;">Desfazer / Limpar</button>
             </div>
             <div id="feedback" style="margin-top: 15px; font-weight: bold; font-size: 16px; min-height: 24px;"></div>
         </div>
@@ -109,7 +109,7 @@
                     <h1>🎉 Parabéns!</h1>
                     <p class="sub">Todas as 15 rodadas da Fábrica de Palavras foram concluídas com sucesso!</p>
                     ${FonoHist.concluir()}
-                    <button onclick="location.reload()" style="padding:10px 20px; background:#1d4ed8; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
+                    <button onclick="location.reload()" style="padding:10px 20px; background:#CFE0F7; color:#4A4063; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Reiniciar Atividade</button>
                 `;
                 return;
             }
@@ -174,12 +174,12 @@
                 let palavraFormada = silabasSelecionadas.join("");
                 FonoHist.tentar(d.palavra, palavraFormada === d.palavra);
                 if(palavraFormada === d.palavra) {
-                    document.getElementById('feedback').style.color = '#16a34a';
+                    document.getElementById('feedback').style.color = '#297A47';
                     document.getElementById('feedback').innerText = "✨ Perfeito! Palavra formada com sucesso!";
                     idx++;
                     setTimeout(carregar, 1400);
                 } else {
-                    document.getElementById('feedback').style.color = '#dc2626';
+                    document.getElementById('feedback').style.color = '#7A2929';
                     document.getElementById('feedback').innerText = "❌ Ordem incorreta, tente novamente.";
                     setTimeout(() => {
                         silabasSelecionadas = [];

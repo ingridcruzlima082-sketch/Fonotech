@@ -22,7 +22,7 @@
   // status
   const status = document.createElement('div');
   status.className = 'no-print';
-  status.style.cssText = 'max-width:850px;margin:6px auto 0;font:600 13px system-ui,sans-serif;color:#1f9d55;text-align:right';
+  status.style.cssText = 'max-width:850px;margin:6px auto 0;font:600 13px system-ui,sans-serif;color:#297A4C;text-align:right';
   status.textContent = '💾 Salvamento automático ativo';
   pag.parentElement.insertBefore(status, pag);
 
@@ -63,7 +63,7 @@
       status.textContent = '💾 Salvo automaticamente';
       clearTimeout(t); t = setTimeout(() => status.textContent = '💾 Salvamento automático ativo', 2000);
     } catch (e) {
-      status.style.color = '#d64545';
+      status.style.color = '#7A2929';
       status.textContent = '⚠️ Não foi possível salvar (armazenamento cheio).';
     }
   }

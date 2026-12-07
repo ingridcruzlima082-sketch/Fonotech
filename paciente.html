@@ -7,59 +7,59 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
     <style>
-        body { background-color: #FFCFE2 !important; font-family: 'Lora', serif !important; color: #581C23 !important; margin: 0; padding: 20px; }
-        h1, h2 { font-family: 'Playfair Display', serif !important; color: #581C23; }
+        body { background-color: #F7F1FA !important; font-family: 'Lora', serif !important; color: #4A4063 !important; margin: 0; padding: 20px; }
+        h1, h2 { font-family: 'Playfair Display', serif !important; color: #4A4063; }
         .wrap { max-width: 1000px; margin: 0 auto; }
-        .card { background: #FFFDF9; border: 2px solid #CDD98D; border-radius: 18px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 8px 30px rgba(88, 28, 35, 0.06); }
-        .card h2 { margin: 0 0 12px; font-size: 21px; border-bottom: 2px solid #CDD98D; padding-bottom: 6px; }
+        .card { background: #FFFFFF; border: 2px solid #BFE3D2; border-radius: 18px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 8px 30px rgba(110, 90, 150, 0.06); }
+        .card h2 { margin: 0 0 12px; font-size: 21px; border-bottom: 2px solid #BFE3D2; padding-bottom: 6px; }
         .topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
         .topo h1 { margin: 0; font-size: 32px; }
-        .meta { color: #713f12; font-size: 15px; margin-top: 6px; line-height: 1.6; }
+        .meta { color: #7A6450; font-size: 15px; margin-top: 6px; line-height: 1.6; }
         .num { display: flex; gap: 12px; flex-wrap: wrap; }
-        .num div { background: #fff6fa; border: 1.5px solid #f3c6d8; border-radius: 14px; padding: 10px 16px; min-width: 120px; text-align: center; }
+        .num div { background: #FAF6FB; border: 1.5px solid #E9A5C0; border-radius: 14px; padding: 10px 16px; min-width: 120px; text-align: center; }
         .num b { display: block; font-size: 26px; font-family: 'Playfair Display', serif; }
         .num span { font-size: 13px; }
         .acoes { display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 14px; border: 0; font: 600 15px 'Lora', serif; cursor: pointer; text-decoration: none; background: #581C23; color: #FFFDF9 !important; }
-        .btn.sec { background: #CDD98D; color: #581C23 !important; }
-        .btn.claro { background: #fff; border: 1.5px solid #CDD98D; color: #581C23 !important; }
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 12px 18px; border-radius: 14px; border: 0; font: 600 15px 'Lora', serif; cursor: pointer; text-decoration: none; background: #E8D5F5; color: #4A4063 !important; }
+        .btn.sec { background: #CDEFE0; color: #4A4063 !important; }
+        .btn.claro { background: #FFFFFF; border: 1.5px solid #BFE3D2; color: #4A4063 !important; }
         table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
-        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eee3c7; vertical-align: top; }
-        th { background: #f7f3e6; font-weight: 600; }
-        .seta-up { color: #1f9d55; font-weight: 700; }
-        .seta-down { color: #d64545; font-weight: 700; }
-        .seta-eq { color: #8a7a55; font-weight: 700; }
+        th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #E5D4A9; vertical-align: top; }
+        th { background: #F7F3E6; font-weight: 600; }
+        .seta-up { color: #297A4C; font-weight: 700; }
+        .seta-down { color: #7A2929; font-weight: 700; }
+        .seta-eq { color: #65593E; font-weight: 700; }
         .fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-        .ficha { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #CDD98D; background: #fff; text-decoration: none; color: #581C23; font-weight: 600; font-size: 14.5px; }
-        .ficha:hover { background: #F33F0A; color: #fff; border-color: #F33F0A; }
+        .ficha { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #BFE3D2; background: #FFFFFF; text-decoration: none; color: #4A4063; font-weight: 600; font-size: 14.5px; }
+        .ficha:hover { background: #FBD3C1; color: #4A4063; border-color: #F5B9A1; }
         .ficha small { display: block; font-weight: 400; font-size: 12.5px; opacity: .8; }
-        .vazio { font-style: italic; color: #8a6a55; }
+        .vazio { font-style: italic; color: #654E3E; }
         .lista-pac { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-        .lista-pac a { padding: 14px 16px; border-radius: 14px; background: #CDD98D; color: #581C23; text-decoration: none; font-weight: 600; }
-        .lista-pac a:hover { background: #F33F0A; color: #fff; }
-        .busca { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #CDD98D; font-size: 16px; width: 100%; max-width: 360px; margin-bottom: 14px; }
+        .lista-pac a { padding: 14px 16px; border-radius: 14px; background: #CDEFE0; color: #4A4063; text-decoration: none; font-weight: 600; }
+        .lista-pac a:hover { background: #FBD3C1; color: #4A4063; }
+        .busca { padding: 10px 12px; border-radius: 12px; border: 1.5px solid #BFE3D2; font-size: 16px; width: 100%; max-width: 360px; margin-bottom: 14px; }
         .voltar { display: inline-block; margin-bottom: 12px; }
-        .voltar button { padding: 10px 20px; background: #E4D4F2; color: #432c59; border-radius: 12px; border: 0; cursor: pointer; }
+        .voltar button { padding: 10px 20px; background: #E2D6F5; color: #52366D; border-radius: 12px; border: 0; cursor: pointer; }
         .so-impressao { display: none; }
         .form-sessao { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
         .form-sessao label { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 600; }
-        .form-sessao textarea, .form-sessao input, .form-sessao select { font: 15px 'Lora', serif; padding: 8px 10px; border: 1.5px solid #CDD98D; border-radius: 10px; background: #fff; color: #581C23; }
+        .form-sessao textarea, .form-sessao input, .form-sessao select { font: 15px 'Lora', serif; padding: 8px 10px; border: 1.5px solid #BFE3D2; border-radius: 10px; background: #FFFFFF; color: #4A4063; }
         .form-sessao textarea { min-height: 70px; resize: vertical; }
-        .sessao { border-left: 4px solid #CDD98D; padding: 8px 12px; margin: 10px 0; background: #fffdf6; border-radius: 0 10px 10px 0; }
-        .sessao.falta { border-color: #d64545; } .sessao.justificada { border-color: #f2a600; } .sessao.desmarcada { border-color: #bbb; }
+        .sessao { border-left: 4px solid #BFE3D2; padding: 8px 12px; margin: 10px 0; background: #FAF6FB; border-radius: 0 10px 10px 0; }
+        .sessao.falta { border-color: #E9A5A5; } .sessao.justificada { border-color: #E9D3A5; } .sessao.desmarcada { border-color: #D6D1E0; }
         .sessao .cab { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 600; }
         .sessao p { margin: 4px 0; font-size: 14.5px; }
-        .mini { border: 1px solid #CDD98D; background: #fff; color: #581C23; border-radius: 8px; padding: 3px 10px; cursor: pointer; font-size: 12.5px; }
+        .mini { border: 1px solid #BFE3D2; background: #FFFFFF; color: #4A4063; border-radius: 8px; padding: 3px 10px; cursor: pointer; font-size: 12.5px; }
         @media print {
-            body { background: #fff !important; padding: 0; }
+            body { background: #FFFFFF !important; padding: 0; }
             .no-print, #seloPaciente { display: none !important; }
-            .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            .card { box-shadow: none; border: 1px solid #D6D1E0; break-inside: avoid; }
             .so-impressao { display: block; }
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -211,7 +211,7 @@
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
                     <button class="btn" type="button" id="cSalvar">💾 Salvar cadastro</button>
                     <button class="btn claro" type="button" id="cCancelar">Cancelar</button>
-                    ${cad.nome ? '<button class="btn claro" type="button" id="cRemover" style="color:#c0392b !important;border-color:#e8b4ae">🗑️ Remover do cadastro</button>' : ''}
+                    ${cad.nome ? '<button class="btn claro" type="button" id="cRemover" style="color:#7A3029 !important;border-color:#E6AEA8">🗑️ Remover do cadastro</button>' : ''}
                 </div>
                 <p style="font-size:12.5px;margin:8px 0 0">Remover do cadastro tira o nome da lista de pacientes, mas mantém fichas, sessões e histórico guardados neste aparelho.</p>
             </div>
@@ -354,7 +354,7 @@
                 $('listaSessoes').innerHTML = lista.length ? lista.slice().reverse().map(x => `
                     <div class="sessao ${x.presenca}">
                         <div class="cab"><span>${FonoSessoes.br(x.data)} · ${FonoSessoes.PRESENCA[x.presenca] || esc(x.presenca)}</span>
-                        <span class="no-print"><button class="mini" data-ed="${x.id}" type="button">Editar</button> <button class="mini" data-del="${x.id}" type="button" style="color:#c0392b;border-color:#e8b4ae">Excluir</button></span></div>
+                        <span class="no-print"><button class="mini" data-ed="${x.id}" type="button">Editar</button> <button class="mini" data-del="${x.id}" type="button" style="color:#7A3029;border-color:#E6AEA8">Excluir</button></span></div>
                         ${x.feito ? `<p><strong>Feito:</strong> ${esc(x.feito).replace(/\n/g, '<br>')}</p>` : ''}
                         ${x.resposta ? `<p><strong>Resposta:</strong> ${esc(x.resposta).replace(/\n/g, '<br>')}</p>` : ''}
                         ${x.conduta ? `<p><strong>Conduta:</strong> ${esc(x.conduta).replace(/\n/g, '<br>')}</p>` : ''}

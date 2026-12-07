@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="style.css">
     <style>
         .card-exercicio {
-            background-color: #ffffff;
-            border: 2px solid #2b9348;
+            background-color: #FFFFFF;
+            border: 2px solid #A8E6B9;
             border-radius: 12px;
             padding: 25px;
             text-align: center;
@@ -24,8 +24,8 @@
 
         .tag-grupo {
             display: inline-block;
-            background-color: #55a630;
-            color: white;
+            background-color: #DAF1D0;
+            color: #4A4063;
             padding: 5px 15px;
             border-radius: 20px;
             font-size: 14px;
@@ -36,7 +36,7 @@
         .caixa-cronometro {
             font-size: 40px;
             font-weight: bold;
-            color: #2b9348;
+            color: #297A40;
             margin: 15px 0;
         }
 
@@ -48,7 +48,7 @@
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,7 +65,7 @@
         <a href="jogos.html">
             <button type="button">⬅️ Voltar aos Jogos</button>
         </a>
-        <div style="font-size: 16px; font-weight: bold; color: #2b9348;">
+        <div style="font-size: 16px; font-weight: bold; color: #297A40;">
             Exercício: <span id="numExercicio">1</span> / 10
         </div>
     </div>
@@ -88,9 +88,9 @@
                 
                 <div id="iconeExercicio" class="icone-exercicio">👅⬆️</div>
                 
-                <h2 id="tituloExercicio" style="color: #1e3d59; margin-top: 0;">Língua na Papila (Estalar)</h2>
+                <h2 id="tituloExercicio" style="color: #29547A; margin-top: 0;">Língua na Papila (Estalar)</h2>
                 
-                <p id="instrucaoExercicio" style="font-size: 16px; color: #444; max-width: 600px; margin: 0 auto 15px auto;">
+                <p id="instrucaoExercicio" style="font-size: 16px; color: #4A4063; max-width: 600px; margin: 0 auto 15px auto;">
                     Eleve a ponta da língua até o céu da boca (atrás dos dentes superiores) e faça o som de estalar repetidamente.
                 </p>
 
@@ -99,18 +99,18 @@
                 </div>
 
                 <div style="margin-top: 15px;">
-                    <button type="button" class="btn-controle-ex" style="background-color: #2b9348;" onclick="iniciarTimer()">▶️ Iniciar Contagem</button>
-                    <button type="button" class="btn-controle-ex" style="background-color: #ee9b00;" onclick="concluirExercicio(true)">✅ Exercício Concluído</button>
-                    <button type="button" class="btn-controle-ex" style="background-color: #d90429;" onclick="concluirExercicio(false)">⏭️ Pular / Não Realizou</button>
+                    <button type="button" class="btn-controle-ex" style="background-color: #D0F1D9;" onclick="iniciarTimer()">▶️ Iniciar Contagem</button>
+                    <button type="button" class="btn-controle-ex" style="background-color: #F6E7CB;" onclick="concluirExercicio(true)">✅ Exercício Concluído</button>
+                    <button type="button" class="btn-controle-ex" style="background-color: #F6CBD2;" onclick="concluirExercicio(false)">⏭️ Pular / Não Realizou</button>
                 </div>
             </div>
         </div>
 
         <!-- TELA DE FINALIZAÇÃO -->
         <div id="telaFinal" style="display: none; text-align: center; padding: 20px;">
-            <h2 style="color: #2b9348;">🎉 Treino de Motricidade Orofacial Concluído!</h2>
+            <h2 style="color: #297A40;">🎉 Treino de Motricidade Orofacial Concluído!</h2>
             <p id="resultadoTexto" style="font-size: 18px; font-weight: bold; margin: 20px 0;"></p>
-            <button type="button" onclick="reiniciarJogo()" style="background-color: #2b9348;">🔄 Novo Treino</button>
+            <button type="button" onclick="reiniciarJogo()" style="background-color: #D0F1D9;">🔄 Novo Treino</button>
         </div>
 
     </div>

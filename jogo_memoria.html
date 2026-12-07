@@ -6,8 +6,8 @@
     <style>
         body {
             font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: #FAF6FB;
+            color: #4A4063;
             margin: 0;
             padding: 20px;
             text-align: center;
@@ -17,18 +17,18 @@
             margin: 0 auto;
         }
         h1 {
-            color: #1e293b;
+            color: #4A4063;
             margin-bottom: 5px;
             font-size: 24px;
         }
         p.sub {
-            color: #64748b;
+            color: #6E6884;
             margin-bottom: 25px;
             font-size: 14px;
         }
         .painel-controle {
             margin-bottom: 20px;
-            background: #fff;
+            background: #FFFFFF;
             padding: 15px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
@@ -42,21 +42,21 @@
             padding: 8px 15px;
             font-size: 14px;
             border-radius: 6px;
-            border: 1px solid #cbd5e1;
+            border: 1px solid #B0C5DD;
             cursor: pointer;
             font-weight: bold;
         }
         button {
-            background-color: #1d4ed8;
-            color: white;
+            background-color: #CFE0F7;
+            color: #4A4063;
             border: none;
         }
         button:hover {
-            background-color: #1e40af;
+            background-color: #CBD5F6;
         }
         .placar {
             font-weight: bold;
-            color: #334155;
+            color: #3D4E66;
             font-size: 15px;
         }
         .grid-memoria {
@@ -71,7 +71,7 @@
         }
         .carta {
             aspect-ratio: 1;
-            background-color: #3b82f6;
+            background-color: #CBDBF6;
             border-radius: 10px;
             cursor: pointer;
             display: flex;
@@ -79,7 +79,7 @@
             align-items: center;
             justify-content: center;
             font-size: 36px;
-            color: white;
+            color: #4A4063;
             box-shadow: 0 4px 6px rgba(0,0,0,0.08);
             transition: transform 0.3s ease, background-color 0.3s;
             user-select: none;
@@ -94,17 +94,17 @@
             display: none;
         }
         .carta.virada {
-            background-color: #ffffff;
-            color: #1e293b;
-            border: 2px solid #3b82f6;
+            background-color: #FFFFFF;
+            color: #4A4063;
+            border: 2px solid #A5BFE9;
         }
         .carta.virada span.texto-palavra {
             display: block;
         }
         .carta.encontrada {
-            background-color: #dcfce7;
-            color: #166534;
-            border: 2px solid #22c55e;
+            background-color: #DFF9E8;
+            color: #297A48;
+            border: 2px solid #A5E9BE;
             cursor: default;
         }
         .carta.encontrada span.texto-palavra {
@@ -114,16 +114,16 @@
             display: inline-block;
             margin-top: 25px;
             text-decoration: none;
-            color: #64748b;
+            color: #6E6884;
             font-weight: bold;
         }
         .voltar-link:hover {
-            color: #1e293b;
+            color: #4A4063;
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#581C23">
+    <meta name="theme-color" content="#E8D5F5">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -140,7 +140,7 @@
 
         <div class="painel-controle">
             <label for="seletorFonema"><strong>Selecionar Fonema / Alvo:</strong></label>
-            <input type="text" id="nomePacienteMemoria" placeholder="Escolha ou digite o paciente" style="padding:8px 10px;border-radius:8px;border:1px solid #ccc;min-width:200px">
+            <input type="text" id="nomePacienteMemoria" placeholder="Escolha ou digite o paciente" style="padding:8px 10px;border-radius:8px;border:1px solid #D6D1E0;min-width:200px">
             <select id="seletorFonema" onchange="mudarFonema()">
                 <optgroup label="Fonemas Isolados">
                     <option value="som_p">Fonema /P/ (Pato, Pote, Pia, Pipa)</option>
