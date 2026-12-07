@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missão Plutão - FonoTech</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0fb,#0b0c22);--ink:light-dark(#151735,#eceefe);--card:light-dark(#fff,#16183a);--mute:light-dark(#555a85,#a3a7d6);--acc:#ff6b5a;--ice:#c9b8ff;--ok:#1f9d55;--bad:#d64545;--line:light-dark(#d6d9f2,#2a2d5e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:8px 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:16px max(4vw,14px)}
+.voltar{display:inline-block;margin-bottom:10px;padding:8px 16px;border-radius:12px;background:#E4D4F2;color:#432c59;font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0}
+.sub{color:var(--mute);margin:0}
+.board{margin-top:10px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 85% 80%,#3b2a6e,#0e0f2e 60%)}
+.board svg{display:block;width:100%;height:auto}
+.pawn{transition:transform .6s cubic-bezier(.3,1.3,.5,1)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px rgba(10,10,50,.15);border:1px solid var(--line)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;border-radius:999px;padding:2px 14px;font-weight:700;font-size:15px;color:#fff;background:var(--acc)}
+.who{font-weight:800}
+h2{font-size:26px;line-height:1.1;margin:10px 0 4px}
+.inst{color:var(--mute);margin:0 0 14px}
+.stage{min-height:160px;display:grid;place-items:center;text-align:center;padding:14px;border-radius:16px;background:light-dark(#f4f4fd,#0f1030)}
+.big{font-size:clamp(34px,8vw,60px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.mid{font-size:clamp(22px,4.4vw,32px);font-weight:700;line-height:1.3;max-width:32ch}
+.big b,.mid b{color:var(--acc)}
+.alt{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;font-size:clamp(26px,5.5vw,40px);font-weight:800}
+.alt span:nth-child(even){color:var(--ice)}
+.ans{margin-top:10px;font-size:15px;color:var(--mute)}
+.judge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ok{background:var(--ok);color:#fff}.bad{background:var(--bad);color:#fff}.skip{background:var(--line);color:var(--ink)}
+.go{background:var(--acc);color:#fff;font-size:20px;padding:10px 28px}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.die{width:84px;height:84px;border-radius:18px;background:#fff;color:#151735;display:grid;place-items:center;font-size:46px;font-weight:800;box-shadow:inset 0 -6px 0 #d6d9f2,0 6px 16px rgba(0,0,0,.2)}
+.die.roll{animation:sp .5s ease-out}@keyframes sp{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
+.tip{font-size:14px;color:var(--mute)}
+label{display:block;font-weight:700;margin-top:10px}
+input[type=text]{width:100%;max-width:340px;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}
+.chk input{width:22px;height:22px}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:6px 0}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.err{color:var(--bad);font-size:15px}
+.rep h3{margin:16px 0 4px;font-size:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="voltar" href="jogos.html">⬅️ Voltar aos Jogos</a>
+<header><h1>Missão Plutão</h1><p class="sub">Encontros consonantais pl e fl · nível avançado</p></header>
+<div class="board"><svg id="bd" viewBox="0 0 800 380" aria-label="Tabuleiro da Terra até Plutão"></svg></div>
+<div class="legend"><span><i style="background:#ffd166"></i>Buraco de minhoca: avança 3</span><span><i style="background:#ff6b5a"></i>Meteoro: volta 3</span><span><i style="background:#6c7bd9"></i>Casa comum</span></div>
+</div>
+<div class="wrap" style="padding-top:0;padding-bottom:40px"><div class="card" id="card"></div></div>
+
+<script>
+{
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=s=>esc(s).replace(/(pl|fl)/gi,'<b>$1</b>');
+
+const WORDS=['planta','planeta','placa','plástico','pluma','planador','plateia','plantação','aplauso','explosão','completo','templo','exemplo','duplo','triplo','Plutão','plano','planalto','flor','flauta','flecha','floresta','flamingo','floco','flanela','flutuar','aflito','reflexo','inflável','panfleto','flexível','florista','florido','flanelinha','conflito','fluido'];
+const RIDDLES=[
+ ['Nasce no jardim, tem pétalas e perfume.','flor'],
+ ['Instrumento de sopro, comprido, cheio de furinhos.','flauta'],
+ ['O arqueiro atira com o arco.','flecha'],
+ ['Terra, Marte e Júpiter são exemplos de…','planeta'],
+ ['Lugar com muitas, muitas árvores, como a Amazônia.','floresta'],
+ ['Ave cor-de-rosa que dorme numa perna só.','flamingo'],
+ ['Precisa de água, sol e terra para crescer.','planta'],
+ ['Na rua, ela avisa: PARE!','placa'],
+ ['No fim do show, todo mundo bate palmas. Isso é um…','aplauso'],
+ ['Material das garrafas PET e das peças de montar.','plástico'],
+ ['Pedacinho de neve que cai do céu.','floco'],
+ ['Era o nono planeta; hoje é um planeta-anão.','Plutão'],
+ ['Avião sem motor que voa levado pelo vento.','planador'],
+ ['O que a boia faz na piscina: não afunda, ela…','flutua'],
+ ['As pessoas sentadas assistindo a uma peça de teatro.','plateia'],
+ ['Castelo pula-pula que enche de ar é um castelo…','inflável'],
+ ['A imagem de você que aparece no espelho.','reflexo'],
+ ['Pena leve e macia, quase não pesa nada.','pluma'],
+ ['Paninho macio para limpar os óculos.','flanela'],
+ ['Pessoa que trabalha vendendo e arrumando flores.','florista'],
+ ['Um terreno alto e plano, como o de Brasília.','planalto'],
+ ['Quando a plateia bate palmas, ela…','aplaude']
+];
+const PHRASES=['A flor de plástico flutuou na piscina.','O planeta Plutão fica muito longe do Sol.','A plateia aplaudiu a flauta do Flávio.','O flamingo pousou em cima da placa da floresta.','Plínio plantou flores no planalto.','A flecha voou e acertou o alvo de plástico.','Os flocos de neve flutuam devagar no ar.','Flora ganhou um flamingo inflável completo.','O planador fez uma curva e a plateia aplaudiu.','Limpe a placa com a flanelinha.','Na floresta, a planta mais alta tinha flores azuis.','O florista explicou o plano para a plantação.'];
+const ALTS=[['prato','placa'],['fruta','flauta'],['prego','planta'],['frio','flor'],['praia','plateia'],['frango','flamingo'],['preto','pluma'],['fresco','flecha'],['prova','planeta'],['franja','flanela'],['primo','plástico'],['fraco','floco']];
+const TONGUES=['Plácido plantou plantas de plástico na praça.','Flávia flutua, Flávio flutua, flutuam Flávia e Flávio.','A flauta do flamingo flutua na floresta florida.','Pluma de plástico, placa de pluma, plaquinha plana.','Flecha flamejante, floresta florida, flor flutuante.','Prato plano, prato fundo; planta fresca, flor de fruta.','O planador planou no planalto e a plateia aplaudiu.','Fred fritou o frango, Flora flutuou na flor.'];
+
+const TYPES={
+ word:{name:'Palavra',col:'#6c7bd9',inst:'Leia a palavra 3 vezes: devagar, normal e rápido. Atenção ao L do encontro!',pool:WORDS},
+ riddle:{name:'Adivinha',col:'#a46be0',inst:'Terapeuta lê a adivinha em voz alta. A criança responde com uma palavra que tem pl ou fl.',pool:RIDDLES},
+ phrase:{name:'Frase',col:'#2ab3a6',inst:'Leia a frase inteira sem parar. Todos os pl e fl precisam sair certos.',pool:PHRASES},
+ alt:{name:'Vai e volta',col:'#e8963a',inst:'Fale as duas palavras alternando, 3 vezes seguidas: R e L não podem trocar de lugar!',pool:ALTS},
+ tongue:{name:'Trava-língua',col:'#ff6b5a',inst:'Fale 3 vezes seguidas, cada vez mais rápido.',pool:TONGUES}
+};
+const TW=['word','word','riddle','riddle','phrase','alt','alt','tongue'];
+
+const N=26,WORM=[4,11,18],MET=[8,15,22];
+const pts=[];
+for(let k=0;k<N;k++){const r=Math.floor(k/9),c=k%9,cc=r%2?8-c:c;pts.push([70+cc*82,70+r*120+(r%2?-8:8)*Math.sin(c)])}
+
+const S={players:[],turn:0,phase:'setup',card:null,log:[],bag:{}};
+const bd=document.getElementById('bd'),card=document.getElementById('card');
+
+function stars(){let s='';for(let i=0;i<60;i++){const x=(i*137.5)%800,y=(i*71.3)%380;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i%7?1:1.8}" fill="#fff" opacity="${.3+(i%5)/10}"/>`}return s}
+function drawBoard(){
+ let path='M'+pts.map(p=>p.join(',')).join(' L');
+ let h=stars()+`<path d="${path}" fill="none" stroke="#8b93e6" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity=".7"/>`;
+ h+=pts.map(([x,y],k)=>{
+  if(k===0)return `<g transform="translate(${x},${y})"><circle r="26" fill="#2f7de1"/><path d="M-14,-8 q8,-6 14,2 q6,8 -4,12 q-8,2 -10,-6z M6,6 q6,-4 10,2 q-2,8 -8,4z" fill="#3bb36a"/><text y="44" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">Terra</text></g>`;
+  if(k===N-1)return `<g transform="translate(${x},${y})"><circle r="30" fill="#c9b8ff"/><circle r="30" fill="url(#pg)"/><path d="M-4,2 c-10,-12 -20,4 -4,14 c16,-10 6,-26 -4,-14z" fill="#f5efff" opacity=".9"/><text y="48" text-anchor="middle" font-size="15" fill="#fff" font-weight="800">Plutão</text></g>`;
+  const col=WORM.includes(k)?'#ffd166':MET.includes(k)?'#ff6b5a':'#6c7bd9';
+  return `<g transform="translate(${x},${y})"><circle r="17" fill="${col}" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#151735">${k}</text></g>`}).join('');
+ h=`<defs><radialGradient id="pg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#5b3fa8" stop-opacity=".6"/></radialGradient></defs>`+h;
+ h+=S.players.map((p,i)=>`<g class="pawn" id="pw${i}"><path d="M0,-16 l8,14 v10 h-16 v-10z" fill="${p.col}" stroke="#fff" stroke-width="2"/><circle cy="-3" r="3" fill="#fff"/><path d="M-8,8 l-5,7 h5z M8,8 l5,7 h-5z" fill="${p.col}"/></g>`).join('');
+ bd.innerHTML=h;movePawns();
+}
+function movePawns(){S.players.forEach((p,i)=>{const g=document.getElementById('pw'+i);if(!g)return;const [x,y]=pts[p.pos];g.setAttribute('transform',`translate(${x+(i?14:-14)},${y-22})`)})}
+
+function draw(type){
+ if(!S.bag[type]||!S.bag[type].length)S.bag[type]=shuf(TYPES[type].pool);
+ return S.bag[type].pop();
+}
+
+function setup(){
+ card.innerHTML=`<h2>Preparar a missão</h2><p class="inst">Cada rodada: tire uma carta-desafio. Acertou? Rola o dado e o foguete avança. Errou? Passa a vez. Quem chegar primeiro a Plutão vence.</p>
+ <label for="p1">Astronauta 1 (paciente)</label><input type="text" id="p1" value="" placeholder="Nome da criança">
+ <label class="chk"><input type="checkbox" id="two" checked> Jogar com um segundo astronauta</label>
+ <label for="p2">Astronauta 2</label><input type="text" id="p2" placeholder="Terapeuta, irmão…" value="Terapeuta">
+ <p class="tip">Dica: nas suas jogadas como Astronauta 2, você serve de modelo. Por padrão, só o Astronauta 1 entra no relatório.</p>
+ <div class="row"><button class="go" id="go">Decolar</button></div>`;
+ card.querySelector('#go').onclick=()=>{
+  const n1=card.querySelector('#p1').value.trim()||'Astronauta 1',two=card.querySelector('#two').checked,n2=card.querySelector('#p2').value.trim()||'Astronauta 2';
+  S.players=[{name:n1,pos:0,col:'#ff6b5a'}];if(two)S.players.push({name:n2,pos:0,col:'#5fd3ff'});
+  S.turn=0;S.log=[];drawBoard();turnStart();
+ };
+}
+
+function head(){const p=S.players[S.turn];return `<div class="meta"><span class="who" style="color:${p.col}">Vez de ${esc(p.name)}</span><span class="tip">Casa ${p.pos} de ${N-1}</span></div>`}
+
+function turnStart(){
+ S.phase='draw';
+ card.innerHTML=head()+`<h2>Tire uma carta-desafio</h2><p class="inst">A carta pode ser palavra, adivinha, frase, vai e volta ou trava-língua.</p><div class="row"><button class="go" id="dr">Tirar carta</button><button class="ghost" id="rp">Relatório</button></div>`;
+ card.querySelector('#dr').onclick=challenge;card.querySelector('#rp').onclick=report;
+}
+
+function challenge(){
+ const type=R(TW),T=TYPES[type],it=draw(type);
+ S.card={type,it};S.phase='judge';
+ let st='';
+ if(type==='word')st=`<div class="big">${hl(it)}</div>`;
+ if(type==='riddle')st=`<div><div class="mid">${esc(it[0])}</div><div class="ans"><button class="ghost" id="sa">Mostrar resposta</button></div></div>`;
+ if(type==='phrase'||type==='tongue')st=`<div class="mid">${hl(it)}</div>`;
+ if(type==='alt')st=`<div class="alt">${[0,1,2].map(()=>`<span>${esc(it[0])}</span><span>${esc(it[1])}</span>`).join('')}</div>`;
+ card.innerHTML=head()+`<span class="tag" style="background:${T.col}">${T.name}</span><p class="inst" style="margin-top:8px">${T.inst}</p><div class="stage">${st}</div>
+ <div class="judge"><button class="ok" id="j1">Acertou</button><button class="bad" id="j0">Errou</button><button class="skip" id="js">Trocar carta</button></div>
+ <p class="tip">Teclas: A = acertou, E = errou, T = trocar carta.</p>`;
+ const sa=card.querySelector('#sa');if(sa)sa.onclick=()=>{sa.outerHTML='Resposta: <strong>'+esc(it[1])+'</strong>'};
+ card.querySelector('#j1').onclick=()=>judge(true);card.querySelector('#j0').onclick=()=>judge(false);card.querySelector('#js').onclick=()=>judge(null);
+}
+
+function label(c){if(c.type==='riddle')return c.it[1];if(c.type==='alt')return c.it.join(' × ');return c.it}
+
+function judge(v){
+ if(S.phase!=='judge')return;
+ if(v===null){challenge();return}
+ S.log.push({p:S.turn,type:S.card.type,item:label(S.card),ok:v});
+ if(v)rollPhase();else{S.phase='after';card.innerHTML=head()+`<h2>Ops, o motor engasgou!</h2><p class="inst">Desta vez não deu. Passa a vez.</p><div class="row"><button class="go" id="nx">Próximo</button></div>`;card.querySelector('#nx').onclick=next}
+}
+
+function rollPhase(){
+ S.phase='roll';
+ card.innerHTML=head()+`<h2>Motor ligado! Role o dado.</h2><div class="row"><div class="die" id="die">?</div><button class="go" id="rl">Rolar dado</button></div>`;
+ card.querySelector('#rl').onclick=roll;
+}
+
+function roll(){
+ if(S.phase!=='roll')return;S.phase='moving';
+ const d=1+Math.floor(Math.random()*6),die=card.querySelector('#die');
+ die.textContent=d;die.classList.remove('roll');void die.offsetWidth;die.classList.add('roll');
+ const p=S.players[S.turn];p.pos=Math.min(N-1,p.pos+d);movePawns();
+ let msg=`Avançou ${d} casa${d>1?'s':''}.`;
+ setTimeout(()=>{
+  if(WORM.includes(p.pos)){p.pos=Math.min(N-1,p.pos+3);msg+=' Buraco de minhoca: mais 3 casas!';movePawns()}
+  else if(MET.includes(p.pos)){p.pos=Math.max(0,p.pos-3);msg+=' Meteoro! Volta 3 casas.';movePawns()}
+  if(p.pos>=N-1){win(p);return}
+  card.querySelector('.row').insertAdjacentHTML('afterend',`<p class="inst" style="margin-top:12px">${msg}</p><div class="row"><button class="go" id="nx">Próximo</button></div>`);
+  card.querySelector('#rl').remove();card.querySelector('#nx').onclick=next;
+ },700);
+}
+
+function next(){S.turn=(S.turn+1)%S.players.length;turnStart()}
+
+function win(p){
+ S.phase='end';
+ card.innerHTML=`<h2>${esc(p.name)} pousou em Plutão!</h2><p class="inst">Missão cumprida. Veja como foi a produção de pl e fl.</p><div class="row"><button class="go" id="rp">Ver relatório</button><button class="ghost" id="nw">Nova missão</button></div>`;
+ card.querySelector('#rp').onclick=report;card.querySelector('#nw').onclick=reset;
+}
+
+function reset(){S.players.forEach(p=>p.pos=0);S.turn=0;S.log=[];S.bag={};drawBoard();turnStart()}
+
+function report(){
+ const prev=S.phase;
+ const who=0,L=S.log.filter(x=>x.p===who),ok=L.filter(x=>x.ok).length,name=S.players[0].name;
+ const rows=Object.keys(TYPES).map(k=>{const a=L.filter(x=>x.type===k);if(!a.length)return'';const o=a.filter(x=>x.ok).length,p=Math.round(o/a.length*100),e=a.filter(x=>!x.ok).map(x=>esc(x.item));return `<h3>${TYPES[k].name}</h3><div class="rl"><div class="bar"><i style="width:${p}%"></i></div><strong>${o}/${a.length} · ${p}%</strong></div>${e.length?`<div class="err">Erros: ${e.join(' · ')}</div>`:'<div class="tip">Sem erros.</div>'}`}).join('');
+ const txt='Missão Plutão (pl/fl) — '+name+' — '+new Date().toLocaleDateString('pt-BR')+'\nTotal: '+ok+'/'+L.length+' ('+(L.length?Math.round(ok/L.length*100):0)+'%)\n'+Object.keys(TYPES).map(k=>{const a=L.filter(x=>x.type===k);if(!a.length)return'';const o=a.filter(x=>x.ok).length;return TYPES[k].name+': '+o+'/'+a.length+' ('+Math.round(o/a.length*100)+'%)'+(a.some(x=>!x.ok)?' — erros: '+a.filter(x=>!x.ok).map(x=>x.item).join(', '):'')}).filter(Boolean).join('\n');
+ card.innerHTML=`<div class="rep"><span class="tag">Relatório · ${esc(name)}</span><h2>${ok} de ${L.length} produções corretas${L.length?' · '+Math.round(ok/L.length*100)+'%':''}</h2>${rows||'<p class="inst">Ainda não há respostas registradas.</p>'}
+ <div class="row"><button class="go" id="cp">Copiar para o prontuário</button>${prev==='end'?'<button class="ghost" id="nw">Nova missão</button>':'<button class="ghost" id="bk">Voltar ao jogo</button>'}</div><p class="tip" id="cm"></p></div>`;
+ card.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);card.querySelector('#cm').textContent='Copiado.'}catch(e){card.querySelector('#cm').textContent=txt}};
+ const bk=card.querySelector('#bk');if(bk)bk.onclick=turnStart;
+ const nw=card.querySelector('#nw');if(nw)nw.onclick=reset;
+}
+
+document.addEventListener('keydown',e=>{if(S.phase!=='judge'||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(k==='a')judge(true);if(k==='e')judge(false);if(k==='t')judge(null)});
+drawBoard();setup();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balão Estourado - FonoTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFD23F;--ink:#2A1E3A;--card:#FFFFFF;--soft:#FFF3C4;--red:#E63946;--blue:#2F7DE1;--green:#1FA463;--line:#2A1E3A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.app{height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;padding:12px max(16px,3vw) 14px;gap:10px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar h1{font:800 clamp(26px,4vw,38px)/1 "Baloo 2",sans-serif;margin:0;letter-spacing:-.02em;flex:1}
+.ib{min-width:44px;height:44px;border-radius:14px;border:3px solid var(--line);background:var(--card);font-weight:900;padding:0 12px;box-shadow:0 4px 0 var(--line)}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+a.ib{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.prompt{position:relative;z-index:2;flex:none;background:var(--card);border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:12px 18px;display:flex;align-items:center;gap:16px}
+.prompt .txt{flex:1;overflow-wrap:anywhere}
+.prompt .lab{font-weight:900;font-size:14px;opacity:.75}
+.prompt .cat{font:800 clamp(24px,3.6vw,36px)/1.05 "Baloo 2",sans-serif}
+.prompt .hint{font-weight:700;font-size:14px;opacity:.8}
+.letter{width:clamp(70px,10vw,96px);aspect-ratio:1;border-radius:20px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 clamp(44px,7vw,66px)/1 "Baloo 2",sans-serif;flex:none}
+.letter.sm{font-size:clamp(28px,4.4vw,40px)}
+.stage{flex:1 1 0;position:relative;min-height:160px;overflow:hidden;border-radius:22px}
+.stage svg.b{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);overflow:visible;transform-origin:50% 100%}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-10px,4px)}40%{transform:translate(9px,-6px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+.shard{position:absolute;left:50%;top:45%;width:26px;height:18px;border-radius:40% 60% 30% 70%;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.boom{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.boom div{max-width:calc(100% - 24px);background:var(--card);border:4px solid var(--line);border-radius:26px;box-shadow:0 8px 0 var(--line);padding:16px 26px;text-align:center;animation:popin .35s cubic-bezier(.3,1.6,.5,1);pointer-events:auto}
+.boom b{display:block;font:800 clamp(36px,6vw,58px)/1 "Baloo 2",sans-serif;color:var(--red)}
+.boom span{font-weight:800;font-size:18px}
+@keyframes popin{from{transform:scale(.4)}}
+.turn{position:relative;z-index:2;flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+.who{font:800 clamp(22px,3.2vw,30px)/1.1 "Baloo 2",sans-serif;text-align:center}
+.who small{display:block;font:800 14px Nunito,sans-serif;opacity:.7}
+.go{min-height:64px;padding:0 34px;border-radius:20px;border:4px solid var(--line);background:var(--green);color:#fff;font:800 clamp(22px,3vw,28px)/1 "Baloo 2",sans-serif;box-shadow:0 6px 0 var(--line)}
+.go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--line)}
+.go.start{background:var(--blue)}
+.go.again{background:var(--red)}
+.score{flex:none;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{white-space:nowrap;display:flex;align-items:center;gap:6px;background:var(--soft);border:3px solid var(--line);border-radius:999px;padding:4px 12px 4px 6px;font-weight:900;font-size:15px}
+.chip.on{background:var(--card);box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--line)}
+.chip i{font-style:normal;background:var(--ink);color:var(--bg);border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(42,30,58,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+.sheet.open{display:flex}
+.panel{background:var(--card);border:4px solid var(--line);border-radius:24px;max-width:560px;width:100%;max-height:100%;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.panel h2{margin:0;font:800 30px/1 "Baloo 2",sans-serif}
+.panel h3{margin:0;font:800 18px/1.1 Nunito,sans-serif}
+.row{display:flex;gap:8px;align-items:center}
+.row input{flex:1;height:44px;border:3px solid var(--line);border-radius:12px;padding:0 12px;font:700 16px Nunito,sans-serif}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:3px solid var(--line);background:var(--soft);border-radius:12px;min-height:44px;padding:4px 14px;font-weight:900}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:14px;font-weight:700;opacity:.75;margin:0}
+@media(max-height:620px){.prompt .hint{display:none}.app>.note{display:none}}
+@media(max-width:600px){.bar .ib{padding:0 8px;font-size:14px}.prompt{padding:10px 12px;gap:10px}.go{min-height:56px;padding:0 22px}}
+@media(prefers-reduced-motion:reduce){.shard,.shake,.boom div{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar">
+    <a class="ib" href="jogos.html" aria-label="Voltar aos jogos">⬅️ Voltar</a>
+    <h1>Balão Estourado</h1>
+    <button class="ib" id="skip" aria-label="Sortear outro desafio">Trocar</button>
+    <button class="ib" id="mute" aria-label="Som ligado">Som: sim</button>
+    <button class="ib" id="cfg" aria-label="Ajustes do jogo">Ajustes</button>
+  </div>
+  <div class="prompt" id="prompt"></div>
+  <div class="stage" id="stage"></div>
+  <div class="turn" id="turn"></div>
+  <div class="score" id="score"></div>
+  <p class="note" style="text-align:center;margin:-4px 0 0">O número em cada nome mostra quantos balões estouraram na vez da pessoa.</p>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
+  <div class="panel">
+    <h2 id="sh">Ajustes</h2>
+    <h3>Jogadores</h3>
+    <div id="plist" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="row"><input id="newp" placeholder="Nome do jogador" maxlength="18" aria-label="Nome do novo jogador"><button class="ib" id="addp">Adicionar</button></div>
+    <h3>Tipo de desafio</h3>
+    <div class="seg" id="mode"></div>
+    <p class="note">Sons e encontros: qualquer palavra que tenha o som sorteado (ex.: PR → prato). Categoria + letra: “animais com G”.</p>
+    <div id="soundsBox" style="display:flex;flex-direction:column;gap:8px">
+      <h3>Sons treinados</h3>
+      <div class="seg"><button type="button" class="ib" id="onlyEnc">Só encontros</button><button type="button" class="ib" id="allS">Todos os sons</button></div>
+      <div class="seg" id="sounds"></div>
+    </div>
+    <div id="lettersBox" style="display:flex;flex-direction:column;gap:8px">
+      <h3>Letras</h3>
+      <div class="seg" id="letters"></div>
+    </div>
+    <h3>Tempo do balão</h3>
+    <div class="seg" id="time"></div>
+    <p class="note">O balão estoura num momento sorteado dentro do tempo escolhido. Ninguém sabe quando!</p>
+    <div class="row" style="justify-content:space-between">
+      <button class="ib" id="zero">Zerar placar</button>
+      <button class="go start" id="close" style="min-height:52px">Pronto</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const CATS=["Nomes de pessoas","Animais","Frutas","Comidas","Coisas de casa","Objetos da escola","Profissões","Cores","Partes do corpo","Roupas e acessórios","Brinquedos","Meios de transporte","Cidades ou países","Coisas da cozinha","Coisas da praia","Esportes","Instrumentos musicais","Coisas que voam","Bebidas","Coisas do banheiro"];
+const EASY="ABCDFGJLMNPRSTV".split("");
+const ALL="ABCDEFGIJLMNOPQRSTUVXZ".split("");
+const SOUNDS=[
+ {k:"R",t:"R fraco",h:"no meio da palavra, entre vogais: pera, arara"},
+ {k:"RR",t:"R forte",h:"rato, carro, rua"},
+ {k:"S",t:"S",h:"sapo, osso, maçã"},
+ {k:"CH",t:"CH / X",h:"chave, peixe, bolacha"},
+ {k:"J",t:"J / G",h:"janela, girafa, laranja"},
+ {k:"LH",t:"LH",h:"palhaço, folha, abelha"},
+ {k:"NH",t:"NH",h:"banho, ninho, galinha"},
+ {k:"L",t:"L",h:"lua, bola, sol"},
+ {k:"PR",t:"PR",h:"prato, prego, presente"},
+ {k:"BR",t:"BR",h:"braço, zebra, cobra"},
+ {k:"TR",t:"TR",h:"trem, trator, estrela"},
+ {k:"CR",t:"CR",h:"cravo, criança, microfone"},
+ {k:"GR",t:"GR",h:"grilo, tigre, grama"},
+ {k:"FR",t:"FR",h:"fruta, frio, cofre"},
+ {k:"PL",t:"PL",h:"planta, placa, planeta"},
+ {k:"BL",t:"BL",h:"blusa, bloco, biblioteca"},
+ {k:"CL",t:"CL",h:"clube, bicicleta, chiclete"},
+ {k:"FL",t:"FL",h:"flor, flauta, floresta"},
+ {k:"GL",t:"GL",h:"globo, iglu, glacê"},
+ {k:"DR",t:"DR",h:"dragão, pedra, quadro"},
+ {k:"VR",t:"VR",h:"livro, palavra, lavrador"}
+];
+const ENC=["PR","BR","TR","DR","CR","GR","FR","VR","PL","BL","CL","FL","GL"];
+const TIMES={curto:[15,30,"Curto"],medio:[30,60,"Médio"],longo:[60,90,"Longo"],extra:[90,150,"Bem longo"]};
+const COLORS=["#E63946","#2F7DE1","#1FA463","#F2762E","#C2378F"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+const S={players:[{name:"Paciente",pops:0},{name:"Fono",pops:0}],idx:0,mode:"som",letters:"faceis",time:"longo",muted:false,sounds:ENC.slice(),prompt:null,color:0,phase:"ready"};
+
+let t0=0,popAt=0,maxT=0,raf=0,nextTick=0,actx=null;
+
+function audio(){if(S.muted)return null;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();return actx}catch(e){return null}}
+function beep(f,d,v){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function bang(){const a=audio();if(!a)return;const n=a.sampleRate*.5,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource(),g=a.createGain();g.gain.value=.9;s.buffer=buf;s.connect(g).connect(a.destination);s.start()}
+
+function newPrompt(){
+  if(S.mode==="som"){const pool=SOUNDS.filter(x=>S.sounds.includes(x.k));const s=pick(pool.length?pool:SOUNDS);S.prompt={type:"som",k:s.k}}
+  else S.prompt={type:"letra",cat:pick(CATS),l:pick(S.letters==="faceis"?EASY:ALL)};
+}
+function renderPrompt(){
+  const p=S.prompt,el=$("prompt");
+  if(!p){el.innerHTML="";return}
+  if(p.type==="som"){const s=SOUNDS.find(x=>x.k===p.k)||SOUNDS[0];
+    el.innerHTML=`<div class="txt"><div class="lab">Diga uma palavra com</div><div class="cat">${esc(s.t)}</div><div class="hint">Exemplos: ${esc(s.h)}</div></div><div class="letter ${s.k.length>1?"sm":""}">${esc(s.k)}</div>`}
+  else el.innerHTML=`<div class="txt"><div class="lab">Categoria</div><div class="cat">${esc(p.cat)}</div><div class="hint">começando com a letra ao lado</div></div><div class="letter">${esc(p.l)}</div>`;
+}
+function balloonSVG(c){
+  return `<svg class="b" id="bal" viewBox="0 0 200 290" role="img" aria-label="Balão">
+  <defs><radialGradient id="g" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="${c}" stop-opacity="1"/><stop offset="1" stop-color="${c}"/></radialGradient></defs>
+  <path d="M100 232 Q92 252 104 266 Q114 278 98 290" fill="none" stroke="#2A1E3A" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="100" cy="112" rx="84" ry="104" fill="url(#g)" stroke="#2A1E3A" stroke-width="4"/>
+  <path d="M90 214 L110 214 L104 228 L96 228 Z" fill="${c}" stroke="#2A1E3A" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="66" cy="62" rx="14" ry="26" fill="#fff" opacity=".55" transform="rotate(-25 66 62)"/>
+  </svg>`;
+}
+function setScale(p){const b=$("bal");if(!b)return;const w=Math.sin(performance.now()/(260-p*170))*(1.5+p*5);b.style.transform=`scale(${.45+.53*p}) rotate(${w}deg)`}
+function renderStage(){
+  const st=$("stage");
+  if(S.phase==="popped"){
+    const c=COLORS[S.color];let sh="";
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2+Math.random()*.4,r=140+Math.random()*160;sh+=`<span class="shard" style="background:${c};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;--r:${Math.random()*540-270}deg"></span>`}
+    const p=S.players[S.idx];
+    st.innerHTML=sh+`<div class="boom"><div><b>ESTOUROU!</b><span>Estourou na vez de ${esc(p?p.name:"")}</span></div></div>`;
+    st.classList.remove("shake");void st.offsetWidth;st.classList.add("shake");
+  } else {st.innerHTML=balloonSVG(COLORS[S.color]);setScale(0)}
+}
+function renderTurn(){
+  const p=S.players[S.idx]||{name:"—"};
+  if(S.phase==="ready")$("turn").innerHTML=`<div class="who"><small>Começa</small>${esc(p.name)}</div><button class="go start" id="act">Encher o balão!</button>`;
+  else if(S.phase==="running")$("turn").innerHTML=`<div class="who"><small>Vez de</small>${esc(p.name)}</div><button class="go" id="act">Falei! Passa a vez</button>`;
+  else $("turn").innerHTML=`<button class="go again" id="act">Nova rodada</button>`;
+  $("act").onclick=act;
+}
+function renderScore(){
+  $("score").innerHTML=S.players.map((p,i)=>`<div class="chip ${i===S.idx&&S.phase!=="popped"?"on":""}"><i>${p.pops}</i>${esc(p.name)}</div>`).join("");
+}
+function renderAll(){renderPrompt();renderStage();renderTurn();renderScore();$("mute").textContent="Som: "+(S.muted?"não":"sim");$("mute").setAttribute("aria-label",S.muted?"Som desligado":"Som ligado")}
+
+function loop(now){
+  const e=(now-t0)/1000,p=Math.min(1,e/maxT);
+  setScale(p);
+  if(now>=nextTick){beep(520+p*500,.05,.08);nextTick=now+Math.max(130,900-p*780)}
+  if(e>=popAt){pop();return}
+  raf=requestAnimationFrame(loop);
+}
+function start(){
+  if(!S.players.length){openSheet();return}
+  const [a,b]=TIMES[S.time];maxT=b;popAt=a+Math.random()*(b-a);
+  S.phase="running";t0=performance.now();nextTick=t0;
+  renderTurn();renderScore();audio();
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function pop(){
+  cancelAnimationFrame(raf);S.phase="popped";
+  const p=S.players[S.idx];if(p)p.pops++;
+  bang();renderStage();renderTurn();renderScore();
+}
+function act(){
+  if(S.phase==="ready")start();
+  else if(S.phase==="running"){S.idx=(S.idx+1)%S.players.length;beep(880,.08,.12);renderTurn();renderScore()}
+  else{S.color=(S.color+1)%COLORS.length;newPrompt();S.phase="ready";renderAll()}
+}
+$("skip").onclick=()=>{newPrompt();renderPrompt()};
+$("mute").onclick=()=>{S.muted=!S.muted;renderAll()};
+
+function seg(id,opts,val,set){$(id).innerHTML=opts.map(([k,t])=>`<button type="button" aria-pressed="${Array.isArray(val)?val.includes(k):val===k}" data-k="${k}">${esc(t)}</button>`).join("");$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{set(b.dataset.k);renderSheet()})}
+function renderSheet(){
+  $("plist").innerHTML=S.players.map((p,i)=>`<div class="row"><input data-i="${i}" value="${esc(p.name)}" maxlength="18" aria-label="Nome do jogador ${i+1}"><button class="ib" data-del="${i}" aria-label="Remover ${esc(p.name)}">Remover</button></div>`).join("")||`<p class="note">Adicione pelo menos 2 jogadores.</p>`;
+  $("plist").querySelectorAll("input").forEach(x=>x.oninput=()=>{S.players[+x.dataset.i].name=x.value||"Jogador"});
+  $("plist").querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{S.players.splice(+x.dataset.del,1);if(S.idx>=S.players.length)S.idx=0;renderSheet()});
+  seg("mode",[["som","Sons e encontros"],["letra","Categoria + letra"]],S.mode,k=>{S.mode=k;newPrompt()});
+  seg("letters",[["faceis","Só letras fáceis"],["todas","Todas"]],S.letters,k=>{S.letters=k;newPrompt()});
+  seg("sounds",SOUNDS.map(s=>[s.k,s.t]),S.sounds,k=>{S.sounds=S.sounds.includes(k)?S.sounds.filter(x=>x!==k):[...S.sounds,k];newPrompt()});
+  seg("time",Object.entries(TIMES).map(([k,v])=>[k,`${v[2]} (${v[0]}–${v[1]} s)`]),S.time,k=>{S.time=k});
+  $("soundsBox").style.display=S.mode==="som"?"flex":"none";
+  $("lettersBox").style.display=S.mode==="letra"?"flex":"none";
+}
+function openSheet(){if(S.phase==="running"){cancelAnimationFrame(raf);S.phase="ready";renderStage()}renderSheet();$("sheet").classList.add("open");$("newp").focus()}
+function addPlayer(){const v=$("newp").value.trim();if(!v)return;S.players.push({name:v,pops:0});$("newp").value="";renderSheet()}
+$("cfg").onclick=openSheet;
+$("onlyEnc").onclick=()=>{S.sounds=ENC.slice();newPrompt();renderSheet()};
+$("allS").onclick=()=>{S.sounds=SOUNDS.map(x=>x.k);newPrompt();renderSheet()};
+$("addp").onclick=addPlayer;
+$("newp").onkeydown=e=>{if(e.key==="Enter")addPlayer()};
+$("zero").onclick=()=>{S.players.forEach(p=>p.pops=0);renderSheet()};
+$("close").onclick=()=>{$("sheet").classList.remove("open");renderAll()};
+$("sheet").onclick=e=>{if(e.target.id==="sheet")$("close").click()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))$("close").click()});
+
+S.prompt={type:"som",k:"PR"};
+renderAll();
+}
+</script>
+</body>
+</html>

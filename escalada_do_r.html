@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escalada do R - FonoTech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8f1fb,#0d1a2b);--ink:light-dark(#0f1f33,#eaf2fc);--card:light-dark(#ffffff,#152842);--mute:light-dark(#4d6079,#9fb3cc);--acc:#ff7a1a;--ok:#1f9d55;--bad:#d64545;--line:light-dark(#cfdcec,#25405f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:8px 18px;font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+.voltar{display:inline-block;margin-bottom:10px;padding:8px 16px;border-radius:12px;background:#E4D4F2;color:#432c59;font-weight:700;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0}
+.sub{color:var(--mute);margin:0}
+.mtn{margin-top:10px;border-radius:20px;overflow:hidden;background:linear-gradient(#5aa0e6,#bfe0ff);aspect-ratio:16/7}
+@media (prefers-color-scheme:dark){.mtn{background:linear-gradient(#0b2a52,#2a5788)}}
+.mtn svg{display:block;width:100%;height:100%}
+#climber{transition:transform .8s cubic-bezier(.3,1.4,.5,1)}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px rgba(10,30,60,.12);border:1px solid var(--line)}
+.lvtag{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:2px 14px;font-weight:700;font-size:15px}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.prog{color:var(--mute);font-size:15px}
+h2{font-size:26px;line-height:1.1;margin:8px 0 4px}
+.inst{color:var(--mute);margin:0 0 14px}
+.stage{min-height:170px;display:grid;place-items:center;text-align:center;padding:10px;border-radius:16px;background:light-dark(#f3f8fe,#0f2036)}
+.big{font-size:clamp(34px,8vw,60px);font-weight:800;line-height:1.05;overflow-wrap:anywhere}
+.big b{color:var(--acc)}
+.pair{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.pair span{font-size:clamp(30px,7vw,52px);font-weight:800;padding:6px 22px;border-radius:14px;border:3px dashed var(--line);color:var(--mute)}
+.pair span.on{border:3px solid var(--acc);color:var(--ink);background:light-dark(#fff2e6,#3a2414)}
+.duo{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+.duo span{font-size:clamp(28px,6vw,44px);font-weight:800}
+.duo i{font-style:normal;color:var(--acc);font-size:30px}
+.tl{font-size:clamp(22px,4.4vw,32px);font-weight:700;line-height:1.3;max-width:30ch}
+.timer{font-size:20px;font-weight:800;color:var(--acc);margin-top:8px;font-variant-numeric:tabular-nums}
+.judge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.ok{background:var(--ok);color:#fff}.bad{background:var(--bad);color:#fff}.skip{background:var(--line);color:var(--ink)}
+.go{background:var(--acc);color:#fff;font-size:20px;padding:10px 28px}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.score{font-size:15px;color:var(--mute);margin-top:10px}
+.rep h3{margin:18px 0 6px;font-size:20px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin:8px 0}
+.err{color:var(--bad);font-size:15px}
+.tip{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="voltar" href="jogos.html">⬅️ Voltar aos Jogos</a>
+<header><h1>Escalada do R</h1><p class="sub">Fonema /r/ · nível avançado · 5 acampamentos</p></header>
+<div class="mtn"><svg viewBox="0 0 800 350" preserveAspectRatio="xMidYMax slice" aria-label="Montanha com 5 acampamentos">
+<polygon points="0,350 140,210 230,250 400,40 560,200 650,160 800,350" fill="#3b4c63"/>
+<polygon points="400,40 560,200 470,190 430,230 400,40" fill="#2a384c"/>
+<polygon points="400,40 445,95 425,90 410,110 392,88 372,98" fill="#f4f8ff"/>
+<polygon points="0,350 120,290 260,320 380,280 520,330 680,290 800,350" fill="#24324a"/>
+<path id="trail" d="M90,330 C200,320 220,280 300,265 S330,210 360,190 S420,150 395,120 S405,70 400,48" fill="none" stroke="#ffd9a8" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g id="camps"></g>
+<g id="climber"><circle r="13" fill="#ff7a1a" stroke="#fff" stroke-width="3"/><circle r="4" fill="#fff"/></g>
+<g transform="translate(400,46)"><line x1="0" y1="0" x2="0" y2="-34" stroke="#fff" stroke-width="3"/><polygon points="0,-34 26,-27 0,-19" fill="#ff7a1a"/></g>
+</svg></div>
+</div>
+<div class="wrap" style="padding-top:0"><div class="card" id="card"></div></div>
+
+<script>
+{
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hl=w=>esc(w).replace(/(rr|r)/gi,'<b>$1</b>');
+
+const MULTI=['prateleira','travesseiro','refrigerador','borracharia','carpinteiro','estrangeiro','prisioneiro','brigadeiro','primavera','termômetro','carregador','cérebro','protetor','trator','professora','ferradura','corredor','perereca','tartaruga','orquestra','porta-retrato','frigideira','pirarucu','guarda-roupa','agricultor','carteiro','cruzeiro','churrasqueira','arquibancada','enfermeira'];
+const PAIRS=[['caro','carro'],['era','erra'],['muro','murro'],['coro','corro'],['fora','forra'],['pato','prato'],['fita','frita'],['tem','trem'],['faca','fraca'],['pego','prego'],['cavo','cravo'],['bota','brota'],['gato','grato'],['cara','cala'],['coro','colo'],['arma','alma'],['mar','mal'],['cora','cola'],['tapo','trapo'],['fio','frio']];
+const DUO=['tigre','ferradura','girafa','dragão','prateleira','tesouro','sorvete','carro','borboleta','pirata','trovão','roupa','floresta','brigadeiro','computador','geladeira','travesseiro','barco','cobra','relógio','escorregador','circo','zebra','trampolim','estrela','presente','furacão','arara'];
+const TONGUE=['O rato roeu a roupa do rei de Roma.','Três pratos de trigo para três tigres tristes.','A aranha arranha a rã. A rã arranha a aranha.','Atrás da porta torta tem uma porca morta.','Pedro pregou um prego na porta preta.','O tempo perguntou pro tempo quanto tempo o tempo tem.','Um prato de trigo para um tigre, dois pratos de trigo para dois tigres.','Rita reformou a prateleira de ferro da sorveteria.','O trem trouxe três carros de corrida pro torneiro.','Grilo grita, gralha grasna, garoto grava o barulho do trovão.'];
+const FLASH=['rato','carro','prato','porta','arara','bruxa','mar','roda','cravo','garfo','cereja','trem','burro','flor','pirata','troféu','circo','terra','grilo','urso','barata','cobra','torre','tambor','rosa','livro','cenoura','fruta','arroz','sorvete','girafa','prego','raposa','barco','coruja','tigre','macarrão','martelo','pera','dragão'];
+
+const LV=[
+ {name:'Base: palavras gigantes',type:'word',n:6,need:4,inst:'Fale a palavra devagar, sílaba por sílaba. Depois fale rápido, inteira. Todos os R têm que sair certos.'},
+ {name:'Acampamento 1: pares-armadilha',type:'pair',n:8,need:6,inst:'Leia SÓ a palavra destacada. A outra é a armadilha: muda um som e muda o significado!'},
+ {name:'Acampamento 2: frase inventada',type:'duo',n:5,need:4,inst:'Invente UMA frase usando as duas palavras. Conta como acerto se todos os R da frase saírem certos.'},
+ {name:'Acampamento 3: trava-línguas',type:'tongue',n:4,need:3,inst:'Leia uma vez devagar. Depois fale 3 vezes seguidas, cada vez mais rápido, sem tropeçar no R.'},
+ {name:'Cume: rodada relâmpago',type:'flash',n:0,need:12,secs:60,inst:'60 segundos! Fale cada palavra assim que aparecer. Precisa de 12 acertos para fincar a bandeira.'}
+];
+const CAMPS=[[90,330],[300,265],[360,190],[395,120],[400,62]];
+
+const S={lv:0,items:[],i:0,log:[],ok:0,phase:'intro',timer:null,left:0};
+const card=document.getElementById('card');
+const campsG=document.getElementById('camps');
+const climber=document.getElementById('climber');
+
+function drawCamps(){
+ campsG.innerHTML=CAMPS.map(([x,y],k)=>{const done=k<S.lv||S.phase==='end';return `<g transform="translate(${x},${y})"><polygon points="-14,10 0,-12 14,10" fill="${done?'#ff7a1a':'#e9eef6'}" stroke="#24324a" stroke-width="2"/><text y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" style="paint-order:stroke;stroke:#24324a;stroke-width:4px">${k===4?'Cume':k===0?'Base':'A'+k}</text></g>`}).join('');
+ const [x,y]=CAMPS[Math.min(S.lv,4)];
+ climber.setAttribute('transform',`translate(${x-22},${y-6})`);
+}
+
+function build(){
+ const L=LV[S.lv];
+ if(L.type==='word')S.items=shuf(MULTI).slice(0,L.n);
+ if(L.type==='pair')S.items=shuf(PAIRS).slice(0,L.n).map(p=>({p:Math.random()<.5?p:[p[1],p[0]],t:Math.random()<.5?0:1}));
+ if(L.type==='duo')S.items=Array.from({length:L.n},()=>{const s=shuf(DUO);return[s[0],s[1]]});
+ if(L.type==='tongue')S.items=shuf(TONGUE).slice(0,L.n);
+ if(L.type==='flash')S.items=shuf(FLASH);
+ S.i=0;S.ok=0;
+}
+
+function intro(){
+ S.phase='intro';drawCamps();
+ const L=LV[S.lv];
+ card.innerHTML=`<div class="meta"><span class="lvtag">Etapa ${S.lv+1} de 5</span></div>
+ <h2>${L.name}</h2><p class="inst">${L.inst}</p>
+ <p class="score">Meta para subir: <strong>${L.type==='flash'?L.need+' acertos em '+L.secs+' s':L.need+' de '+L.n}</strong>.</p>
+ <div class="row"><button class="go" id="start">Começar etapa</button>${S.lv===0&&!S.log.length?'':'<button class="ghost" id="rep">Ver relatório</button>'}</div>`;
+ card.querySelector('#start').onclick=()=>{build();S.phase='play';if(LV[S.lv].type==='flash')startFlash();play()};
+ const r=card.querySelector('#rep');if(r)r.onclick=report;
+}
+
+function itemLabel(L,it){
+ if(L.type==='pair')return it.p[it.t]+' (vs '+it.p[1-it.t]+')';
+ if(L.type==='duo')return it.join(' + ');
+ return it;
+}
+
+function stageHTML(L,it){
+ if(L.type==='word')return `<div class="big">${hl(it)}</div>`;
+ if(L.type==='pair')return `<div class="pair">${it.p.map((w,k)=>`<span class="${k===it.t?'on':''}">${esc(w)}</span>`).join('')}</div>`;
+ if(L.type==='duo')return `<div class="duo"><span>${esc(it[0])}</span><i>+</i><span>${esc(it[1])}</span></div>`;
+ if(L.type==='tongue')return `<div><div class="tl">${hl(it)}</div><div class="timer" id="tt"></div><button class="ghost" id="tbtn" style="margin-top:8px">Cronometrar 3 vezes</button></div>`;
+ if(L.type==='flash')return `<div><div class="big">${esc(it)}</div></div>`;
+}
+
+function play(){
+ const L=LV[S.lv],it=S.items[S.i];
+ const prog=L.type==='flash'?`<span class="timer" id="ft">${S.left}s</span>`:`<span class="prog">${S.i+1} de ${L.n} · acertos: ${S.ok}</span>`;
+ card.innerHTML=`<div class="meta"><span class="lvtag">${esc(L.name)}</span>${prog}</div>
+ <p class="inst">${L.inst}</p>
+ <div class="stage">${stageHTML(L,it)}</div>
+ ${L.type==='flash'?`<p class="score">Acertos: <strong id="fo">${S.ok}</strong> / meta ${L.need}</p>`:''}
+ <div class="judge"><button class="ok" id="j1">Acertou</button><button class="bad" id="j0">Errou</button><button class="skip" id="js">Pular</button></div>
+ <p class="tip">Terapeuta: julgue a produção do R. Teclas: A = acertou, E = errou, P = pular.</p>`;
+ card.querySelector('#j1').onclick=()=>judge(true);
+ card.querySelector('#j0').onclick=()=>judge(false);
+ card.querySelector('#js').onclick=()=>judge(null);
+ const tb=card.querySelector('#tbtn');
+ if(tb)tb.onclick=()=>{let t0=performance.now();const tt=card.querySelector('#tt');tb.textContent='Parar';const iv=setInterval(()=>{tt.textContent=((performance.now()-t0)/1000).toFixed(1)+' s'},100);tb.onclick=()=>{clearInterval(iv);tb.textContent='Tempo: '+tt.textContent;tb.disabled=true;it.time=tt.textContent}};
+}
+
+function judge(v){
+ if(S.phase!=='play')return;
+ const L=LV[S.lv],it=S.items[S.i];
+ if(v!==null){S.log.push({lv:S.lv,item:itemLabel(L,it)+(it&&it.time?' ['+it.time+']':''),ok:v});if(v)S.ok++}
+ S.i++;
+ if(L.type==='flash'){if(S.i>=S.items.length){S.items=S.items.concat(shuf(FLASH))}play();return}
+ if(S.i>=L.n)endLevel();else play();
+}
+
+function startFlash(){
+ const L=LV[S.lv];S.left=L.secs;
+ clearInterval(S.timer);
+ S.timer=setInterval(()=>{S.left--;const f=document.getElementById('ft');if(f)f.textContent=S.left+'s';if(S.left<=0){clearInterval(S.timer);endLevel()}},1000);
+}
+
+function endLevel(){
+ clearInterval(S.timer);
+ const L=LV[S.lv],pass=S.ok>=L.need;
+ S.phase='result';
+ const last=S.lv===4;
+ card.innerHTML=`<div class="meta"><span class="lvtag">${esc(L.name)}</span></div>
+ <h2>${pass?(last?'Bandeira no cume!':'Etapa vencida!'):'Quase lá…'}</h2>
+ <p class="inst">${S.ok} acerto(s). Meta: ${L.need}. ${pass?(last?'A expedição chegou ao topo.':'Hora de subir para o próximo acampamento.'):'Dá para repetir a etapa com palavras novas, ou a terapeuta pode liberar a subida.'}</p>
+ <div class="row">
+ ${pass&&!last?'<button class="go" id="up">Subir</button>':''}
+ ${!pass?'<button class="go" id="again">Repetir etapa</button>':''}
+ ${!pass&&!last?'<button class="ghost" id="up">Subir mesmo assim</button>':''}
+ ${last?'<button class="go" id="rep2">Ver relatório</button>':'<button class="ghost" id="rep2">Ver relatório</button>'}
+ </div>`;
+ const up=card.querySelector('#up');if(up)up.onclick=()=>{S.lv++;intro()};
+ const ag=card.querySelector('#again');if(ag)ag.onclick=()=>{build();S.phase='play';if(L.type==='flash')startFlash();play()};
+ card.querySelector('#rep2').onclick=()=>{if(last&&pass)S.phase='end';report()};
+}
+
+function report(){
+ drawCamps();
+ const tot=S.log.length,ok=S.log.filter(x=>x.ok).length;
+ const rows=LV.map((L,k)=>{const a=S.log.filter(x=>x.lv===k);if(!a.length)return'';const o=a.filter(x=>x.ok).length;const p=Math.round(o/a.length*100);const errs=a.filter(x=>!x.ok).map(x=>esc(x.item));
+  return `<h3>${esc(L.name)}</h3><div class="rl"><div class="bar"><i style="width:${p}%"></i></div><strong>${o}/${a.length} · ${p}%</strong></div>${errs.length?`<div class="err">Erros: ${errs.join(' · ')}</div>`:'<div class="tip">Sem erros.</div>'}`}).join('');
+ const txt='Escalada do R — '+new Date().toLocaleDateString('pt-BR')+'\nTotal: '+ok+'/'+tot+' ('+(tot?Math.round(ok/tot*100):0)+'%)\n'+LV.map((L,k)=>{const a=S.log.filter(x=>x.lv===k);if(!a.length)return'';const o=a.filter(x=>x.ok).length;return L.name+': '+o+'/'+a.length+' ('+Math.round(o/a.length*100)+'%)'+(a.some(x=>!x.ok)?' — erros: '+a.filter(x=>!x.ok).map(x=>x.item).join(', '):'')}).filter(Boolean).join('\n');
+ card.innerHTML=`<div class="rep"><span class="lvtag">Relatório da sessão</span>
+ <h2>${ok} de ${tot} produções corretas${tot?' · '+Math.round(ok/tot*100)+'%':''}</h2>
+ ${rows||'<p class="inst">Ainda não há respostas registradas.</p>'}
+ <div class="row"><button class="go" id="cp">Copiar para o prontuário</button>${S.phase==='end'?'':'<button class="ghost" id="back">Voltar ao jogo</button>'}<button class="ghost" id="new">Nova expedição</button></div>
+ <p class="tip" id="cpm"></p></div>`;
+ card.querySelector('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt);card.querySelector('#cpm').textContent='Copiado.'}catch(e){card.querySelector('#cpm').textContent='Não foi possível copiar automaticamente. Selecione o texto: '+txt}};
+ const b=card.querySelector('#back');if(b)b.onclick=()=>{S.phase==='play'?play():intro()};
+ card.querySelector('#new').onclick=()=>{S.lv=0;S.log=[];S.phase='intro';intro()};
+}
+
+document.addEventListener('keydown',e=>{if(S.phase!=='play')return;const k=e.key.toLowerCase();if(k==='a')judge(true);if(k==='e')judge(false);if(k==='p')judge(null)});
+intro();
+}
+</script>
+</body>
+</html>
