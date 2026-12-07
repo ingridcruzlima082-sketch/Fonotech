@@ -100,16 +100,6 @@
             const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
             return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
         }
-        function idade(nasc) {
-            if (!nasc) return '';
-            const d = /^\d{4}-\d{2}-\d{2}$/.test(nasc) ? new Date(nasc + 'T00:00') : dataBR(nasc);
-            if (!d || isNaN(d)) return '';
-            const h = new Date();
-            let a = h.getFullYear() - d.getFullYear(), m = h.getMonth() - d.getMonth();
-            if (h.getDate() < d.getDate()) m--;
-            if (m < 0) { a--; m += 12; }
-            return a + (a === 1 ? ' ano' : ' anos') + (a < 6 && m ? ' e ' + m + (m === 1 ? ' mês' : ' meses') : '');
-        }
         // "8/10", "8 de 10", "7 / 12 acertos" -> porcentagem
         function pct(txt) {
             const m = String(txt || '').match(/(\d+)\s*(?:\/|de)\s*(\d+)/);
@@ -228,15 +218,12 @@
                 `<tr><td contenteditable="true">${esc(m.objetivo)}${i === 0 && errosTop.length ? `<br><small>Alvos com mais erros nos jogos: ${errosTop.map(esc).join(', ')}</small>` : ''}</td><td contenteditable="true">${esc(m.atividade)}</td><td>${btnDel}<div contenteditable="true">${esc(m.material)}</div></td></tr>`).join('');
 
             const protocolos = [...new Set(avals.map(h => h.jogo))].join(', ');
-            const nasc = cad.nascimento || plano.dataNascimento;
 
             $('folha').innerHTML = `
                 <div class="logo" contenteditable="true">Vila Jardim Terapias</div>
                 <table class="doc"><tr><td class="cab">
                     <div class="tit">RELATÓRIO DE DEVOLUTIVA DE DESEMPENHO</div>
                     <p>APRENDIZ: <span contenteditable="true">${esc(nome)}</span></p>
-                    <p>IDADE: <span contenteditable="true">${esc(idade(nasc) || plano.idade || '')}</span></p>
-                    <p>RESPONSÁVEIS: <span contenteditable="true">${esc(cad.responsavel || plano.responsavelDevolutiva || '')}</span></p>
                     <p>TERAPIA: <span contenteditable="true">Fonoaudiologia</span></p>
                     <p>PROTOCOLO DE AVALIAÇÃO: <span contenteditable="true">${esc(protocolos || plano.procedimentos || '')}</span></p>
                     ${plano.diagnostico ? `<p>HIPÓTESE DIAGNÓSTICA: <span contenteditable="true">${esc(plano.diagnostico)}</span></p>` : ''}
@@ -295,7 +282,6 @@
             });
 
             const faltas = [];
-            if (!cad.nome) faltas.push('cadastro do paciente (idade e responsáveis)');
             if (!metas.length) faltas.push('planejamento terapêutico (objetivos)');
             if (!hist.length) faltas.push('registros de jogos/avaliações no período');
             $('aviso').innerHTML = faltas.length
