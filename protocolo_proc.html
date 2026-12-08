@@ -116,6 +116,7 @@
 
         <div class="no-print" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px">
             <button type="button" onclick="limparFormulario()" style="background:#F8D7E3;color:#7A2929;padding:10px 18px;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🗑️ Limpar ficha</button>
+            <button type="button" onclick="colarAvaliacao()" style="background:#CDEFE0;color:#4A4063;padding:10px 18px;border:none;border-radius:6px;cursor:pointer;font-weight:bold">📥 Colar avaliação recebida</button>
             <button type="button" onclick="window.print()" style="background:#E8D5F5;color:#4A4063;padding:10px 20px;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🖨️ Imprimir / Salvar PDF</button>
         </div>
     </div>
@@ -376,8 +377,8 @@ document.getElementById('doc').addEventListener('input', e => {
   if (e.target.matches('input[type=text], input:not([type]), textarea')) { clearTimeout(window._tt); window._tt = setTimeout(salvarDados, 500); }
 });
 // Importar uma avaliação recebida por link (#importar=<dados>), gravando na ficha do paciente
-function importarDoLink() {
-  const m = location.hash.match(/^#importar=([A-Za-z0-9_-]+)$/);
+function importarDoLink(codigoColado) {
+  const m = codigoColado ? [null, codigoColado] : location.hash.match(/^#importar=([A-Za-z0-9_-]+)$/);
   if (!m) return;
   const limpar = () => history.replaceState(null, '', location.pathname + location.search);
   let d;
@@ -406,13 +407,30 @@ function importarDoLink() {
   }
   // Abre a página já na ficha certa (a chave de salvamento depende do paciente do endereço)
   const atual = new URLSearchParams(location.search).get('paciente') || '';
-  if (atual !== nome) { const u = new URL(location.href); u.searchParams.set('paciente', nome); location.replace(u.pathname + u.search + u.hash); return 'redir'; }
+  if (atual !== nome) { const u = new URL(location.href); u.searchParams.set('paciente', nome); u.hash = 'importar=' + m[1]; location.replace(u.pathname + u.search + u.hash); return 'redir'; }
   const existe = localStorage.getItem(CHAVE_STORAGE) !== null;
   if (!confirm(`Salvar a avaliação PROC de ${d.p_data || ''} na ficha de ${nome}?` + (existe ? '\n\nA ficha PROC que já está salva para este paciente será substituída.' : ''))) { limpar(); return; }
   d._livro = 1; d.p_nome = nome;
   localStorage.setItem(CHAVE_STORAGE, JSON.stringify(d));
   limpar();
   window._importado = nome;
+}
+function colarAvaliacao() {
+  const txt = prompt('Cole aqui o link ou o código da avaliação que você recebeu:');
+  if (!txt) return;
+  const m = txt.trim().match(/(?:importar=)?([A-Za-z0-9_-]{40,})\s*$/);
+  if (!m) { alert('Não reconheci o código. Copie o link inteiro e tente de novo.'); return; }
+  const r = importarDoLink(m[1]);
+  if (r === 'redir' || !window._importado) return;
+  carregarDados(); calcular(); posImportar();
+}
+function posImportar() {
+  registrarNoHistorico();
+  document.getElementById('statusAutoSave').textContent = '✅ Avaliação importada e salva na ficha';
+  const aviso = document.createElement('div'); aviso.className = 'no-print';
+  aviso.style.cssText = 'max-width:820px;margin:12px auto 0;background:#CDEFE0;border-radius:10px;padding:12px 14px;font-weight:bold;color:#4A4063';
+  aviso.innerHTML = `✅ Avaliação salva na ficha de ${esc(window._importado)}. <a href="paciente.html?paciente=${encodeURIComponent(window._importado)}">Abrir a ficha da paciente</a>`;
+  document.getElementById('doc').before(aviso); aviso.scrollIntoView();
 }
 window.addEventListener('load', () => {
   if (importarDoLink() === 'redir') return;
@@ -421,14 +439,7 @@ window.addEventListener('load', () => {
   const a = document.getElementById('p_avaliador'); if (!a.value) a.value = 'Ingrid Cruz – CRFa 8-13571';
   document.querySelectorAll('input:checked').forEach(i => i.dataset.antes = '1');
   calcular();
-  if (window._importado) {
-    registrarNoHistorico();
-    document.getElementById('statusAutoSave').textContent = '✅ Avaliação importada e salva na ficha';
-    const aviso = document.createElement('div'); aviso.className = 'no-print';
-    aviso.style.cssText = 'max-width:820px;margin:12px auto 0;background:#CDEFE0;border-radius:10px;padding:12px 14px;font-weight:bold;color:#4A4063';
-    aviso.innerHTML = `✅ Avaliação salva na ficha de ${esc(window._importado)}. <a href="paciente.html?paciente=${encodeURIComponent(window._importado)}">Abrir a ficha da paciente</a>`;
-    document.getElementById('doc').before(aviso);
-  }
+  if (window._importado) posImportar();
 });
 </script>
 </body>
