@@ -133,8 +133,16 @@
                 return;
             }
 
-            const historicoGeral = JSON.parse(localStorage.getItem('fonotech_historico_jogos')) || [];
-            const historicoPaciente = historicoGeral.filter(item => item.paciente === nomePaciente);
+            // Junta os jogos (Evoluções) com o histórico das avaliações/fichas (Relatórios), sem diferenciar maiúsculas
+            const k = nomePaciente.trim().toLowerCase();
+            const lerJ = c => { try { return JSON.parse(localStorage.getItem(c)) || []; } catch (e) { return []; } };
+            const historicoPaciente = [];
+            const vistos = new Set();
+            const add = (atividade, desempenho, data) => { const c = atividade + '|' + desempenho + '|' + data; if (!vistos.has(c)) { vistos.add(c); historicoPaciente.push({ atividade, desempenho, data }); } };
+            lerJ('fonotech_historico_jogos').filter(h => h && h.paciente && h.paciente.trim().toLowerCase() === k).forEach(h => add(h.atividade, h.desempenho, h.data));
+            lerJ('historico_' + k).filter(Boolean).forEach(h => add(h.jogo, h.pontuacao, h.data));
+            const num = d => { const m = String(d || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? +(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0')) : 0; };
+            historicoPaciente.sort((a, b) => num(a.data) - num(b.data));
 
             if (historicoPaciente.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: #7A6450; font-style: italic;">Ainda não existem registos de jogos guardados para este paciente.</td></tr>';
