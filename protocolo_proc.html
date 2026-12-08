@@ -28,6 +28,15 @@
         .blk { break-inside: avoid; page-break-inside: avoid; }
         .esc .op .rec { display: block; padding-left: 38px; }
         .duas { display: grid; grid-template-columns: 1fr 1fr; }
+        .tres { display: grid; grid-template-columns: 1fr 1fr 1.2fr; }
+        .tres > div { padding: 2px 6px; }
+        .tres > div:not(:nth-child(3n+1)) { border-left: 1px solid #333; }
+        .tres .cab { text-align: center; font-weight: bold; margin-bottom: 3px; }
+        .tres .rod { border-top: 1px solid #333; font-weight: bold; display: flex; justify-content: space-between; }
+        .subtit { font-weight: bold; margin-top: 2px; }
+        #doc h2, #doc h3 { break-after: avoid; page-break-after: avoid; }
+        .subcarac { display: block; margin-left: 30px; }
+        .nota-calc { font-size: 12px; color: #6E6884; margin: 4px 0 0 2px; }
         .duas > div { padding: 2px 6px; }
         .duas > div + div { border-left: 1px solid #333; }
         .duas .rod { border-top: 1px solid #333; font-weight: bold; }
@@ -52,7 +61,7 @@
         .ref caption { caption-side: bottom; text-align: left; font-size: 12px; padding-top: 3px; }
         .aviso-ref { background: #FDF1C3; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin: 6px 0 10px; }
         .status-salvamento { font-size: 12px; color: #297A47; font-weight: 600; background: #DCF5E6; padding: 4px 10px; border-radius: 6px; display: inline-block; }
-        @media (max-width: 640px) { .pagina-doc { padding: 18px 14px; } .duas { grid-template-columns: 1fr; } .duas > div + div { border-left: 0; border-top: 1px solid #333; } }
+        @media (max-width: 640px) { .pagina-doc { padding: 18px 14px; } .duas, .tres { grid-template-columns: 1fr; } .tres > div:not(:nth-child(3n+1)) { border-left: 0; border-top: 1px solid #333; } .duas > div + div { border-left: 0; border-top: 1px solid #333; } }
         @media print {
             .no-print, #seloPaciente { display: none !important; }
             body { background: #fff !important; padding: 0 !important; }
@@ -83,7 +92,7 @@
     </div>
 
     <div class="pagina-doc" id="doc">
-        <h1>PROTOCOLO DE OBSERVAÇÃO COMPORTAMENTAL</h1>
+        <h1>PROC - PROTOCOLO DE OBSERVAÇÃO COMPORTAMENTAL</h1>
         <div class="autores">Jaime Zorzi e Simone Hage (2004)</div>
 
         <h2 style="margin-top:0">IDENTIFICAÇÃO</h2>
@@ -100,11 +109,10 @@
 
         <div class="quadro"><b>Observações:</b><textarea id="observacoes" class="campo"></textarea></div>
         <div class="quadro"><b>Conclusões:</b><textarea id="conclusoes" class="campo" style="min-height:90px"></textarea></div>
-        <div class="figura">Figura 1 – Protocolo de Observação Comportamental</div>
 
         <div class="ref" id="referencia"></div>
 
-        <p class="no-print" style="font-size:12px;color:#6E6884;margin-top:18px">Fonte: Hage SRV, Pereira TC, Zorzi JL. Protocolo de Observação Comportamental – PROC: valores de referência para uma análise quantitativa. Rev. CEFAC. 2012;14(4):677-690.</p>
+        <p class="no-print" style="font-size:12px;color:#6E6884;margin-top:18px">Fonte da ficha: Zorzi JL, Hage SRV. PROC – Protocolo de Observação Comportamental: avaliação de linguagem e aspectos cognitivos infantis (2004), Anexo. Valores de referência: Hage SRV, Pereira TC, Zorzi JL. Rev. CEFAC. 2012;14(4):677-690.</p>
 
         <div class="no-print" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px">
             <button type="button" onclick="limparFormulario()" style="background:#F8D7E3;color:#7A2929;padding:10px 18px;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🗑️ Limpar ficha</button>
@@ -113,74 +121,98 @@
     </div>
 
 <script>
-// ---------------- Estrutura do protocolo (texto exatamente como na Figura 1 do artigo) ----------------
+// ---------------- Estrutura do protocolo (texto exatamente como no Anexo do livro, p. 85-88) ----------------
 const FREQ = (a, b, c) => [['ausente', a], ['presente raramente', b], ['presente freqüentemente', c]];
 const P = {
-  hd: { titulo: '1a. Habilidades dialógicas ou conversacionais', instrucao: 'Verificar a participação e o grau de envolvimento da criança nos intercâmbios comunicativos', max: 16, total: 'Total da pontuação (máximo = 16 pontos):', itens: [
+  hd: { titulo: '1a. Habilidades dialógicas ou conversacionais', instrucao: 'Verificar a presença de comunicação intencional e o grau de envolvimento da criança nos intercâmbios comunicativos', total: 'Total da pontuação (máximo = 20 pontos):', itens: [
+    'Intenção comunicativa',
     'Inicia a conversação/interação',
     'Responde ao interlocutor',
     'Aguarda seu turno (não se precipita, interrompendo o interlocutor)',
     'Participa ativamente da atividade dialógica (alternância de turnos na interação)'
   ], ops: FREQ(0, 2, 4) },
-  fc: { titulo: '1b. Funções comunicativas', max: 14, total: 'Total da pontuação (máximo = 14 pontos):', itens: [
+  fc: { titulo: '1b. Funções comunicativas', total: 'Total da pontuação (máximo = 15 pontos):', itens: [
     'Instrumental - solicitação de objetos, ações (“dar um brinquedo; abrir uma porta”)',
     'protesto – interrupção com fala ou ação uma ação indesejada (“pára”)',
     'interativa – uso de expressões sociais para iniciar ou encerrar a interação (“oi, tchau”)',
     'nomeação – nomeação espontânea de objetos, pessoas ações (“ó cachorro”)',
     'informativa – comentários, informações espontâneas na interação (“ó meu sapato”)',
     'heurística – solicitação de informação ou permissão (“pode pegar? / Cadê a bola?)',
-    'narrativa – presença de turnos narrativos (“o príncipe beijou a princesa e casou”)'
+    ['narrativa – presença de turnos narrativos (“o príncipe beijou a princesa e casou”)', FREQ(0, 2, 3)]
   ], ops: FREQ(0, 1, 2) }
 };
 const ESCALAS = {
-  ctx: { titulo: '1d. Níveis de contextualização da linguagem', total: 'Nível de pontuação obtido (máximo = 15)', max: 15, tipo: 'radio', ops: [
+  ctx: { titulo: '1d. Níveis de contextualização da linguagem', total: 'Nível de pontuação obtido (máximo = 15) :', max: 15, tipo: 'radio', ops: [
     [5, 'linguagem refere-se somente à situação imediata e concreta'],
     [10, 'linguagem descreve a ação que está sendo realizada e faz referências ao', 'passado e / ou ao futuro imediato, sem ultrapassar o contexto imediato'],
-    [15, 'linguagem vai além da situação imediata, referindo-se a eventos mais distantes no tempo', '(evoca situações passadas e antecipa situações futuras não imediatas)']
+    [15, 'linguagem vai além da situação imediata, referindo-se a eventos mais', 'distantes no tempo (evoca situações passadas e antecipa situações futuras', 'não imediatas)']
   ]},
-  comp: { titulo: null, total: 'Nível de pontuação obtido (máximo = 40)', max: 40, tipo: 'radio', ops: [
-    [0, 'Não apresenta respostas à linguagem'], [10, 'responde assistematicamente'], [15, 'Atende quando é chamada'],
-    [20, 'Compreende somente ordens com uma ação'], [25, 'Compreende somente ordens com até duas ações'],
-    [30, 'Compreende ordens com 3 ou mais ações, solicitações e  comentários  somente quando se', 'referem a  objetos, pessoas ou situações presentes'],
-    [40, 'Compreende ordens com 3 ou mais ações, solicitações e comentários que se referem a objetos,', 'pessoas ou situações ausentes']
+  comp: { titulo: null, total: 'Nível de pontuação obtido (máximo = 60) :', max: 60, tipo: 'radio', ops: [
+    [0, 'Não apresenta respostas à linguagem'],
+    [10, 'Responde não sistematicamente a uma solicitação, comentário ou quando chamado'],
+    [20, 'Atende quando é chamada'],
+    [30, 'Compreende ordens situacionais com uma ação, acompanhadas de gestos (“mande um', 'beijo”)'],
+    [40, 'Compreende ordens situacionais com uma ação, não acompanhadas de gestos'],
+    [50, 'Compreende duas ordens não relacionadas'],
+    [60, 'Compreende ordens com 3 ou mais ações, solicitações ou  comentários']
   ]},
-  man: { titulo: '3a.  Formas de manipulação dos objetos', total: 'Total da pontuação (máximo = 15)', max: 15, tipo: 'check', ops: [
+  man: { titulo: '3a.  Formas de manipulação dos objetos', total: 'Total da pontuação (máximo = 10):', max: 10, tipo: 'check', ops: [
     [0, 'Não se interessa pelos objetos'], [0, 'Desiste da atividade quando surge algum obstáculo'],
-    [1, 'Atua sobre os objetos de modo repetitivo ou estereotipado (põe tudo na boca, joga)'], [1, 'Explora os objetos por  meio de poucas ações'],
-    [1, 'Tempo de atenção curto, explorando os objetos de modo rápido e superficial'], [2, 'Persiste na atividade quando surge algum obstáculo, tentando superá-lo'],
-    [10, 'Explora os objetos um a um de modo diversificado'], [15, 'Atua sobre dois ou mais objetos ao mesmo tempo relacionando-os de maneira diversificada']
+    [1, 'Explora os objetos por  meio de poucas ações'], [1, 'Explora os objetos de modo rápido e superficial'],
+    [1, 'Explora os objetos um a um de modo repetitivo'], [2, 'Persiste na atividade quando surge algum obstáculo, tentando superá-lo'],
+    [2, 'Atua, de modo repetitivo  sobre dois ou mais objetos ao mesmo tempo relacionando-os'],
+    [5, 'Explora os objetos um a um de modo diversificado'],
+    [10, 'Atua, de maneira diversificada , sobre dois ou mais objetos ao mesmo tempo', 'relacionando-os']
   ]},
   simb: { titulo: '3b. Nível de desenvolvimento do simbolismo', total: 'Total da pontuação (máximo = 20):', max: 20, tipo: 'check', ops: [
     [0, 'Não apresenta condutas simbólicas, somente sensório-motoras'], [1, 'Faz uso convencional dos objetos'],
-    [2, 'Apresenta esquemas simbólicos (centrados no próprio corpo)'], [3, 'Usa bonecos ou outros parceiros no brinquedo simbólico'],
+    [2, 'Apresenta esquemas simbólicos (no próprio corpo)'], [3, 'Usa bonecos ou outros parceiros no brinquedo simbólico'],
     [4, 'Organiza ações simbólicas em uma seqüência'], [5, 'Cria símbolos fazendo uso de objetos substitutos ou gestos simbólicos para representar', 'objetos ausentes'],
-    [5, 'Faz uso da linguagem verbal para relatar o que está acontecendo na situação de brinquedo']
+    [5, 'Faz uso da linguagem verbal para relatar o que está acontecendo na situação de', 'brinquedo']
   ]},
-  org: { titulo: '3c. Nível de organização do brinquedo', total: 'Total da pontuação (máximo = 15):', max: 15, tipo: 'check', ops: [
+  org: { titulo: '3c. Nível de organização do brinquedo', total: 'Total da pontuação (máximo = 20):', max: 20, tipo: 'check', ops: [
     [0, 'manipula os objetos sem uma organização dos mesmos'],
-    [1, 'organiza as miniaturas em pequenos grupos, reproduzindo situações parciais, mas sem uma', 'organização de todo o conjunto  (ex: cadeiras colocadas em volta da mesa)'],
+    [1, 'organiza as miniaturas em pequenos grupos, reproduzindo situações parciais, mas sem', 'uma organização de todo o conjunto  (ex: cadeiras colocadas em volta da mesa)'],
     [1, 'faz pequenos agrupamentos de dois ou três objetos (ex: xícara ao lado da colher)'],
     [2, 'enfileira os objetos (coloca um ao lado do outro, como se fizesse uma fila ou linha)'],
     [3, 'organiza os objetos distribuindo-os de modo a configurar os diversos cômodos da casa'],
-    [4, 'agrupa os objetos em categorias definidas, formando classes'], [4, 'seria os objetos de acordo com diferenças (ex.: do maior para o menor)']
+    [4, 'agrupa os objetos em categorias definidas, formando classes'],
+    [4, 'seria os objetos por tentativa e erro  (ex.: do maior para o menor)'],
+    [5, 'seria os objetos de acordo com as diferenças, seguindo um critério']
   ]}
 };
+// 3d. Imitação (dois grupos dentro do mesmo quadro; marcações somadas, máximo 20)
+const IMITACAO = [
+  ['imig', 'Imitação gestual', [
+    [0, 'Não reage às  solicitações'],
+    [1, 'Imitação de gestos/movimentos visíveis no próprio corpo (derrubar duas canecas', 'empilhadas, apalpar esponja de banho)'],
+    [3, 'Imitação de gestos/movimentos não visíveis no próprio corpo (segurar a orelha com uma', 'das mãos, mostrar a língua)']]],
+  ['imis', 'Imitação sonora', [
+    [0, 'Não reage às  solicitações'], [2, 'imitação de sílabas'], [3, 'imitação de onomatopéias'], [5, 'imitação de palavras'], [6, 'imitação de frases']]]
+];
 const MEIOS = {
-  gestos: [[1, 'somente gestos não simbólicos elementares', '(pegar na mão e levar, puxar, cutucar)'], [2, 'gestos não simbólicos convencionais', '(apontar, negar com a cabeça, gesto de vem cá)'], [3, 'gestos simbólicos', '(gestos que representam ações, objetos, idade)']],
-  voc: [[1, 'somente vocalizações não articuladas'], [2, 'vocalizações não articuladas e articuladas', 'com entonação da língua (jargão)']],
-  oral: [[7, 'palavras isoladas contextuais', '(ligadas ao contexto imediato)'], [9, 'palavras isoladas  referenciais', '(não ligadas ao contexto imediato)'], [11, 'frases “telegráficas” com 3 ou mais palavras', 'de categorias diferentes'], [13, 'relato de experiências imediatas com frases', 'com 5/6 palavras sem omissões de elementos', '(“o que você está fazendo? Eu estou ...”)'], [15, 'relato verbal de experiências não imediatas', '(“o que aconteceu na escola? Teve um dia ...”)']]
+  voc: [[0, 'ausência de vocalizações'], [1, 'somente vocalizações não', 'articuladas'], [2, 'vocalizações não', 'articuladas e articuladas', 'com entonação da língua', '(jargão)']],
+  gestos: [[1, 'gestos não simbólicos', 'elementares (pegar na', 'mão e levar, puxar,', 'cutucar)'], [2, 'gestos não simbólicos', 'convencionais (apontar,', 'negar com a cabeça,', 'gesto de “vem cá”)'], [5, 'gestos simbólicos (gestos', 'que representam ações,', 'objetos, idade)']],
+  oral: [[7, 'palavras isoladas'], [9, 'enunciados de 2 palavras'], [11, 'frases com 3 ou mais palavras,', 'telegráficas ou não'], [13, 'relato de experiências', 'imediatas, contendo frases', 'com 5/6 palavras', '(o que você está fazendo? Eu estou ..”)'], [15, 'relato de experiências não', 'imediatas', '(o que aconteceu na escola? Teve um dia...)']]
 };
 const CARAC = {
   c_hab: ['Características gerais das habilidades comunicativas', [
     'não apresenta comunicação intencional',
-    'comunicação intencional com funções primárias, restrita participação em atividade dialógica por meios não verbais e não simbólicos',
-    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios não verbais, mas simbólicos',
-    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios verbais, mas ligados ao contexto imediato',
-    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios verbais, não ligados ao contexto imediato por meios não verbais, mas simbólicos']],
+    'comunicação intencional com funções primárias por meios não simbólicos, restrita ou ausente participação em atividade dialógica',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios não simbólicos e não verbais',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios simbólicos e não verbais',
+    'comunicação intencional com funções primárias, restrita participação em atividade dialógica por meios verbais',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios verbais, ligados ao contexto imediato',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios verbais, não ligados ao contexto imediato']],
+  c_org: ['Características gerais da organização lingüística', [
+    'não apresenta organização linguística', 'produção de palavras isoladas',
+    'produção de enunciados (duas ou mais palavras organizadas no nível da frase)', 'produção de discurso (frases encadeadas)']],
   c_comp: ['Características gerais da compreensão da linguagem oral', [
-    'não demostra compreensão da linguagem oral', 'compreende somente ordens com uma ação ligadas ao contexto imediato',
-    'compreende ordens com até duas ações ligadas ao contexto imediato', 'compreende ordens com 3 ou mais ações e comentários ligados somente ao contexto imediato',
-    'compreende ordens com 3 ou mais ações e comentários não ligados ao contexto imediato']],
+    'não demonstra compreensão da linguagem oral', 'responde não sistematicamente',
+    'compreende ordens com até duas ações, ligadas ao contexto imediato', 'compreende ordens com 3 ou mais ações, não ligados ao contexto imediato']],
+  c_imit: ['Características gerais da imitação', [
+    ['c_imig', 'Imitação gestual', ['não responde às solicitações', 'imita somente gestos visíveis no próprio corpo', 'imita gestos visíveis e não visíveis no próprio corpo']],
+    ['c_imis', 'Imitação sonora', ['não responde às solicitações', 'imita somente sons não verbais', 'imita sons verbais e não verbais']]]],
   c_cog: ['Características gerais do desenvolvimento cognitivo', ['sensório motor – fases iniciais', 'sensório motor – fases  avançadas', 'transição entre sensório motor e representativo', 'representativo']]
 };
 
@@ -191,44 +223,59 @@ const colchete = v => v < 10 ? `[ ${v} ]` : `[${n2(v)}]`;
 
 function blocoFreq(id, b) {
   return `<div class="blk"><h3>${esc(b.titulo)}</h3>${b.instrucao ? `<div class="instrucao">${esc(b.instrucao)}</div>` : ''}<div class="caixa">` +
-    b.itens.map((t, i) => `<div class="item"><div class="enun">${esc(t)}</div><div class="opcoes">` +
-      b.ops.map(([nome, v]) => `<label class="op"><input type="radio" class="campo" name="${id}_${i}" value="${v}"> ${nome} [ ${v} ]</label>`).join('') +
-      `</div></div>`).join('') +
+    b.itens.map((it, i) => { const [t, ops] = Array.isArray(it) ? it : [it, b.ops];
+      return `<div class="item"><div class="enun">${esc(t)}</div><div class="opcoes">` +
+      ops.map(([nome, v]) => `<label class="op"><input type="radio" class="campo" name="${id}_${i}" value="${v}"> ${nome} [ ${v} ]</label>`).join('') +
+      `</div></div>`; }).join('') +
     `<div class="total"><span>${esc(b.total)}</span><output id="t_${id}">0</output></div></div></div>`;
 }
 function linhasEscala(id, ops, tipo, fmt) {
   return ops.map(([v, ...txt], i) => `<label class="op"><input type="${tipo === 'check' ? 'checkbox' : 'radio'}" class="campo" name="${id}${tipo === 'check' ? '_' + i : ''}" value="${v}" data-i="${i}">${(fmt || colchete)(v)} ${esc(txt[0])}${txt.slice(1).map(t => `<span class="rec">${esc(t)}</span>`).join('')}</label>`).join('');
 }
 function blocoEscala(id, b) {
-  return `<div class="blk">` + (b.titulo ? `<h3>${esc(b.titulo)}</h3>` : '') + `<div class="caixa esc">${linhasEscala(id, b.ops, b.tipo, id === 'ctx' ? v => `[${n2(v)}]` : null)}<div class="total"><span>${esc(b.total)}</span><output id="t_${id}">0</output></div></div></div>`;
+  return `<div class="blk">` + (b.titulo ? `<h3>${esc(b.titulo)}</h3>` : '') + `<div class="caixa esc">${linhasEscala(id, b.ops, b.tipo, id === 'ctx' || id === 'comp' ? v => `[${n2(v)}]` : null)}<div class="total"><span>${esc(b.total)}</span><output id="t_${id}">0</output></div></div></div>`;
+}
+function blocoImitacao() {
+  return `<div class="blk"><h3>3d. Imitação</h3><div class="caixa esc">` +
+    IMITACAO.map(([id, tit, ops]) => `<div class="subtit">${esc(tit)}</div>${linhasEscala(id, ops, 'check')}`).join('') +
+    `<div class="total"><span>Total da pontuação (máximo = 20):</span><output id="t_imit">0</output></div></div></div>`;
 }
 function blocoMeios() {
   const col = (id, ops, fmt) => linhasEscala(id, ops, 'radio', fmt);
   return `<div class="blk"><h3>1c. Meios de comunicação</h3><div class="instrucao" style="margin-left:0">Verificar se os meios atingiram níveis de simbolização</div>
-    <div class="caixa esc"><div class="duas">
-      <div><b>Para crianças sem oralidade</b>:${col('meio_gestos', MEIOS.gestos)}<div class="divisor"></div>${col('meio_voc', MEIOS.voc)}</div>
-      <div><b>Para crianças com oralidade:</b>${col('meio_oral', MEIOS.oral, v => `[${n2(v)}]`)}</div>
-      <div class="rod">Pontuação máxima: 05 <output id="t_sem" style="float:right">0</output></div><div class="rod">Pontuação máxima: 15 <output id="t_com" style="float:right">0</output></div>
-    </div><div class="total"><span>Pontuação máxima obtida no item - meios de comunicação: (máximo = 15)</span><output id="t_meios">0</output></div></div></div>`;
+    <div class="caixa esc"><div class="tres">
+      <div><div class="cab">Meios não verbais<br>(vocalizações)</div>${col('meio_voc', MEIOS.voc)}</div>
+      <div><div class="cab">Meios não verbais<br>(gestos)</div>${col('meio_gestos', MEIOS.gestos)}</div>
+      <div><div class="cab">Meios verbais<br>(palavras, frases, discurso)</div>${col('meio_oral', MEIOS.oral, v => `[${n2(v)}]`)}</div>
+      <div class="rod">Pontuação máxima (2): <output id="t_voc">0</output></div><div class="rod">Pontuação máxima (5 ): <output id="t_gest">0</output></div><div class="rod">Pontuação máxima (15 ): <output id="t_oral">0</output></div>
+    </div>
+    <div class="total"><span>Nível de pontuação obtido para vocalizações e gestos (máximo = 7) :</span><output id="t_vg">0</output></div>
+    <div class="total"><span>Nível de pontuação obtido para gestos e meios verbais (máximo = 20) :</span><output id="t_gv">0</output></div></div>
+    <div class="nota-calc no-print">Pontuação do item 1c usada na soma: o maior dos dois níveis acima = <output id="t_meios">0</output></div></div>`;
+}
+function radiosCarac(name, ops) {
+  return ops.map((t, i) => `<label class="op"><input type="radio" class="campo" name="${name}" value="${i}">[ ${'&nbsp;'} ] ${esc(t)}</label>`).join('');
 }
 function blocoCarac(id, [titulo, ops]) {
-  return `<div class="carac blk"><b>${esc(titulo)}</b>` + ops.map((t, i) => `<label class="op"><input type="radio" class="campo" name="${id}" value="${i}">[ ${'&nbsp;'} ] ${esc(t)}</label>`).join('') + '</div>';
+  const grupos = Array.isArray(ops[0]);
+  return `<div class="carac blk"><b>${esc(titulo)}</b>` +
+    (grupos ? ops.map(([n, sub, o]) => `<i class="subcarac">${esc(sub)}</i>${radiosCarac(n, o)}`).join('') : radiosCarac(id, ops)) + '</div>';
 }
 document.getElementById('corpo').innerHTML =
   `<h2>1. HABILIDADES COMUNICATIVAS DA CRIANÇA</h2>` + blocoFreq('hd', P.hd) + blocoFreq('fc', P.fc) + blocoMeios() + blocoEscala('ctx', ESCALAS.ctx) +
-  `<h2>2. COMPREENSÃO VERBAL</h2><div style="height:8px"></div>` + blocoEscala('comp', ESCALAS.comp) +
-  `<h2>3. ASPECTOS DO DESENVOLVIMENTO COGNITIVO</h2>` + blocoEscala('man', ESCALAS.man) + blocoEscala('simb', ESCALAS.simb) + blocoEscala('org', ESCALAS.org) +
+  `<h2>2. COMPREENSÃO VERBAL</h2><div class="instrucao" style="margin-left:0">Consultar as tabelas de desenvolvimento normal da linguagem ao elaborar os procedimentos para avaliação da compreensão</div><div style="height:6px"></div>` + blocoEscala('comp', ESCALAS.comp) +
+  `<h2>3. ASPECTOS DO DESENVOLVIMENTO COGNITIVO</h2>` + blocoEscala('man', ESCALAS.man) + blocoEscala('simb', ESCALAS.simb) + blocoEscala('org', ESCALAS.org) + blocoImitacao() +
   `<div class="blk"><h2 style="margin-top:26px">PONTUAÇÃO</h2><table class="pont"><tr><th>Aspectos observados</th><th class="c">Pontuação<br>máxima</th><th class="c">Pontuação<br>alcançada</th></tr>
-    <tr><td>1. Habilidades comunicativas (expressivas)</td><td class="c">60</td><td class="c"><output id="r1"></output></td></tr>
-    <tr><td>2. Compreensão da linguagem verbal</td><td class="c">40</td><td class="c"><output id="r2"></output></td></tr>
-    <tr><td>3. Aspectos do desenvolvimento cognitivo</td><td class="c">50</td><td class="c"><output id="r3"></output></td></tr>
-    <tr><td style="text-align:right;font-weight:bold">Total da pontuação</td><td class="c" style="font-weight:bold">150</td><td class="c" style="font-weight:bold"><output id="rt"></output></td></tr></table></div>` +
+    <tr><td>1. Habilidades comunicativas (expressivas)</td><td class="c">70</td><td class="c"><output id="r1"></output></td></tr>
+    <tr><td>2. Compreensão da linguagem oral</td><td class="c">60</td><td class="c"><output id="r2"></output></td></tr>
+    <tr><td>3. Aspectos do desenvolvimento cognitivo</td><td class="c">70</td><td class="c"><output id="r3"></output></td></tr>
+    <tr><td style="text-align:right;font-weight:bold">Total da pontuação</td><td class="c" style="font-weight:bold">200</td><td class="c" style="font-weight:bold"><output id="rt"></output></td></tr></table></div>` +
   Object.entries(CARAC).map(([id, c]) => blocoCarac(id, c)).join('');
 
 // Valores de referência (página 7 do artigo)
 document.getElementById('referencia').innerHTML = `
   <h2 style="margin-top:0">VALORES DE REFERÊNCIA (Hage, Pereira e Zorzi, 2012)</h2>
-  <div class="aviso-ref no-print">⚠️ Atenção: no estudo, os valores de referência foram calculados com máximos de 70 (habilidades comunicativas), 60 (compreensão), 70 (desenvolvimento cognitivo) e 200 (total), como descrito no método do artigo. A ficha acima (Figura 1) soma 60, 40, 50 e 150. Por isso, use as tabelas apenas como referência e não compare os números diretamente.</div>
+  <div class="aviso-ref no-print">ℹ️ As tabelas abaixo usam a mesma pontuação desta ficha (máximos 70, 60, 70 e 200), então os resultados podem ser comparados diretamente.</div>
   ${[['Tabela 1 – Resultados obtidos por meio da aplicação do Protocolo de Observação Comportamental (PROC) nas crianças de dois anos',
       [['Média', '51,44', '50,70', '31,96', '137,11'], ['Mediana', '52', '55', '31', '141,00'], ['Desvio padrão', '5,34', '10,43', '11,20', '23,49'], ['Valor Mínimo', '37', '30', '10', '77,00'], ['Valor Máximo', '64', '60', '50', '168,00'], ['Variância', '28,49', '108,83', '125,34', '551,72'], ['Percentil 25', '49', '45', '27', '127,50'], ['Percentil 75', '55', '60', '40,5', '154,50']]],
      ['Tabela 2 – Resultados obtidos por meio da aplicação do Protocolo de Observação Comportamental (PROC) nas crianças de três anos',
@@ -250,13 +297,14 @@ let TOT = {};
 function calcular() {
   const hd = P.hd.itens.reduce((a, _, i) => a + val('hd_' + i), 0);
   const fc = P.fc.itens.reduce((a, _, i) => a + val('fc_' + i), 0);
-  const sem = val('meio_gestos') + val('meio_voc'), com = val('meio_oral');
-  const meios = Math.max(sem, com);
+  const voc = val('meio_voc'), gest = val('meio_gestos'), oral = val('meio_oral');
+  const vg = voc + gest, gv = gest + oral, meios = Math.max(vg, gv);
   const ctx = val('ctx'), comp = val('comp');
-  const man = Math.min(15, soma('input[name^="man_"]')), simb = Math.min(20, soma('input[name^="simb_"]')), org = Math.min(15, soma('input[name^="org_"]'));
-  out('t_hd', hd); out('t_fc', fc); out('t_sem', sem); out('t_com', com); out('t_meios', meios); out('t_ctx', ctx); out('t_comp', comp);
-  out('t_man', man); out('t_simb', simb); out('t_org', org);
-  const r1 = hd + fc + meios + ctx, r3 = man + simb + org;
+  const man = Math.min(10, soma('input[name^="man_"]')), simb = Math.min(20, soma('input[name^="simb_"]')), org = Math.min(20, soma('input[name^="org_"]'));
+  const imit = Math.min(20, soma('input[name^="imig_"]') + soma('input[name^="imis_"]'));
+  out('t_hd', hd); out('t_fc', fc); out('t_voc', voc); out('t_gest', gest); out('t_oral', oral); out('t_vg', vg); out('t_gv', gv); out('t_meios', meios);
+  out('t_ctx', ctx); out('t_comp', comp); out('t_man', man); out('t_simb', simb); out('t_org', org); out('t_imit', imit);
+  const r1 = hd + fc + meios + ctx, r3 = man + simb + org + imit;
   out('r1', r1); out('r2', comp); out('r3', r3); out('rt', r1 + comp + r3);
   TOT = { r1, r2: comp, r3, rt: r1 + comp + r3 };
   document.querySelectorAll('.op').forEach(l => l.classList.toggle('sel', l.querySelector('input').checked));
@@ -273,6 +321,7 @@ function salvarDados() {
     else dados[el.id] = el.value;
   });
   dados.p_nome = document.getElementById('p_nome').value;
+  dados._livro = 1;
   try { localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados)); } catch (e) { return; }
   registrarNoHistorico();
   const s = document.getElementById('statusAutoSave'); s.textContent = '💾 Salvo automaticamente';
@@ -281,6 +330,12 @@ function salvarDados() {
 function carregarDados() {
   let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_STORAGE)); } catch (e) { }
   if (!d) return;
+  if (!d._livro) { // ficha preenchida na versão do artigo: desloca os itens de 1a e ajusta gestos simbólicos (3 → 5)
+    for (let i = 3; i >= 0; i--) if (d['hd_' + i] !== undefined) { d['hd_' + (i + 1)] = d['hd_' + i]; delete d['hd_' + i]; }
+    if (d.meio_gestos === '3') d.meio_gestos = '5';
+    ['comp', 'c_hab', 'c_comp'].forEach(k => delete d[k]);
+    Object.keys(d).filter(k => /^man_/.test(k)).forEach(k => delete d[k]);
+  }
   campos().forEach(el => {
     if (el.type === 'radio') el.checked = d[el.name] !== undefined && String(d[el.name]) === el.value;
     else if (el.type === 'checkbox') el.checked = !!d[el.name];
@@ -298,7 +353,7 @@ function registrarNoHistorico() {
   const dc = document.getElementById('p_data').value.match(/\d{1,2}\/\d{1,2}\/\d{4}/);
   const data = dc ? dc[0] : new Date().toLocaleDateString('pt-BR');
   const jogo = 'Protocolo PROC Detalhado (Zorzi e Hage)';
-  const resumo = `Habilidades comunicativas ${TOT.r1}/60 · Compreensão ${TOT.r2}/40 · Desenvolvimento cognitivo ${TOT.r3}/50 · Total ${TOT.rt}/150`;
+  const resumo = `Habilidades comunicativas ${TOT.r1}/70 · Compreensão ${TOT.r2}/60 · Desenvolvimento cognitivo ${TOT.r3}/70 · Total ${TOT.rt}/200`;
   const ex = hist.find(h => h && h.jogo === jogo && h.data === data);
   if (ex) ex.pontuacao = resumo; else hist.push({ jogo, sessao: hist.length + 1, pontuacao: resumo, data });
   localStorage.setItem(chave, JSON.stringify(hist));
