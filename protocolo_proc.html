@@ -375,7 +375,7 @@ document.getElementById('doc').addEventListener('input', e => {
   if (e.target.id === 'p_nome' && localStorage.getItem(CHAVE_STORAGE) === null) return;
   if (e.target.matches('input[type=text], input:not([type]), textarea')) { clearTimeout(window._tt); window._tt = setTimeout(salvarDados, 500); }
 });
-// Importar uma avaliação recebida por link (#importar=<dados>), gravando na ficha do paciente da barra
+// Importar uma avaliação recebida por link (#importar=<dados>), gravando na ficha do paciente
 function importarDoLink() {
   const m = location.hash.match(/^#importar=([A-Za-z0-9_-]+)$/);
   if (!m) return;
@@ -385,23 +385,50 @@ function importarDoLink() {
     const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
     d = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
   } catch (e) { alert('Não foi possível ler a avaliação do link.'); limpar(); return; }
-  const paciente = new URLSearchParams(location.search).get('paciente');
-  if (!paciente) { alert('Escolha o paciente na barra do topo antes de importar.'); return; }
+  // Acha o paciente cadastrado (sem diferenciar acentos/maiúsculas; aceita só o primeiro nome)
+  const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+  let lista = []; try { lista = (JSON.parse(localStorage.getItem('fonotech_pacientes')) || []).filter(p => p && p.nome); } catch (e) { }
+  const pedido = new URLSearchParams(location.search).get('paciente') || d.p_nome || '';
+  const alvo = norm(pedido), primeiro = alvo.split(' ')[0];
+  let cand = lista.filter(p => norm(p.nome) === alvo);
+  if (!cand.length) cand = lista.filter(p => norm(p.nome).split(' ')[0] === primeiro);
+  let nome;
+  if (cand.length === 1) nome = cand[0].nome.trim();
+  else if (cand.length > 1) {
+    const r = prompt('Em qual paciente salvar esta avaliação PROC? Digite o número:\n\n' + cand.map((p, i) => `${i + 1}. ${p.nome}`).join('\n'), '1');
+    const i = parseInt(r, 10) - 1; if (!cand[i]) { limpar(); return; }
+    nome = cand[i].nome.trim();
+  } else {
+    if (!confirm(`${pedido} não está nos seus pacientes cadastrados neste aparelho.\n\nCadastrar ${pedido} e salvar a avaliação na ficha?`)) { limpar(); return; }
+    lista.push({ nome: pedido, nascimento: '', responsavel: '', contacto: '', queixa: '' });
+    localStorage.setItem('fonotech_pacientes', JSON.stringify(lista));
+    nome = pedido;
+  }
+  // Abre a página já na ficha certa (a chave de salvamento depende do paciente do endereço)
+  const atual = new URLSearchParams(location.search).get('paciente') || '';
+  if (atual !== nome) { const u = new URL(location.href); u.searchParams.set('paciente', nome); location.replace(u.pathname + u.search + u.hash); return 'redir'; }
   const existe = localStorage.getItem(CHAVE_STORAGE) !== null;
-  if (!confirm(`Salvar a avaliação PROC de ${d.p_data || ''} na ficha de ${paciente}?` + (existe ? '\n\nA ficha PROC que já está salva para este paciente será substituída.' : ''))) { limpar(); return; }
-  d._livro = 1;
+  if (!confirm(`Salvar a avaliação PROC de ${d.p_data || ''} na ficha de ${nome}?` + (existe ? '\n\nA ficha PROC que já está salva para este paciente será substituída.' : ''))) { limpar(); return; }
+  d._livro = 1; d.p_nome = nome;
   localStorage.setItem(CHAVE_STORAGE, JSON.stringify(d));
   limpar();
-  window._importado = true;
+  window._importado = nome;
 }
 window.addEventListener('load', () => {
-  importarDoLink();
+  if (importarDoLink() === 'redir') return;
   carregarDados();
   const d = document.getElementById('p_data'); if (!d.value) d.value = new Date().toLocaleDateString('pt-BR');
   const a = document.getElementById('p_avaliador'); if (!a.value) a.value = 'Ingrid Cruz – CRFa 8-13571';
   document.querySelectorAll('input:checked').forEach(i => i.dataset.antes = '1');
   calcular();
-  if (window._importado) { registrarNoHistorico(); const s = document.getElementById('statusAutoSave'); s.textContent = '✅ Avaliação importada e salva na ficha'; }
+  if (window._importado) {
+    registrarNoHistorico();
+    document.getElementById('statusAutoSave').textContent = '✅ Avaliação importada e salva na ficha';
+    const aviso = document.createElement('div'); aviso.className = 'no-print';
+    aviso.style.cssText = 'max-width:820px;margin:12px auto 0;background:#CDEFE0;border-radius:10px;padding:12px 14px;font-weight:bold;color:#4A4063';
+    aviso.innerHTML = `✅ Avaliação salva na ficha de ${esc(window._importado)}. <a href="paciente.html?paciente=${encodeURIComponent(window._importado)}">Abrir a ficha da paciente</a>`;
+    document.getElementById('doc').before(aviso);
+  }
 });
 </script>
 </body>

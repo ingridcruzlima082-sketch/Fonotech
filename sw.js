@@ -1,6 +1,6 @@
 // FonoTech: guarda os arquivos no aparelho para funcionar sem internet.
 // Quando houver internet, cada página é atualizada em segundo plano.
-const CACHE = 'fonotech-202612081813';
+const CACHE = 'fonotech-202612082042';
 const FILES = [
  "./",
  "./abfw.html",
@@ -118,6 +118,19 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const isFont = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !isFont) return;
+  // Páginas: com internet, abre sempre a versão mais nova (espera até 4 s); sem internet, usa a cópia guardada.
+  if (req.mode === 'navigate') {
+    e.respondWith(caches.open(CACHE).then(async cache => {
+      const rede = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { if (res && res.ok) cache.put(req.url, res.clone()); return res; }).catch(() => null);
+      const limite = new Promise(r => setTimeout(() => r(null), 4000));
+      const res = await Promise.race([rede, limite]);
+      if (res && res.ok) return res;
+      const cached = await cache.match(req, { ignoreSearch: true });
+      if (cached) { e.waitUntil(rede); return cached; }
+      return (await rede) || (await cache.match('./index.html')) || Response.error();
+    }));
+    return;
+  }
   e.respondWith(caches.open(CACHE).then(async cache => {
     const cached = await cache.match(req, { ignoreSearch: !isFont });
     const fresh = fetch(req).then(res => {
