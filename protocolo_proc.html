@@ -415,8 +415,10 @@ function importarDoLink(codigoColado) {
   limpar();
   window._importado = nome;
 }
-function colarAvaliacao() {
-  const txt = prompt('Cole aqui o link ou o código da avaliação que você recebeu:');
+async function colarAvaliacao() {
+  let txt = '';
+  try { txt = await navigator.clipboard.readText(); } catch (e) { }
+  if (!/importar=/.test(txt || '')) txt = prompt('Cole aqui o link ou o código da avaliação que você recebeu:');
   if (!txt) return;
   const m = txt.trim().match(/(?:importar=)?([A-Za-z0-9_-]{40,})\s*$/);
   if (!m) { alert('Não reconheci o código. Copie o link inteiro e tente de novo.'); return; }
