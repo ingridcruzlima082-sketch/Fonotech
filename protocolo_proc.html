@@ -375,12 +375,33 @@ document.getElementById('doc').addEventListener('input', e => {
   if (e.target.id === 'p_nome' && localStorage.getItem(CHAVE_STORAGE) === null) return;
   if (e.target.matches('input[type=text], input:not([type]), textarea')) { clearTimeout(window._tt); window._tt = setTimeout(salvarDados, 500); }
 });
+// Importar uma avaliação recebida por link (#importar=<dados>), gravando na ficha do paciente da barra
+function importarDoLink() {
+  const m = location.hash.match(/^#importar=([A-Za-z0-9_-]+)$/);
+  if (!m) return;
+  const limpar = () => history.replaceState(null, '', location.pathname + location.search);
+  let d;
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    d = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+  } catch (e) { alert('Não foi possível ler a avaliação do link.'); limpar(); return; }
+  const paciente = new URLSearchParams(location.search).get('paciente');
+  if (!paciente) { alert('Escolha o paciente na barra do topo antes de importar.'); return; }
+  const existe = localStorage.getItem(CHAVE_STORAGE) !== null;
+  if (!confirm(`Salvar a avaliação PROC de ${d.p_data || ''} na ficha de ${paciente}?` + (existe ? '\n\nA ficha PROC que já está salva para este paciente será substituída.' : ''))) { limpar(); return; }
+  d._livro = 1;
+  localStorage.setItem(CHAVE_STORAGE, JSON.stringify(d));
+  limpar();
+  window._importado = true;
+}
 window.addEventListener('load', () => {
+  importarDoLink();
   carregarDados();
   const d = document.getElementById('p_data'); if (!d.value) d.value = new Date().toLocaleDateString('pt-BR');
   const a = document.getElementById('p_avaliador'); if (!a.value) a.value = 'Ingrid Cruz – CRFa 8-13571';
   document.querySelectorAll('input:checked').forEach(i => i.dataset.antes = '1');
   calcular();
+  if (window._importado) { registrarNoHistorico(); const s = document.getElementById('statusAutoSave'); s.textContent = '✅ Avaliação importada e salva na ficha'; }
 });
 </script>
 </body>
