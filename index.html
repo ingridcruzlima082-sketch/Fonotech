@@ -2,102 +2,119 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>FonoTech - Plataforma Clínica Fonoaudiológica</title>
-    <!-- Importação da fonte estilo Alice / Clássica do Canva -->
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-    <style>
-        body {
-            background-color: #F7F1FA !important; /* Pastel Petal */
-            font-family: 'Lora', serif !important;
-            color: #4A4063 !important;            /* Burgundy */
-            margin: 0;
-            padding: 20px;
-        }
-        h1, h2, h3, .cabecalho-hub h1 {
-            font-family: 'Playfair Display', serif !important;
-            letter-spacing: 0.5px;
-        }
-        .container-hub {
-            max-width: 1000px;
-            margin: 30px auto;
-            background: #FFFFFF;
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 8px 30px rgba(110, 90, 150, 0.08);
-            border: 2px solid #BFE3D2;
-        }
-        .cabecalho-hub {
-            text-align: center;
-            margin-bottom: 35px;
-        }
-        .cabecalho-hub h1 {
-            color: #4A4063;
-            font-size: 34px;
-            margin-bottom: 8px;
-            font-weight: 700;
-        }
-        .cabecalho-hub p {
-            color: #7A6450;
-            font-size: 16px;
-            font-style: italic;
-        }
-        .secao-grid {
-            margin-bottom: 35px;
-        }
-        .secao-grid h2 {
-            color: #4A4063;
-            border-bottom: 2px solid #BFE3D2;
-            padding-bottom: 8px;
-            margin-top: 30px;
-            margin-bottom: 20px;
-            font-size: 22px;
-            font-weight: 600;
-        }
-        .botoes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-            gap: 15px;
-        }
-        .botoes-grid a {
-            text-decoration: none;
-        }
-        .botoes-grid button {
-            width: 100% !important;
-            height: 80px !important;
-            padding: 0 20px !important;
-            border-radius: 16px !important;
-            font-size: 14.5px !important;
-            font-family: 'Lora', serif !important;
-            font-weight: 600 !important;
-            cursor: pointer !important;
-            transition: all 0.25s ease-in-out !important;
-            text-align: left !important;
-            display: flex !important;
-            align-items: center !important;
-            gap: 12px !important;
-            border: 1.5px solid #BFE3D2 !important;
-            box-shadow: 0 4px 12px rgba(110, 90, 150, 0.05) !important;
-            background-color: #CDEFE0 !important; /* Pale Amber */
-            color: #4A4063 !important;            /* Burgundy */
-        }
-        .botoes-grid button:hover {
-            transform: translateY(-3px) !important;
-            background-color: #FBD3C1 !important;  /* Blazing Flame */
-            color: #4A4063 !important;
-            border-color: #F5B9A1 !important;
-            box-shadow: 0 6px 18px rgba(240, 160, 130, 0.2) !important;
-        }
-        footer {
-            margin-top: 40px;
-            text-align: center;
-            font-size: 13px;
-            color: #4A4063;
-            border-top: 1px solid rgba(191, 227, 210, 0.5);
-            padding-top: 20px;
-            font-style: italic;
-        }
-    </style>
     <link rel="stylesheet" href="paleta.css">
+    <style>
+        :root {
+            --fundo: #F7F1FA; --card: #FFFFFF; --texto: #4A4063; --suave: #6E6884; --linha: #EADFF2;
+            --lilas: #E8D5F5; --rosa: #F8D7E3; --azul: #CFE0F7; --amarelo: #FDF1C3; --menta: #CDEFE0; --pessego: #FBD3C1; --salvia: #DCEBC9;
+            --roxo: #7B5EA7; --sombra: 0 6px 24px rgba(74, 64, 99, .08);
+        }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { margin: 0; background: var(--fundo); color: var(--texto); font-family: 'Lora', Georgia, serif; line-height: 1.5; }
+        a { color: inherit; text-decoration: none; }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', Georgia, serif; }
+        .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+        /* Barra do topo */
+        .topo { position: sticky; top: 0; z-index: 20; background: rgba(247, 241, 250, .88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); padding-top: env(safe-area-inset-top); }
+        .topo .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+        .logo { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; }
+        .logo img { width: 34px; height: 34px; border-radius: 10px; }
+        .menu { display: flex; gap: 4px; }
+        .menu a { padding: 8px 14px; border-radius: 999px; font-size: 15px; color: var(--suave); }
+        .menu a:hover { background: var(--lilas); color: var(--texto); }
+        .menu a.destaque { background: var(--texto); color: #fff; }
+        @media (max-width: 720px) { .menu a:not(.destaque) { display: none; } }
+
+        /* Destaque inicial */
+        .hero { background: linear-gradient(135deg, #EBDDF7 0%, #F8E1EA 55%, #FBE9DD 100%); border-radius: 0 0 32px 32px; padding: 34px 0 40px; margin-bottom: 26px; }
+        .hero .data { font-size: 14px; color: var(--suave); }
+        .hero .data::first-letter { text-transform: uppercase; }
+        .hero h1 { font-size: clamp(30px, 6vw, 44px); margin: 2px 0 6px; line-height: 1.15; }
+        .hero p.sub { margin: 0 0 22px; color: var(--suave); font-size: 16.5px; }
+        .busca { position: relative; max-width: 640px; }
+        .busca input { width: 100%; font: inherit; font-size: 16.5px; padding: 15px 18px 15px 48px; border-radius: 16px; border: 1.5px solid #fff; background: #fff; box-shadow: var(--sombra); color: var(--texto); outline: none; }
+        .busca input:focus { border-color: #CDB6E6; }
+        .busca .lupa { position: absolute; left: 17px; top: 50%; transform: translateY(-50%); font-size: 18px; opacity: .6; }
+        .resultados { position: absolute; left: 0; right: 0; top: calc(100% + 8px); background: #fff; border-radius: 16px; box-shadow: 0 14px 40px rgba(74, 64, 99, .16); max-height: 360px; overflow: auto; display: none; z-index: 10; }
+        .resultados a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #F3ECF8; }
+        .resultados a:hover, .resultados a.ativo { background: #F7F1FA; }
+        .resultados .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--lilas); flex-shrink: 0; }
+        .resultados small { display: block; color: var(--suave); font-size: 12.5px; }
+        .resultados .nada { padding: 16px; color: var(--suave); }
+        .numeros { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+        .numeros div { background: rgba(255, 255, 255, .7); border-radius: 14px; padding: 9px 16px; font-size: 14px; color: var(--suave); }
+        .numeros b { color: var(--texto); font-size: 18px; margin-right: 4px; }
+
+        /* Avisos */
+        .aviso { display: flex; align-items: center; gap: 12px; background: #fff; border-left: 5px solid #F4B79B; border-radius: 14px; padding: 13px 16px; margin-bottom: 22px; box-shadow: var(--sombra); font-size: 15px; }
+        .aviso .acao { margin-left: auto; background: var(--pessego); padding: 7px 14px; border-radius: 999px; font-weight: 600; white-space: nowrap; font-size: 14px; }
+        .continuar { border-left-color: #B9A0DB; }
+        .continuar .acao { background: var(--lilas); }
+
+        /* Seções */
+        section { margin-bottom: 34px; }
+        .tit { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .tit h2 { margin: 0; font-size: 24px; }
+        .tit a { font-size: 14.5px; color: var(--roxo); font-weight: 600; }
+
+        /* Pacientes recentes */
+        .recentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+        .pac { background: #fff; border-radius: 18px; padding: 14px; display: flex; align-items: center; gap: 12px; box-shadow: var(--sombra); transition: transform .15s; }
+        .pac:hover { transform: translateY(-2px); }
+        .pac .av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-family: 'Playfair Display', serif; font-size: 18px; flex-shrink: 0; }
+        .pac b { display: block; font-size: 15.5px; line-height: 1.25; }
+        .pac small { color: var(--suave); font-size: 12.5px; }
+        .pac.novo { border: 2px dashed #D8C6EA; box-shadow: none; background: transparent; color: var(--roxo); font-weight: 600; }
+        .vazio { color: var(--suave); font-style: italic; }
+        @media (max-width: 640px) {
+            .recentes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -20px; padding: 4px 20px 14px; scrollbar-width: none; }
+            .recentes::-webkit-scrollbar { display: none; }
+            .pac { flex: 0 0 76%; max-width: 270px; scroll-snap-align: start; }
+            .pac.novo { flex: 0 0 auto; }
+        }
+
+        /* Cartões de ferramentas */
+        .ferramentas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+        .card { background: #fff; border-radius: 22px; padding: 20px; box-shadow: var(--sombra); cursor: pointer; border: 0; text-align: left; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 10px; transition: transform .15s, box-shadow .15s; width: 100%; }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(74, 64, 99, .13); }
+        .card .ic { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 26px; }
+        .card h3 { margin: 0; font-size: 19px; }
+        .card p { margin: 0; color: var(--suave); font-size: 14.5px; flex: 1; }
+        .card .rodape { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; color: var(--roxo); font-weight: 600; }
+        @media (max-width: 520px) {
+            .ferramentas { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .card { padding: 16px; border-radius: 18px; }
+            .card .ic { width: 44px; height: 44px; font-size: 22px; border-radius: 13px; }
+            .card h3 { font-size: 16.5px; }
+            .card p { display: none; }
+        }
+
+        /* Janela com a lista de cada grupo */
+        .fundo-modal { position: fixed; inset: 0; background: rgba(74, 64, 99, .35); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+        .fundo-modal.aberto { display: flex; }
+        .modal { background: #fff; width: 100%; max-width: 560px; max-height: 86vh; overflow: auto; border-radius: 26px 26px 0 0; padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); animation: sobe .22s ease-out; }
+        @media (min-width: 640px) { .fundo-modal { align-items: center; } .modal { border-radius: 26px; } }
+        @keyframes sobe { from { transform: translateY(40px); opacity: 0; } }
+        .alca { width: 44px; height: 5px; border-radius: 9px; background: #E2D6EC; margin: 4px auto 12px; }
+        .modal .cab { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .modal .cab h3 { margin: 0; font-size: 22px; flex: 1; }
+        .fechar { border: 0; background: #F3ECF8; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; color: var(--texto); }
+        .modal .item { display: flex; align-items: center; gap: 14px; padding: 13px 6px; border-bottom: 1px solid #F3ECF8; font-size: 16px; }
+        .modal .item:last-child { border-bottom: 0; }
+        .modal .item:hover { background: #FBF8FD; }
+        .modal .item .e { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+        .modal .item small { display: block; color: var(--suave); font-size: 13px; }
+        .modal .item::after { content: '›'; margin-left: auto; color: #B9A7CC; font-size: 22px; }
+        .modal .grupo { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 16px 6px 2px; }
+
+        footer { text-align: center; color: var(--suave); font-size: 13.5px; padding: 26px 0 calc(34px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); margin-top: 10px; }
+        footer a { color: var(--roxo); }
+    </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -108,113 +125,199 @@
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
+    <script src="jogos_lista.js"></script>
 </head>
 <body>
-    <div class="container-hub">
-        <div id="avisoBackup"></div>
-        <div class="cabecalho-hub">
-            <h1>FonoTech</h1>
-            <p>Painel Clínico Geral &bull; Gestão, Anamneses, Avaliações e Jogos Fonoaudiológicos</p>
+    <header class="topo">
+        <div class="wrap">
+            <a class="logo" href="index.html"><img src="icons/icon-192.png" alt="">FonoTech</a>
+            <nav class="menu">
+                <a href="pacientes.html">Pacientes</a>
+                <a href="#" data-grupo="avaliacoes">Avaliações</a>
+                <a href="jogos.html">Jogos</a>
+                <a href="#" data-grupo="documentos">Documentos</a>
+                <a class="destaque" href="pacientes.html">👥 Meus pacientes</a>
+            </nav>
         </div>
+    </header>
 
-        <!-- PACIENTES -->
-        <div class="secao-grid">
-            <h2>Pacientes</h2>
-            <div class="botoes-grid">
-                <a href="pacientes.html"><button type="button">👥 Pacientes (cadastro e fichas)</button></a>
-                <a href="prancha.html"><button type="button">🗣️ Prancha de Comunicação (CAA / PECS)</button></a>
+    <div class="hero">
+        <div class="wrap">
+            <div class="data" id="hoje"></div>
+            <h1 id="saudacao">Olá, Ingrid</h1>
+            <p class="sub">O que vamos fazer hoje?</p>
+            <div class="busca">
+                <span class="lupa">🔎</span>
+                <input id="busca" type="search" placeholder="Buscar paciente, avaliação, jogo…" autocomplete="off">
+                <div class="resultados" id="resultados"></div>
             </div>
+            <div class="numeros" id="numeros"></div>
         </div>
-
-        <!-- MÓDULO DE ANAMNESES -->
-        <div class="secao-grid">
-            <h2>Módulo de Anamneses</h2>
-            <div class="botoes-grid">
-                <a href="anamneses.html"><button type="button">📋 Central de Anamneses</button></a>
-                <a href="anamnese_linguagem_infantil.html"><button type="button">👶 Anamnese de Linguagem Infantil</button></a>
-                <a href="anamnese_adulto.html"><button type="button">🧑 Anamnese Fonoaudiológica – Adulto</button></a>
-            </div>
-        </div>
-
-        <!-- MÓDULO DE AVALIAÇÕES E PROTOCOLOS -->
-        <div class="secao-grid">
-            <h2>Protocolos de Avaliação</h2>
-            <div class="botoes-grid">
-                <a href="avaliacoes.html"><button type="button">📋 Central de Avaliações</button></a>
-                <a href="proc.html"><button type="button">📝 Protocolo PROC</button></a>
-                <a href="abfw.html"><button type="button">🗣️ Teste ABFW</button></a>
-                <a href="confias.html"><button type="button">🧩 Teste CONFIAS</button></a>
-                <a href="protocolo_mbgr.html"><button type="button">📐 Protocolo MBGR</button></a>
-                <a href="protocolo_proc.html"><button type="button">📑 Protocolo PROC Detalhado</button></a>
-                <a href="protocolo_abfw_vocabulario.html"><button type="button">📖 ABFW Vocabulário</button></a>
-                <a href="avaliacao_linguagem.html"><button type="button">💬 Avaliação de Linguagem</button></a>
-                <a href="avaliacao_voz.html"><button type="button">🎶 Avaliação de Voz</button></a>
-                <a href="avaliacao_gagueira.html"><button type="button">🗣️ Avaliação de Gagueira</button></a>
-                <a href="avaliacao_disfagia.html"><button type="button">🥣 Avaliação de Disfagia</button></a>
-                <a href="avaliacao_afasia.html"><button type="button">🧠 Avaliação de Afasia</button></a>
-                <a href="avaliacao_mo.html"><button type="button">💪 Avaliação de Motricidade Orofacial</button></a>
-            </div>
-        </div>
-
-<!-- MÓDULO DE DOCUMENTOS E RELATÓRIOS -->
-        <div class="secao-grid">
-            <h2>Documentos e Relatórios Clínicos</h2>
-            <div class="botoes-grid">
-                <a href="documentos.html"><button type="button">📁 Central de Documentos</button></a>
-                <a href="evolucoes.html"><button type="button">📈 Relatórios de Evolução</button></a>
-                <a href="devolutiva.html"><button type="button">🧾 Relatório de Devolutiva (automático)</button></a>
-                <a href="planejamento.html"><button type="button">📅 Planejamento Terapêutico</button></a>
-                <a href="parecer.html"><button type="button">⚖️ Parecer Fonoaudiológico</button></a>
-                <a href="declaracao_atendimento.html"><button type="button">📝 Declaração de Atendimento</button></a>
-                <a href="receituario.html"><button type="button">💊 Receituário / Orientações</button></a>
-                <a href="tcle.html"><button type="button">✍️ Termo de Consentimento (TCLE)</button></a>
-            </div>
-        </div>
-
-        <!-- MÓDULO DA CENTRAL DE JOGOS -->
-        <div class="secao-grid">
-            <h2>Central de Jogos e Treinos Fonoaudiológicos</h2>
-            <div class="botoes-grid">
-                <a href="jogos.html"><button type="button">🎮 Abrir a Central de Jogos (com busca e filtros)</button></a>
-            </div>
-        </div>
-        <div id="listaJogos"></div>
-        <script src="jogos_lista.js"></script>
-        <script>FonoJogos.render(document.getElementById('listaJogos'));</script>
-
-        <!-- MATERIAIS -->
-        <div class="secao-grid">
-            <h2>Materiais para Imprimir</h2>
-            <div class="botoes-grid">
-                <a href="materiais.html"><button type="button">📚 Biblioteca de Materiais (atividades e tabuleiros)</button></a>
-            </div>
-        </div>
-
-        <!-- SEGURANÇA DOS DADOS -->
-        <div class="secao-grid">
-            <h2>Segurança dos Dados</h2>
-            <div class="botoes-grid">
-                <a href="backup.html"><button type="button">💾 Backup e Restauração dos Dados</button></a>
-            </div>
-        </div>
-
-        <footer>
-            <p>FonoTech &copy; 2026 - Todos os direitos reservados. Plataforma Clínica e Interativa.</p>
-        </footer>
     </div>
+
+    <main class="wrap">
+        <div id="avisos"></div>
+
+        <section>
+            <div class="tit"><h2>Pacientes recentes</h2><a href="pacientes.html">Ver todos ›</a></div>
+            <div class="recentes" id="recentes"></div>
+        </section>
+
+        <section>
+            <div class="tit"><h2>Ferramentas</h2></div>
+            <div class="ferramentas" id="ferramentas"></div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">FonoTech © 2026 · Plataforma clínica fonoaudiológica · <a href="backup.html">Backup dos dados</a></div>
+    </footer>
+
+    <div class="fundo-modal" id="fundoModal"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
     <script>
-    // Lembrete de backup: aparece se nunca fez ou se faz 7 dias ou mais
+    const $ = id => document.getElementById(id);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ler = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    // ---------- Grupos de ferramentas (todas as páginas do site) ----------
+    const GRUPOS = [
+        { id: 'pacientes', ic: '👥', cor: 'var(--azul)', nome: 'Pacientes', desc: 'Cadastro, ficha completa, sessões e evolução de cada paciente.', itens: [
+            ['pacientes.html', '👥', 'Pacientes', 'Cadastro e ficha completa'],
+            ['evolucoes.html', '📈', 'Evoluções', 'Gráfico e histórico de desempenho'],
+            ['relatorios.html', '📊', 'Relatórios', 'Histórico de jogos e avaliações']] },
+        { id: 'anamneses', ic: '📋', cor: 'var(--amarelo)', nome: 'Anamneses', desc: 'Entrevista inicial com a família ou com o paciente adulto.', itens: [
+            ['anamnese_linguagem_infantil.html', '👶', 'Anamnese de Linguagem Infantil'],
+            ['anamnese_adulto.html', '🧑', 'Anamnese Fonoaudiológica – Adulto']] },
+        { id: 'avaliacoes', ic: '🩺', cor: 'var(--menta)', nome: 'Avaliações', desc: 'Protocolos e testes: PROC, ABFW, CONFIAS, MBGR, voz, fluência e mais.', itens: [
+            ['—', 'Protocolos e testes'],
+            ['protocolo_proc.html', '📑', 'PROC Detalhado', 'Zorzi e Hage · com pontuação'],
+            ['proc.html', '📝', 'PROC (observação)'],
+            ['abfw.html', '🗣️', 'Teste ABFW'],
+            ['protocolo_abfw_vocabulario.html', '📖', 'ABFW Vocabulário'],
+            ['confias.html', '🧩', 'Teste CONFIAS'],
+            ['protocolo_mbgr.html', '📐', 'Protocolo MBGR'],
+            ['—', 'Avaliações por área'],
+            ['avaliacao_linguagem.html', '💬', 'Linguagem'],
+            ['avaliacao_voz.html', '🎶', 'Voz'],
+            ['avaliacao_gagueira.html', '🗣️', 'Fluência e gagueira'],
+            ['avaliacao_mo.html', '💪', 'Motricidade orofacial'],
+            ['avaliacao_disfagia.html', '🥣', 'Disfagia'],
+            ['avaliacao_afasia.html', '🧠', 'Afasia']] },
+        { id: 'documentos', ic: '📄', cor: 'var(--pessego)', nome: 'Documentos', desc: 'Devolutiva automática, planejamento, parecer, declaração e termos.', itens: [
+            ['devolutiva.html', '🧾', 'Relatório de Devolutiva', 'Montado automaticamente'],
+            ['planejamento.html', '📅', 'Planejamento Terapêutico'],
+            ['parecer.html', '⚖️', 'Parecer Fonoaudiológico'],
+            ['declaracao_atendimento.html', '📝', 'Declaração de Atendimento'],
+            ['receituario.html', '💊', 'Receituário / Orientações'],
+            ['tcle.html', '✍️', 'Termo de Consentimento (TCLE)']] },
+        { id: 'jogos', ic: '🎮', cor: 'var(--rosa)', nome: 'Jogos e treinos', desc: 'Atividades por área, que salvam o desempenho do paciente.', link: 'jogos.html' },
+        { id: 'materiais', ic: '📚', cor: 'var(--salvia)', nome: 'Materiais', desc: 'Atividades e tabuleiros prontos para imprimir.', link: 'materiais.html' },
+        { id: 'prancha', ic: '🗣️', cor: 'var(--lilas)', nome: 'Prancha de comunicação', desc: 'CAA / PECS com figuras, montada para cada paciente.', link: 'prancha.html' },
+        { id: 'backup', ic: '💾', cor: '#EDE6F3', nome: 'Backup', desc: 'Guarde uma cópia dos dados e restaure em outro aparelho.', link: 'backup.html' }
+    ];
+    const nJogos = (window.FonoJogos ? FonoJogos.CATEGORIAS : []).reduce((a, c) => a + c.jogos.length, 0);
+
+    // ---------- Topo: data, saudação e números ----------
+    const agora = new Date();
+    $('hoje').textContent = agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const h = agora.getHours();
+    $('saudacao').textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', Ingrid';
+
+    const pacientes = (ler('fonotech_pacientes') || []).filter(p => p && p.nome);
+    const mes = agora.toISOString().slice(0, 7);
+    let atendMes = 0;
+    pacientes.forEach(p => (ler('sessoes_' + p.nome.trim().toLowerCase()) || []).forEach(s => { if (s && s.presenca === 'presente' && String(s.data).startsWith(mes)) atendMes++; }));
+    $('numeros').innerHTML = `<div><b>${pacientes.length}</b>paciente${pacientes.length === 1 ? '' : 's'}</div>` +
+        `<div><b>${atendMes}</b>atendimento${atendMes === 1 ? '' : 's'} este mês</div>` +
+        (nJogos ? `<div><b>${nJogos}</b>jogos e treinos</div>` : '');
+
+    // ---------- Avisos: paciente em atendimento e backup ----------
     (function () {
+        let html = '';
+        const atual = window.FonoAtual && FonoAtual.get();
+        if (atual) html += `<a class="aviso continuar" href="paciente.html?paciente=${encodeURIComponent(atual)}">👤 <span>Em atendimento: <b>${esc(atual)}</b></span><span class="acao">Abrir ficha</span></a>`;
         try {
             const ult = localStorage.getItem('fonotech_ultimo_backup');
-            const temDados = localStorage.getItem('fonotech_pacientes');
-            if (!temDados) return;
             const dias = ult ? Math.floor((Date.now() - new Date(ult).getTime()) / 86400000) : null;
-            if (dias !== null && dias < 7) return;
-            const txt = dias === null ? 'Você ainda não fez backup dos seus dados.' : `Seu último backup foi há ${dias} dias.`;
-            document.getElementById('avisoBackup').innerHTML = `<a href="backup.html" style="display:block;text-decoration:none;background:#FBD3C1;color:#4A4063;border-radius:14px;padding:12px 18px;margin-bottom:20px;font-weight:600;text-align:center">⚠️ ${txt} Toque aqui para fazer agora.</a>`;
+            if (pacientes.length && (dias === null || dias >= 7))
+                html += `<a class="aviso" href="backup.html">💾 <span>${dias === null ? 'Você ainda não fez backup dos seus dados.' : `Seu último backup foi há ${dias} dias.`}</span><span class="acao">Fazer backup</span></a>`;
         } catch (e) { }
+        $('avisos').innerHTML = html;
     })();
+
+    // ---------- Pacientes recentes ----------
+    const dataNum = d => { d = String(d || ''); let m = d.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return +(m[3] + m[2].padStart(2, '0') + m[1].padStart(2, '0')); m = d.match(/(\d{4})-(\d{2})-(\d{2})/); return m ? +(m[1] + m[2] + m[3]) : 0; };
+    const fmt = n => n ? `${String(n).slice(6, 8)}/${String(n).slice(4, 6)}/${String(n).slice(0, 4)}` : '';
+    const CORES = ['var(--lilas)', 'var(--rosa)', 'var(--azul)', 'var(--menta)', 'var(--amarelo)', 'var(--pessego)', 'var(--salvia)'];
+    const iniciais = n => n.trim().split(/\s+/).filter(Boolean).map(p => p[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
+    const comData = pacientes.map((p, i) => {
+        const k = p.nome.trim().toLowerCase();
+        let ult = 0;
+        (ler('historico_' + k) || []).forEach(x => { ult = Math.max(ult, dataNum(x && x.data)); });
+        (ler('sessoes_' + k) || []).forEach(x => { ult = Math.max(ult, dataNum(x && x.data)); });
+        return { nome: p.nome.trim(), ult, i };
+    }).sort((a, b) => b.ult - a.ult || b.i - a.i);
+    $('recentes').innerHTML = comData.slice(0, 4).map((p, i) =>
+        `<a class="pac" href="paciente.html?paciente=${encodeURIComponent(p.nome)}"><span class="av" style="background:${CORES[i % CORES.length]}">${esc(iniciais(p.nome))}</span><span><b>${esc(p.nome)}</b><small>${p.ult ? 'Último: ' + fmt(p.ult) : 'Sem registros ainda'}</small></span></a>`
+    ).join('') + `<a class="pac novo" href="pacientes.html">＋ Novo paciente</a>`;
+
+    // ---------- Cartões ----------
+    $('ferramentas').innerHTML = GRUPOS.map(g => {
+        const qtd = g.itens ? g.itens.filter(i => i[0] !== '—').length : (g.id === 'jogos' ? nJogos : 0);
+        const tag = g.link ? `<a class="card" href="${g.link}">` : `<button class="card" type="button" data-grupo="${g.id}">`;
+        return tag + `<span class="ic" style="background:${g.cor}">${g.ic}</span><h3>${esc(g.nome)}</h3><p>${esc(g.desc)}</p>
+            <span class="rodape"><span>${qtd ? qtd + (g.id === 'jogos' ? ' jogos' : g.itens ? ' opções' : '') : 'Abrir'}</span><span>›</span></span>` + (g.link ? '</a>' : '</button>');
+    }).join('');
+
+    // ---------- Janela de cada grupo ----------
+    function abrirGrupo(id) {
+        const g = GRUPOS.find(x => x.id === id);
+        if (!g) return;
+        $('modal').innerHTML = `<div class="alca"></div><div class="cab"><span class="ic" style="background:${g.cor};width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:22px">${g.ic}</span><h3>${esc(g.nome)}</h3><button class="fechar" type="button" aria-label="Fechar">✕</button></div>` +
+            g.itens.map(it => it[0] === '—' ? `<div class="grupo">${esc(it[1])}</div>` :
+                `<a class="item" href="${it[0]}"><span class="e" style="background:${g.cor}">${it[1]}</span><span>${esc(it[2])}${it[3] ? `<small>${esc(it[3])}</small>` : ''}</span></a>`).join('');
+        $('fundoModal').classList.add('aberto');
+        document.body.style.overflow = 'hidden';
+        $('modal').querySelector('.fechar').onclick = fecharGrupo;
+    }
+    function fecharGrupo() { $('fundoModal').classList.remove('aberto'); document.body.style.overflow = ''; }
+    $('fundoModal').addEventListener('click', e => { if (e.target === $('fundoModal')) fecharGrupo(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharGrupo(); });
+    document.querySelectorAll('[data-grupo]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); abrirGrupo(b.dataset.grupo); }));
+
+    // ---------- Busca geral ----------
+    const INDICE = [];
+    pacientes.forEach(p => INDICE.push({ url: 'paciente.html?paciente=' + encodeURIComponent(p.nome.trim()), ic: '👤', nome: p.nome.trim(), tipo: 'Paciente', cor: 'var(--azul)' }));
+    GRUPOS.forEach(g => {
+        if (g.itens) g.itens.filter(i => i[0] !== '—').forEach(i => INDICE.push({ url: i[0], ic: i[1], nome: i[2], tipo: g.nome + (i[3] ? ' · ' + i[3] : ''), cor: g.cor }));
+        else INDICE.push({ url: g.link, ic: g.ic, nome: g.nome, tipo: g.desc, cor: g.cor });
+    });
+    (window.FonoJogos ? FonoJogos.CATEGORIAS : []).forEach(c => c.jogos.forEach(j => INDICE.push({ url: j[0], ic: j[1], nome: j[2], tipo: 'Jogo · ' + c.nome.replace(/^\S+\s/, ''), cor: 'var(--rosa)' })));
+
+    let sel = -1;
+    function buscar() {
+        const q = norm($('busca').value.trim());
+        const box = $('resultados');
+        sel = -1;
+        if (!q) { box.style.display = 'none'; return; }
+        const termos = q.split(/\s+/);
+        const achados = INDICE.filter(x => { const t = norm(x.nome + ' ' + x.tipo); return termos.every(p => t.includes(p)); })
+            .sort((a, b) => (norm(b.nome).startsWith(q) - norm(a.nome).startsWith(q))).slice(0, 12);
+        box.innerHTML = achados.length ? achados.map(x => `<a href="${x.url}"><span class="ic" style="background:${x.cor}">${x.ic}</span><span>${esc(x.nome)}<small>${esc(x.tipo)}</small></span></a>`).join('')
+            : '<div class="nada">Nada encontrado. Tente outra palavra.</div>';
+        box.style.display = 'block';
+    }
+    $('busca').addEventListener('input', buscar);
+    $('busca').addEventListener('focus', buscar);
+    $('busca').addEventListener('keydown', e => {
+        const links = [...$('resultados').querySelectorAll('a')];
+        if (!links.length) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length; links.forEach((l, i) => l.classList.toggle('ativo', i === sel)); }
+        if (e.key === 'Enter') { e.preventDefault(); (links[sel] || links[0]).click(); }
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('.busca')) $('resultados').style.display = 'none'; });
     </script>
 </body>
 </html>
