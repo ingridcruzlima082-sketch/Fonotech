@@ -134,6 +134,22 @@
             };
         }
 
+        // Pontuação do PROC Detalhado calculada da ficha salva (mesma regra de protocolo_proc.html)
+        function resumoPROC(d) {
+            if (!d) return null;
+            const v = n => +(d[n] || 0);
+            const marc = (pre, vals, max) => Math.min(max, vals.reduce((a, x, i) => a + (d[pre + '_' + i] === true ? x : 0), 0));
+            const algo = Object.keys(d).some(k => /^(hd|fc|meio|ctx|comp|man|simb|org|imig|imis)_?/.test(k) && d[k] !== false && d[k] !== '');
+            if (!algo) return null;
+            let hd = 0; for (let i = 0; i < 5; i++) hd += v('hd_' + i);
+            let fc = 0; for (let i = 0; i < 7; i++) fc += v('fc_' + i);
+            const meios = Math.max(v('meio_voc') + v('meio_gestos'), v('meio_gestos') + v('meio_oral'));
+            const r1 = hd + fc + meios + v('ctx'), r2 = v('comp');
+            const r3 = marc('man', [0, 0, 1, 1, 1, 2, 2, 5, 10], 10) + marc('simb', [0, 1, 2, 3, 4, 5, 5], 20) + marc('org', [0, 1, 1, 2, 3, 4, 4, 5], 20)
+                + Math.min(20, marc('imig', [0, 1, 3], 99) + marc('imis', [0, 2, 3, 5, 6], 99));
+            return `Habilidades comunicativas ${r1}/70 · Compreensão ${r2}/60 · Desenvolvimento cognitivo ${r3}/70 · Total ${r1 + r2 + r3}/200`;
+        }
+
         function ficha(nomeParam) {
             const k = nomeParam.trim().toLowerCase();
             const cad = cadastro.find(p => p.nome.trim().toLowerCase() === k) || {};
@@ -166,6 +182,20 @@
                 }
                 return { n, regs, ultimaPct: ps.length ? ps[ps.length - 1] + '%' : '—', seta, ultima: regs[regs.length - 1] };
             }).sort((a, b) => (dataBR(b.ultima.data) || 0) - (dataBR(a.ultima.data) || 0));
+
+            // resumo das avaliações: registros do histórico + fichas preenchidas
+            const avals = hist.filter(h => ehAvaliacao(h.jogo)).map(h => ({ n: h.jogo, res: h.pontuacao, data: h.data, pag: null }));
+            FICHAS.forEach(f => {
+                const d = ler(f.base + '__' + k);
+                if (!d) return;
+                const pal = f.nome.replace(/^Protocolo /, '').toLowerCase().split(/[\s–-]+/).filter(Boolean);
+                const casa = a => { const t = (a.n || '').toLowerCase(); return t.includes(pal[0]) && t.includes(pal[pal.length - 1]); };
+                if (avals.some(casa)) { avals.filter(casa).forEach(a => a.pag = f.pag); return; }
+                const dataF = d.p_data || d.data_avaliacao || d.data || '';
+                const res = f.base === 'ficha_proc_hage_zorzi' ? resumoPROC(d) : null;
+                avals.push({ n: f.nome, res: res || 'Ficha preenchida', data: /\d{1,2}\/\d{1,2}\/\d{4}/.test(dataF) ? dataF : '—', pag: f.pag });
+            });
+            avals.sort((a, b) => (dataBR(b.data) || 0) - (dataBR(a.data) || 0));
 
             const metas = (plano.metas || []).filter(m => m && (m.objetivo || m.atividade));
             const p = enc(nome);
@@ -250,6 +280,13 @@
                     <p id="sMsg" style="font-size:13.5px;margin:8px 0 0"></p>
                 </div>
                 <div id="listaSessoes"></div>
+            </div>
+
+            <div class="card">
+                <h2>Resumo das avaliações feitas</h2>
+                ${avals.length ? `<table><tr><th style="width:110px">Data</th><th>Avaliação</th><th>Resultado</th></tr>
+                    ${avals.map(a => `<tr><td>${esc(a.data || '—')}</td><td>${a.pag ? `<a href="${a.pag}?paciente=${p}">${esc(a.n)}</a>` : esc(a.n)}</td><td>${esc(a.res)}</td></tr>`).join('')}</table>`
+                    : '<p class="vazio">Nenhuma avaliação feita ainda.</p>'}
             </div>
 
             <div class="card">
