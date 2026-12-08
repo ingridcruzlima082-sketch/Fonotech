@@ -2,117 +2,66 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Protocolo de Observação Comportamental (PROC) - FonoTech</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .pagina-doc { 
-            max-width: 950px; 
-            margin: 30px auto; 
-            background: #FFFFFF; 
-            padding: 40px; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
-            font-family: 'Helvetica Neue', Arial, sans-serif; 
-            color: #4A4063; 
-        }
-        .cabecalho-tabela {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-            font-size: 13px;
-        }
-        .cabecalho-tabela th, .cabecalho-tabela td {
-            border: 1px solid #B0C1DD;
-            padding: 6px 10px;
-        }
-        .cabecalho-tabela th {
-            background-color: #FAF6FB;
-            text-align: center;
-        }
-        .tabela-proc {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 15px;
-            font-size: 12.5px;
-        }
-        .tabela-proc th, .tabela-proc td {
-            border: 1px solid #B0C5DD;
-            padding: 6px 8px;
-            text-align: left;
-        }
-        .tabela-proc th {
-            background-color: #FAF6FB;
-            color: #4A4063;
-        }
-        .titulo-secao {
-            background-color: #DFE8F3;
-            color: #4A4063;
-            font-weight: bold;
-            text-align: center;
-            text-transform: uppercase;
-            font-size: 13px;
-            padding: 8px;
-            border: 1px solid #B0C1DD;
-        }
-        .total-linha {
-            background-color: #F6F1CB !important;
-            font-weight: bold;
-            text-align: right;
-        }
-        .input-num {
-            width: 60px;
-            border: none;
-            background: transparent;
-            text-align: center;
-            font-weight: bold;
-            font-size: 13px;
-            outline: none;
-        }
-        .input-texto {
-            width: 100%;
-            border: none;
-            background: transparent;
-            font-family: inherit;
-            font-size: 12.5px;
-            outline: none;
-        }
-        .input-obs {
-            width: 100%;
-            border: 1px dashed #B0C5DD;
-            padding: 6px;
-            background: #FAF6FB;
-            font-size: 12px;
-            border-radius: 4px;
-            margin-bottom: 15px;
-            outline: none;
-        }
-        .sintese-tabela {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            font-size: 13px;
-        }
-        .sintese-tabela th, .sintese-tabela td {
-            border: 1px solid #B0C1DD;
-            padding: 8px;
-            text-align: center;
-        }
-        .sintese-tabela th {
-            background-color: #FAF6FB;
-        }
-        .status-salvamento {
-            font-size: 12px;
-            color: #297A47;
-            font-weight: 600;
-            background: #DFF9E8;
-            padding: 4px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        @media print { 
-            .no-print { display: none !important; } 
-            body { background: #FFFFFF !important; padding: 0 !important; } 
-            .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 10px !important; } 
+        .pagina-doc { max-width: 820px; margin: 20px auto; background: #FFFFFF; padding: 36px 40px; border-radius: 8px; box-shadow: 0 4px 20px rgba(110, 90, 150, 0.08); font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 13.5px; line-height: 1.35; }
+        .pagina-doc h1 { font-family: Arial, Helvetica, sans-serif !important; font-size: 15px; text-align: center; margin: 0; color: #222 !important; letter-spacing: 0; }
+        .pagina-doc .autores { text-align: center; font-weight: bold; margin: 2px 0 18px; }
+        .pagina-doc h2 { font-family: Arial, Helvetica, sans-serif !important; font-size: 14px; margin: 18px 0 2px; color: #222 !important; letter-spacing: 0; }
+        .pagina-doc h3 { font-family: Arial, Helvetica, sans-serif !important; font-size: 13.5px; margin: 12px 0 2px; color: #222 !important; letter-spacing: 0; }
+        .instrucao { margin: 0 0 3px 12px; }
+        .caixa { border: 1px solid #333; }
+        .caixa .lin { padding: 2px 6px; }
+        .caixa .total { border-top: 1px solid #333; padding: 3px 6px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .caixa .total output { min-width: 60px; text-align: right; font-size: 14px; }
+        .item { padding: 2px 6px 3px 6px; }
+        .item .enun::before { content: "➢"; margin-right: 8px; }
+        .opcoes { padding-left: 30px; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+        /* marcação: a opção escolhida fica destacada; na impressão, circulada */
+        .op { cursor: pointer; border-radius: 6px; padding: 0 4px; user-select: none; }
+        .op input { position: absolute; opacity: 0; pointer-events: none; }
+        .op:hover { background: #F3ECFA; }
+        .op.sel { background: #E8D5F5; font-weight: bold; outline: 1.5px solid #9C7BC7; }
+        .esc .op { display: block; padding: 1px 6px; margin: 0; border-radius: 0; }
+        .blk { break-inside: avoid; page-break-inside: avoid; }
+        .esc .op .rec { display: block; padding-left: 38px; }
+        .duas { display: grid; grid-template-columns: 1fr 1fr; }
+        .duas > div { padding: 2px 6px; }
+        .duas > div + div { border-left: 1px solid #333; }
+        .duas .rod { border-top: 1px solid #333; font-weight: bold; }
+        .divisor { border-top: 1px solid #333; margin: 4px 0; width: 92%; }
+        .ident { border: 1px solid #333; padding: 4px 6px; }
+        .ident .l { display: flex; gap: 8px; align-items: baseline; margin: 2px 0; }
+        .ident input { flex: 1; border: 0; border-bottom: 1px solid #555; font: inherit; padding: 1px 2px; background: transparent; min-width: 60px; color: #222; }
+        table.pont { border-collapse: collapse; width: 100%; margin-top: 4px; }
+        table.pont th, table.pont td { border: 1px solid #333; padding: 2px 6px; }
+        table.pont th { font-weight: bold; }
+        table.pont td.c, table.pont th.c { text-align: center; }
+        .carac { margin: 14px 0 0; }
+        .carac > b::before { content: "•"; margin-right: 14px; }
+        .carac .op { display: block; padding: 1px 6px 1px 52px; text-indent: -22px; border-radius: 6px; margin: 1px 0; }
+        .quadro { border: 1px solid #333; padding: 6px 8px; margin-top: 16px; }
+        .quadro textarea { width: 100%; border: 0; resize: vertical; font: inherit; min-height: 150px; background: transparent; color: #222; }
+        .figura { font-weight: bold; margin-top: 12px; }
+        .ref { margin-top: 30px; border-top: 2px dashed #ccc; padding-top: 14px; }
+        .ref table { border-collapse: collapse; width: 100%; margin: 6px 0 4px; font-size: 12.5px; }
+        .ref th, .ref td { border-bottom: 1px solid #999; padding: 3px 6px; text-align: center; }
+        .ref th:first-child, .ref td:first-child { text-align: left; }
+        .ref caption { caption-side: bottom; text-align: left; font-size: 12px; padding-top: 3px; }
+        .aviso-ref { background: #FDF1C3; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; margin: 6px 0 10px; }
+        .status-salvamento { font-size: 12px; color: #297A47; font-weight: 600; background: #DCF5E6; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+        @media (max-width: 640px) { .pagina-doc { padding: 18px 14px; } .duas { grid-template-columns: 1fr; } .duas > div + div { border-left: 0; border-top: 1px solid #333; } }
+        @media print {
+            .no-print, #seloPaciente { display: none !important; }
+            body { background: #fff !important; padding: 0 !important; }
+            .pagina-doc { box-shadow: none; margin: 0; padding: 0; max-width: none; font-size: 11.5px; }
+            .op.sel { background: none; outline: 1.5px solid #000; border-radius: 10px; }
+            .op:not(.sel) { outline: none; }
+            .caixa, .quadro, table.pont { break-inside: avoid; }
+            .ref { break-before: page; }
+            @page { size: A4; margin: 14mm 14mm; }
         }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
@@ -128,265 +77,256 @@
     <script src="fichas.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 950px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
+    <div class="no-print" style="max-width: 820px; margin: 20px auto 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <a href="avaliacoes.html"><button type="button">⬅️ Voltar</button></a>
         <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
     </div>
 
-    <div class="pagina-doc">
-        <!-- CABEÇALHO DO PROTOCOLO -->
-        <table class="cabecalho-tabela">
-            <tr>
-                <th colspan="4" style="background-color: #FBE8F3; font-size: 14px; font-weight: bold;">PROTOCOLO DE OBSERVAÇÃO COMPORTAMENTAL (PROC)</th>
-            </tr>
-            <tr>
-                <th colspan="4" style="background-color: #FBE8F3;">Jaime Zorzi e Simone Hage (2004) - 12 a 48 meses</th>
-            </tr>
-            <tr>
-                <td colspan="2"><strong>Nome da criança:</strong> <input type="text" id="p_nome" class="salvavel input-texto" placeholder="Nome completo..."></td>
-                <td colspan="2"><strong>DN / Idade:</strong> <input type="text" id="p_dn" class="salvavel input-texto" placeholder="Ex: 6 anos e 4 meses"></td>
-            </tr>
-            <tr>
-                <td colspan="2"><strong>Data da avaliação:</strong> <input type="text" id="p_data" class="salvavel input-texto"></td>
-                <td colspan="2"><strong>Avaliador:</strong> <input type="text" id="p_aval" class="salvavel input-texto" value="Ingrid Cruz"></td>
-            </tr>
-            <tr>
-                <td colspan="4" style="background-color: #F6F1CB;"><strong>Colocar o grupo ao qual a criança pertence:</strong> <input type="text" id="p_grupo" class="salvavel input-texto" placeholder="Informe o grupo..."></td>
-            </tr>
-        </table>
+    <div class="pagina-doc" id="doc">
+        <h1>PROTOCOLO DE OBSERVAÇÃO COMPORTAMENTAL</h1>
+        <div class="autores">Jaime Zorzi e Simone Hage (2004)</div>
 
-        <!-- 1. HABILIDADES COMUNICATIVAS -->
-        <table class="tabela-proc">
-            <tr><td colspan="2" class="titulo-secao">1. HABILIDADES COMUNICATIVAS DA CRIANÇA</td></tr>
-            <tr><td colspan="2" style="background-color: #FAF6FB; font-weight: bold;">1a. Habilidades dialógicas ou conversacionais</td></tr>
-            <tr>
-                <td style="width: 85%;">Intenção comunicativa</td>
-                <td style="width: 15%; text-align: center;"><input type="number" id="s1_1" class="salvavel calc-hab input-num" value="0" min="0" max="4" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td>Inicia a conversação / interação</td>
-                <td style="text-align: center;"><input type="number" id="s1_2" class="salvavel calc-hab input-num" value="0" min="0" max="4" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td>Responde ao interlocutor</td>
-                <td style="text-align: center;"><input type="number" id="s1_3" class="salvavel calc-hab input-num" value="0" min="0" max="4" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td>Aguarda seu turno (não se precipita, interrompendo)</td>
-                <td style="text-align: center;"><input type="number" id="s1_4" class="salvavel calc-hab input-num" value="0" min="0" max="4" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td>Participa ativamente da atividade dialógica (alternância de turnos)</td>
-                <td style="text-align: center;"><input type="number" id="s1_5" class="salvavel calc-hab input-num" value="0" min="0" max="4" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td class="total-linha">TOTAL 1a (máximo 20 pontos):</td>
-                <td style="text-align: center; background-color: #F6F1CB; font-weight: bold;" id="tot_1a">0</td>
-            </tr>
-        </table>
-        <div style="font-size: 11px; font-weight: bold; color: #7A2929;">Observações 1a:</div>
-        <input type="text" id="obs_1a" class="salvavel input-obs" placeholder="Observações sobre Habilidades Dialógicas...">
+        <h2 style="margin-top:0">IDENTIFICAÇÃO</h2>
+        <div class="ident">
+            <div class="l">Nome: <input id="p_nome" class="campo"></div>
+            <div class="l">Idade: <input id="p_idade" class="campo" style="max-width:200px"> Data de nascimento: <input id="p_nasc" class="campo"></div>
+            <div class="l">Nível de escolaridade: <input id="p_escolaridade" class="campo" style="max-width:150px"> Escola: <input id="p_escola" class="campo"></div>
+            <div class="l">Encaminhamento: <input id="p_encaminhamento" class="campo"></div>
+            <div class="l">Motivo do encaminhamento: <input id="p_motivo" class="campo"></div>
+            <div class="l">Data da avaliação: <input id="p_data" class="campo" style="max-width:120px"> Realizada por: <input id="p_avaliador" class="campo"></div>
+        </div>
 
-        <!-- 1b. Funções Comunicativas -->
-        <table class="tabela-proc">
-            <tr><td colspan="2" style="background-color: #FAF6FB; font-weight: bold;">1b. Funções Comunicativas</td></tr>
-            <tr><td>Instrumental - solicitação de objetos, ações</td><td style="width: 15%; text-align: center;"><input type="number" id="s1_b1" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr><td>Protesto – interrupção com fala ou ação indesejada</td><td style="text-align: center;"><input type="number" id="s1_b2" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr><td>Interativa – uso de expressões sociais (oi, tchau)</td><td style="text-align: center;"><input type="number" id="s1_b3" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr><td>Nomeação – espontânea de objetos, pessoas, ações</td><td style="text-align: center;"><input type="number" id="s1_b4" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr><td>Informativa – comentários, informações espontâneas</td><td style="text-align: center;"><input type="number" id="s1_b5" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr><td>Heurística – solicitação de informação ou permissão</td><td style="text-align: center;"><input type="number" id="s1_b6" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr><td>Narrativa – presença de turnos narrativos</td><td style="text-align: center;"><input type="number" id="s1_b7" class="salvavel calc-hab input-num" value="0" min="0" max="2" oninput="calcularTotais()"></td></tr>
-            <tr>
-                <td class="total-linha">TOTAL 1b (máximo 15 pontos):</td>
-                <td style="text-align: center; background-color: #F6F1CB; font-weight: bold;" id="tot_1b">0</td>
-            </tr>
-        </table>
-        <div style="font-size: 11px; font-weight: bold; color: #7A2929;">Observações 1b:</div>
-        <input type="text" id="obs_1b" class="salvavel input-obs" placeholder="Observações sobre Funções Comunicativas...">
+        <div id="corpo"></div>
 
-        <!-- 1c e 1d -->
-        <table class="tabela-proc">
-            <tr><td colspan="2" style="background-color: #FAF6FB; font-weight: bold;">1c. Meios de Comunicação (Gestual e Verbal) / 1d. Níveis de Contextualização</td></tr>
-            <tr>
-                <td>Pontuação obtida em Meios de Comunicação e Verbal (Máx 20):</td>
-                <td style="width: 15%; text-align: center;"><input type="number" id="s1_c" class="salvavel calc-hab input-num" value="0" min="0" max="20" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td>Pontuação obtida em Níveis de Contextualização (Máx 15):</td>
-                <td style="text-align: center;"><input type="number" id="s1_d" class="salvavel calc-hab input-num" value="0" min="0" max="15" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td class="total-linha">TOTAL HABILIDADES COMUNICATIVAS (Máx 70):</td>
-                <td style="text-align: center; background-color: #F6CBCB; font-weight: bold;" id="tot_hab_geral">0</td>
-            </tr>
-        </table>
-        <div style="font-size: 11px; font-weight: bold; color: #7A2929;">Observações Habilidades Comunicativas:</div>
-        <input type="text" id="obs_hab" class="salvavel input-obs" placeholder="Observações gerais...">
+        <div class="quadro"><b>Observações:</b><textarea id="observacoes" class="campo"></textarea></div>
+        <div class="quadro"><b>Conclusões:</b><textarea id="conclusoes" class="campo" style="min-height:90px"></textarea></div>
+        <div class="figura">Figura 1 – Protocolo de Observação Comportamental</div>
 
-        <!-- 2. COMPREENSÃO DA LINGUAGEM -->
-        <table class="tabela-proc">
-            <tr><td colspan="2" class="titulo-secao">2. COMPREENSÃO DA LINGUAGEM VERBAL</td></tr>
-            <tr>
-                <td>Pontuação de Compreensão (Máx 60):<br><span style="font-size: 11px; color: #6E6884;">(Ex: 0 a 60 conforme ordens e respostas atendidas)</span></td>
-                <td style="width: 15%; text-align: center;"><input type="number" id="val_comp" class="salvavel calc-comp input-num" value="0" min="0" max="60" oninput="calcularTotais()"></td>
-            </tr>
-            <tr>
-                <td class="total-linha">TOTAL COMPREENSÃO (Máx 60):</td>
-                <td style="text-align: center; background-color: #F6CBCB; font-weight: bold;" id="tot_comp_geral">0</td>
-            </tr>
-        </table>
-        <div style="font-size: 11px; font-weight: bold; color: #7A2929;">Observações Compreensão:</div>
-        <input type="text" id="obs_comp" class="salvavel input-obs" placeholder="Observações sobre compreensão...">
+        <div class="ref" id="referencia"></div>
 
-        <!-- 3. ASPECTOS COGNITIVOS -->
-        <table class="tabela-proc">
-            <tr><td colspan="2" class="titulo-secao">3. ASPECTOS DO DESENVOLVIMENTO COGNITIVO</td></tr>
-            <tr><td>3a. Forma de manipulação dos objetos (Máx 10):</td><td style="width: 15%; text-align: center;"><input type="number" id="cog_a" class="salvavel calc-cog input-num" value="0" min="0" max="10" oninput="calcularTotais()"></td></tr>
-            <tr><td>3b. Nível de desenvolvimento do simbolismo (Máx 20):</td><td style="text-align: center;"><input type="number" id="cog_b" class="salvavel calc-cog input-num" value="0" min="0" max="20" oninput="calcularTotais()"></td></tr>
-            <tr><td>3c. Nível de organização do brinquedo (Máx 20):</td><td style="text-align: center;"><input type="number" id="cog_c" class="salvavel calc-cog input-num" value="0" min="0" max="20" oninput="calcularTotais()"></td></tr>
-            <tr><td>3d. Imitação gestual e sonora (Máx 20):</td><td style="text-align: center;"><input type="number" id="cog_d" class="salvavel calc-cog input-num" value="0" min="0" max="20" oninput="calcularTotais()"></td></tr>
-            <tr>
-                <td class="total-linha">TOTAL ASPECTOS COGNITIVOS (Máx 70):</td>
-                <td style="text-align: center; background-color: #F6CBCB; font-weight: bold;" id="tot_cog_geral">0</td>
-            </tr>
-        </table>
-        <div style="font-size: 11px; font-weight: bold; color: #7A2929;">Observações Cognitivo:</div>
-        <input type="text" id="obs_cog" class="salvavel input-obs" placeholder="Observações sobre aspectos cognitivos...">
+        <p class="no-print" style="font-size:12px;color:#6E6884;margin-top:18px">Fonte: Hage SRV, Pereira TC, Zorzi JL. Protocolo de Observação Comportamental – PROC: valores de referência para uma análise quantitativa. Rev. CEFAC. 2012;14(4):677-690.</p>
 
-        <!-- TABELA SÍNTESE FINAL -->
-        <div class="titulo-secao" style="margin-top: 25px;">QUADRO SÍNTESE DOS RESULTADOS</div>
-        <table class="sintese-tabela">
-            <tr>
-                <th>Aspectos observados</th>
-                <th>Pontuação da criança</th>
-                <th>Pontuação média 2 anos</th>
-                <th>Pontuação média 3 anos</th>
-                <th>Pontuação máxima</th>
-            </tr>
-            <tr>
-                <td style="text-align: left;">1. Habilidades comunicativas (expressivas):</td>
-                <td style="background-color: #F6CBCB; font-weight: bold;" id="res_hab">0</td>
-                <td>51,44</td>
-                <td>58,12</td>
-                <td>70</td>
-            </tr>
-            <tr>
-                <td style="text-align: left;">2. Compreensão da linguagem verbal:</td>
-                <td style="background-color: #F6CBCB; font-weight: bold;" id="res_comp">0</td>
-                <td>50,70</td>
-                <td>59,41</td>
-                <td>60</td>
-            </tr>
-            <tr>
-                <td style="text-align: left;">3. Aspectos do desenvolvimento cognitivo:</td>
-                <td style="background-color: #F6CBCB; font-weight: bold;" id="res_cog">0</td>
-                <td>31,96</td>
-                <td>44,53</td>
-                <td>70</td>
-            </tr>
-            <tr style="font-weight: bold; background-color: #F6F1CB;">
-                <td style="text-align: left;">Total da pontuação:</td>
-                <td id="res_total">0</td>
-                <td>137,11</td>
-                <td>162,06</td>
-                <td>200</td>
-            </tr>
-        </table>
-
-        <div style="font-size: 11px; font-weight: bold; color: #7A2929; margin-top: 15px;">Parecer / Observações Finais:</div>
-        <input type="text" id="parecer_final" class="salvavel input-obs" placeholder="Ex: Criança bem mais comunicativa. Contato visual e boa compreensão...">
-
-        <!-- BOTÕES DE AÇÃO -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button onclick="limparFormulario()" style="background:#FAE6E6; color:#7A2929; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar Ficha</button>
-            <button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
+        <div class="no-print" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px">
+            <button type="button" onclick="limparFormulario()" style="background:#F8D7E3;color:#7A2929;padding:10px 18px;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🗑️ Limpar ficha</button>
+            <button type="button" onclick="window.print()" style="background:#E8D5F5;color:#4A4063;padding:10px 20px;border:none;border-radius:6px;cursor:pointer;font-weight:bold">🖨️ Imprimir / Salvar PDF</button>
         </div>
     </div>
 
-    <script>
-        if(!document.getElementById('p_data').value) {
-            document.getElementById('p_data').value = new Date().toLocaleDateString('pt-BR');
-        }
+<script>
+// ---------------- Estrutura do protocolo (texto exatamente como na Figura 1 do artigo) ----------------
+const FREQ = (a, b, c) => [['ausente', a], ['presente raramente', b], ['presente freqüentemente', c]];
+const P = {
+  hd: { titulo: '1a. Habilidades dialógicas ou conversacionais', instrucao: 'Verificar a participação e o grau de envolvimento da criança nos intercâmbios comunicativos', max: 16, total: 'Total da pontuação (máximo = 16 pontos):', itens: [
+    'Inicia a conversação/interação',
+    'Responde ao interlocutor',
+    'Aguarda seu turno (não se precipita, interrompendo o interlocutor)',
+    'Participa ativamente da atividade dialógica (alternância de turnos na interação)'
+  ], ops: FREQ(0, 2, 4) },
+  fc: { titulo: '1b. Funções comunicativas', max: 14, total: 'Total da pontuação (máximo = 14 pontos):', itens: [
+    'Instrumental - solicitação de objetos, ações (“dar um brinquedo; abrir uma porta”)',
+    'protesto – interrupção com fala ou ação uma ação indesejada (“pára”)',
+    'interativa – uso de expressões sociais para iniciar ou encerrar a interação (“oi, tchau”)',
+    'nomeação – nomeação espontânea de objetos, pessoas ações (“ó cachorro”)',
+    'informativa – comentários, informações espontâneas na interação (“ó meu sapato”)',
+    'heurística – solicitação de informação ou permissão (“pode pegar? / Cadê a bola?)',
+    'narrativa – presença de turnos narrativos (“o príncipe beijou a princesa e casou”)'
+  ], ops: FREQ(0, 1, 2) }
+};
+const ESCALAS = {
+  ctx: { titulo: '1d. Níveis de contextualização da linguagem', total: 'Nível de pontuação obtido (máximo = 15)', max: 15, tipo: 'radio', ops: [
+    [5, 'linguagem refere-se somente à situação imediata e concreta'],
+    [10, 'linguagem descreve a ação que está sendo realizada e faz referências ao', 'passado e / ou ao futuro imediato, sem ultrapassar o contexto imediato'],
+    [15, 'linguagem vai além da situação imediata, referindo-se a eventos mais distantes no tempo', '(evoca situações passadas e antecipa situações futuras não imediatas)']
+  ]},
+  comp: { titulo: null, total: 'Nível de pontuação obtido (máximo = 40)', max: 40, tipo: 'radio', ops: [
+    [0, 'Não apresenta respostas à linguagem'], [10, 'responde assistematicamente'], [15, 'Atende quando é chamada'],
+    [20, 'Compreende somente ordens com uma ação'], [25, 'Compreende somente ordens com até duas ações'],
+    [30, 'Compreende ordens com 3 ou mais ações, solicitações e  comentários  somente quando se', 'referem a  objetos, pessoas ou situações presentes'],
+    [40, 'Compreende ordens com 3 ou mais ações, solicitações e comentários que se referem a objetos,', 'pessoas ou situações ausentes']
+  ]},
+  man: { titulo: '3a.  Formas de manipulação dos objetos', total: 'Total da pontuação (máximo = 15)', max: 15, tipo: 'check', ops: [
+    [0, 'Não se interessa pelos objetos'], [0, 'Desiste da atividade quando surge algum obstáculo'],
+    [1, 'Atua sobre os objetos de modo repetitivo ou estereotipado (põe tudo na boca, joga)'], [1, 'Explora os objetos por  meio de poucas ações'],
+    [1, 'Tempo de atenção curto, explorando os objetos de modo rápido e superficial'], [2, 'Persiste na atividade quando surge algum obstáculo, tentando superá-lo'],
+    [10, 'Explora os objetos um a um de modo diversificado'], [15, 'Atua sobre dois ou mais objetos ao mesmo tempo relacionando-os de maneira diversificada']
+  ]},
+  simb: { titulo: '3b. Nível de desenvolvimento do simbolismo', total: 'Total da pontuação (máximo = 20):', max: 20, tipo: 'check', ops: [
+    [0, 'Não apresenta condutas simbólicas, somente sensório-motoras'], [1, 'Faz uso convencional dos objetos'],
+    [2, 'Apresenta esquemas simbólicos (centrados no próprio corpo)'], [3, 'Usa bonecos ou outros parceiros no brinquedo simbólico'],
+    [4, 'Organiza ações simbólicas em uma seqüência'], [5, 'Cria símbolos fazendo uso de objetos substitutos ou gestos simbólicos para representar', 'objetos ausentes'],
+    [5, 'Faz uso da linguagem verbal para relatar o que está acontecendo na situação de brinquedo']
+  ]},
+  org: { titulo: '3c. Nível de organização do brinquedo', total: 'Total da pontuação (máximo = 15):', max: 15, tipo: 'check', ops: [
+    [0, 'manipula os objetos sem uma organização dos mesmos'],
+    [1, 'organiza as miniaturas em pequenos grupos, reproduzindo situações parciais, mas sem uma', 'organização de todo o conjunto  (ex: cadeiras colocadas em volta da mesa)'],
+    [1, 'faz pequenos agrupamentos de dois ou três objetos (ex: xícara ao lado da colher)'],
+    [2, 'enfileira os objetos (coloca um ao lado do outro, como se fizesse uma fila ou linha)'],
+    [3, 'organiza os objetos distribuindo-os de modo a configurar os diversos cômodos da casa'],
+    [4, 'agrupa os objetos em categorias definidas, formando classes'], [4, 'seria os objetos de acordo com diferenças (ex.: do maior para o menor)']
+  ]}
+};
+const MEIOS = {
+  gestos: [[1, 'somente gestos não simbólicos elementares', '(pegar na mão e levar, puxar, cutucar)'], [2, 'gestos não simbólicos convencionais', '(apontar, negar com a cabeça, gesto de vem cá)'], [3, 'gestos simbólicos', '(gestos que representam ações, objetos, idade)']],
+  voc: [[1, 'somente vocalizações não articuladas'], [2, 'vocalizações não articuladas e articuladas', 'com entonação da língua (jargão)']],
+  oral: [[7, 'palavras isoladas contextuais', '(ligadas ao contexto imediato)'], [9, 'palavras isoladas  referenciais', '(não ligadas ao contexto imediato)'], [11, 'frases “telegráficas” com 3 ou mais palavras', 'de categorias diferentes'], [13, 'relato de experiências imediatas com frases', 'com 5/6 palavras sem omissões de elementos', '(“o que você está fazendo? Eu estou ...”)'], [15, 'relato verbal de experiências não imediatas', '(“o que aconteceu na escola? Teve um dia ...”)']]
+};
+const CARAC = {
+  c_hab: ['Características gerais das habilidades comunicativas', [
+    'não apresenta comunicação intencional',
+    'comunicação intencional com funções primárias, restrita participação em atividade dialógica por meios não verbais e não simbólicos',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios não verbais, mas simbólicos',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios verbais, mas ligados ao contexto imediato',
+    'comunicação intencional plurifuncional, ampla participação em atividade dialógica por meios verbais, não ligados ao contexto imediato por meios não verbais, mas simbólicos']],
+  c_comp: ['Características gerais da compreensão da linguagem oral', [
+    'não demostra compreensão da linguagem oral', 'compreende somente ordens com uma ação ligadas ao contexto imediato',
+    'compreende ordens com até duas ações ligadas ao contexto imediato', 'compreende ordens com 3 ou mais ações e comentários ligados somente ao contexto imediato',
+    'compreende ordens com 3 ou mais ações e comentários não ligados ao contexto imediato']],
+  c_cog: ['Características gerais do desenvolvimento cognitivo', ['sensório motor – fases iniciais', 'sensório motor – fases  avançadas', 'transição entre sensório motor e representativo', 'representativo']]
+};
 
-        const CHAVE_STORAGE = FonoFicha.chave({ base: "ficha_protocolo_proc_v2", campoNome: "p_nome" });
+// ---------------- Montagem ----------------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const n2 = v => String(v).padStart(2, '0');
+const colchete = v => v < 10 ? `[ ${v} ]` : `[${n2(v)}]`;
 
-        function calcularTotais() {
-            // 1a
-            let t1a = 0;
-            for(let i=1; i<=5; i++) {
-                t1a += Number(document.getElementById('s1_' + i).value) || 0;
-            }
-            document.getElementById('tot_1a').innerText = t1a;
+function blocoFreq(id, b) {
+  return `<div class="blk"><h3>${esc(b.titulo)}</h3>${b.instrucao ? `<div class="instrucao">${esc(b.instrucao)}</div>` : ''}<div class="caixa">` +
+    b.itens.map((t, i) => `<div class="item"><div class="enun">${esc(t)}</div><div class="opcoes">` +
+      b.ops.map(([nome, v]) => `<label class="op"><input type="radio" class="campo" name="${id}_${i}" value="${v}"> ${nome} [ ${v} ]</label>`).join('') +
+      `</div></div>`).join('') +
+    `<div class="total"><span>${esc(b.total)}</span><output id="t_${id}">0</output></div></div></div>`;
+}
+function linhasEscala(id, ops, tipo, fmt) {
+  return ops.map(([v, ...txt], i) => `<label class="op"><input type="${tipo === 'check' ? 'checkbox' : 'radio'}" class="campo" name="${id}${tipo === 'check' ? '_' + i : ''}" value="${v}" data-i="${i}">${(fmt || colchete)(v)} ${esc(txt[0])}${txt.slice(1).map(t => `<span class="rec">${esc(t)}</span>`).join('')}</label>`).join('');
+}
+function blocoEscala(id, b) {
+  return `<div class="blk">` + (b.titulo ? `<h3>${esc(b.titulo)}</h3>` : '') + `<div class="caixa esc">${linhasEscala(id, b.ops, b.tipo, id === 'ctx' ? v => `[${n2(v)}]` : null)}<div class="total"><span>${esc(b.total)}</span><output id="t_${id}">0</output></div></div></div>`;
+}
+function blocoMeios() {
+  const col = (id, ops, fmt) => linhasEscala(id, ops, 'radio', fmt);
+  return `<div class="blk"><h3>1c. Meios de comunicação</h3><div class="instrucao" style="margin-left:0">Verificar se os meios atingiram níveis de simbolização</div>
+    <div class="caixa esc"><div class="duas">
+      <div><b>Para crianças sem oralidade</b>:${col('meio_gestos', MEIOS.gestos)}<div class="divisor"></div>${col('meio_voc', MEIOS.voc)}</div>
+      <div><b>Para crianças com oralidade:</b>${col('meio_oral', MEIOS.oral, v => `[${n2(v)}]`)}</div>
+      <div class="rod">Pontuação máxima: 05 <output id="t_sem" style="float:right">0</output></div><div class="rod">Pontuação máxima: 15 <output id="t_com" style="float:right">0</output></div>
+    </div><div class="total"><span>Pontuação máxima obtida no item - meios de comunicação: (máximo = 15)</span><output id="t_meios">0</output></div></div></div>`;
+}
+function blocoCarac(id, [titulo, ops]) {
+  return `<div class="carac blk"><b>${esc(titulo)}</b>` + ops.map((t, i) => `<label class="op"><input type="radio" class="campo" name="${id}" value="${i}">[ ${'&nbsp;'} ] ${esc(t)}</label>`).join('') + '</div>';
+}
+document.getElementById('corpo').innerHTML =
+  `<h2>1. HABILIDADES COMUNICATIVAS DA CRIANÇA</h2>` + blocoFreq('hd', P.hd) + blocoFreq('fc', P.fc) + blocoMeios() + blocoEscala('ctx', ESCALAS.ctx) +
+  `<h2>2. COMPREENSÃO VERBAL</h2><div style="height:8px"></div>` + blocoEscala('comp', ESCALAS.comp) +
+  `<h2>3. ASPECTOS DO DESENVOLVIMENTO COGNITIVO</h2>` + blocoEscala('man', ESCALAS.man) + blocoEscala('simb', ESCALAS.simb) + blocoEscala('org', ESCALAS.org) +
+  `<div class="blk"><h2 style="margin-top:26px">PONTUAÇÃO</h2><table class="pont"><tr><th>Aspectos observados</th><th class="c">Pontuação<br>máxima</th><th class="c">Pontuação<br>alcançada</th></tr>
+    <tr><td>1. Habilidades comunicativas (expressivas)</td><td class="c">60</td><td class="c"><output id="r1"></output></td></tr>
+    <tr><td>2. Compreensão da linguagem verbal</td><td class="c">40</td><td class="c"><output id="r2"></output></td></tr>
+    <tr><td>3. Aspectos do desenvolvimento cognitivo</td><td class="c">50</td><td class="c"><output id="r3"></output></td></tr>
+    <tr><td style="text-align:right;font-weight:bold">Total da pontuação</td><td class="c" style="font-weight:bold">150</td><td class="c" style="font-weight:bold"><output id="rt"></output></td></tr></table></div>` +
+  Object.entries(CARAC).map(([id, c]) => blocoCarac(id, c)).join('');
 
-            // 1b
-            let t1b = 0;
-            for(let i=1; i<=7; i++) {
-                t1b += Number(document.getElementById('s1_b' + i).value) || 0;
-            }
-            document.getElementById('tot_1b').innerText = t1b;
+// Valores de referência (página 7 do artigo)
+document.getElementById('referencia').innerHTML = `
+  <h2 style="margin-top:0">VALORES DE REFERÊNCIA (Hage, Pereira e Zorzi, 2012)</h2>
+  <div class="aviso-ref no-print">⚠️ Atenção: no estudo, os valores de referência foram calculados com máximos de 70 (habilidades comunicativas), 60 (compreensão), 70 (desenvolvimento cognitivo) e 200 (total), como descrito no método do artigo. A ficha acima (Figura 1) soma 60, 40, 50 e 150. Por isso, use as tabelas apenas como referência e não compare os números diretamente.</div>
+  ${[['Tabela 1 – Resultados obtidos por meio da aplicação do Protocolo de Observação Comportamental (PROC) nas crianças de dois anos',
+      [['Média', '51,44', '50,70', '31,96', '137,11'], ['Mediana', '52', '55', '31', '141,00'], ['Desvio padrão', '5,34', '10,43', '11,20', '23,49'], ['Valor Mínimo', '37', '30', '10', '77,00'], ['Valor Máximo', '64', '60', '50', '168,00'], ['Variância', '28,49', '108,83', '125,34', '551,72'], ['Percentil 25', '49', '45', '27', '127,50'], ['Percentil 75', '55', '60', '40,5', '154,50']]],
+     ['Tabela 2 – Resultados obtidos por meio da aplicação do Protocolo de Observação Comportamental (PROC) nas crianças de três anos',
+      [['Média', '58,12', '59,41', '44,53', '162,06'], ['Mediana', '59', '60', '45', '164'], ['Desvio padrão', '6,19', '2,43', '5,39', '11,04'], ['Valor Mínimo', '42', '50', '35', '137'], ['Valor Máximo', '67', '60', '52', '175'], ['Variância', '38,36', '5,88', '29,01', '121,93'], ['Percentil 25', '55', '60', '42', '158'], ['Percentil 75', '60', '60', '48', '170']]]]
+    .map(([cap, linhas]) => `<table><caption>${esc(cap)}</caption><tr><th>Medidas Descritivas</th><th>Habilidades Comunicativas</th><th>Compreensão da Linguagem Oral</th><th>Aspectos do Desenvolvimento Cognitivo</th><th>Total</th></tr>${linhas.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`).join('')}
+  <table><caption>Tabela 3 – Comparação entre as idades de dois e três anos nas diferentes Habilidades. Teste t de student – *p&lt;0,05 – estatisticamente significante</caption>
+    <tr><th>Grupos</th><th>2 anos</th><th>3 anos</th><th>Correlação</th></tr>
+    <tr><td>Habilidades Comunicativas</td><td>51,44</td><td>58,12</td><td>0,486</td></tr>
+    <tr><td>Compreensão da Linguagem Oral</td><td>50,70</td><td>59,41</td><td>0,0000020*</td></tr>
+    <tr><td>Aspectos do Desenvolvimento Cognitivo</td><td>31,96</td><td>44,53</td><td>0,00364*</td></tr>
+    <tr><td>Total</td><td>137,11</td><td>162,06</td><td>-</td></tr></table>`;
 
-            // Total Habilidades Comunicativas (1a + 1b + 1c + 1d)
-            let c1c = Number(document.getElementById('s1_c').value) || 0;
-            let c1d = Number(document.getElementById('s1_d').value) || 0;
-            let totHab = t1a + t1b + c1c + c1d;
-            document.getElementById('tot_hab_geral').innerText = totHab;
-            document.getElementById('res_hab').innerText = totHab;
+// ---------------- Pontuação automática ----------------
+const val = name => { const el = document.querySelector(`input[name="${name}"]:checked`); return el ? +el.value : 0; };
+const marcado = name => !!document.querySelector(`input[name="${name}"]:checked`);
+const soma = sel => [...document.querySelectorAll(sel)].filter(i => i.checked).reduce((a, i) => a + +i.value, 0);
+const out = (id, v) => { document.getElementById(id).textContent = v; };
+let TOT = {};
+function calcular() {
+  const hd = P.hd.itens.reduce((a, _, i) => a + val('hd_' + i), 0);
+  const fc = P.fc.itens.reduce((a, _, i) => a + val('fc_' + i), 0);
+  const sem = val('meio_gestos') + val('meio_voc'), com = val('meio_oral');
+  const meios = Math.max(sem, com);
+  const ctx = val('ctx'), comp = val('comp');
+  const man = Math.min(15, soma('input[name^="man_"]')), simb = Math.min(20, soma('input[name^="simb_"]')), org = Math.min(15, soma('input[name^="org_"]'));
+  out('t_hd', hd); out('t_fc', fc); out('t_sem', sem); out('t_com', com); out('t_meios', meios); out('t_ctx', ctx); out('t_comp', comp);
+  out('t_man', man); out('t_simb', simb); out('t_org', org);
+  const r1 = hd + fc + meios + ctx, r3 = man + simb + org;
+  out('r1', r1); out('r2', comp); out('r3', r3); out('rt', r1 + comp + r3);
+  TOT = { r1, r2: comp, r3, rt: r1 + comp + r3 };
+  document.querySelectorAll('.op').forEach(l => l.classList.toggle('sel', l.querySelector('input').checked));
+}
 
-            // Total Compreensão
-            let totComp = Number(document.getElementById('val_comp').value) || 0;
-            document.getElementById('tot_comp_geral').innerText = totComp;
-            document.getElementById('res_comp').innerText = totComp;
+// ---------------- Salvar por paciente (fichas.js) ----------------
+const CHAVE_STORAGE = FonoFicha.chave({ base: "ficha_proc_hage_zorzi", campoNome: "p_nome" });
+const campos = () => [...document.querySelectorAll('.campo')];
+function salvarDados() {
+  const dados = {};
+  campos().forEach(el => {
+    if (el.type === 'radio') { if (el.checked) dados[el.name] = el.value; }
+    else if (el.type === 'checkbox') dados[el.name] = el.checked;
+    else dados[el.id] = el.value;
+  });
+  dados.p_nome = document.getElementById('p_nome').value;
+  try { localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados)); } catch (e) { return; }
+  registrarNoHistorico();
+  const s = document.getElementById('statusAutoSave'); s.textContent = '💾 Salvo automaticamente';
+  clearTimeout(window._ts); window._ts = setTimeout(() => s.textContent = '💾 Salvamento automático ativo', 2000);
+}
+function carregarDados() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(CHAVE_STORAGE)); } catch (e) { }
+  if (!d) return;
+  campos().forEach(el => {
+    if (el.type === 'radio') el.checked = d[el.name] !== undefined && String(d[el.name]) === el.value;
+    else if (el.type === 'checkbox') el.checked = !!d[el.name];
+    else if (d[el.id] !== undefined) el.value = d[el.id];
+  });
+}
+// Registra a pontuação no histórico do paciente (aparece na Ficha do Paciente e na Devolutiva)
+function registrarNoHistorico() {
+  const paciente = new URLSearchParams(location.search).get('paciente');
+  if (!paciente) return;
+  const algo = document.querySelectorAll('#corpo input:checked').length;
+  if (!algo) return;
+  const chave = 'historico_' + paciente.trim().toLowerCase();
+  let hist = []; try { hist = JSON.parse(localStorage.getItem(chave)) || []; } catch (e) { }
+  const dc = document.getElementById('p_data').value.match(/\d{1,2}\/\d{1,2}\/\d{4}/);
+  const data = dc ? dc[0] : new Date().toLocaleDateString('pt-BR');
+  const jogo = 'Protocolo PROC Detalhado (Zorzi e Hage)';
+  const resumo = `Habilidades comunicativas ${TOT.r1}/60 · Compreensão ${TOT.r2}/40 · Desenvolvimento cognitivo ${TOT.r3}/50 · Total ${TOT.rt}/150`;
+  const ex = hist.find(h => h && h.jogo === jogo && h.data === data);
+  if (ex) ex.pontuacao = resumo; else hist.push({ jogo, sessao: hist.length + 1, pontuacao: resumo, data });
+  localStorage.setItem(chave, JSON.stringify(hist));
+}
+function limparFormulario() {
+  if (confirm('Deseja realmente limpar todos os dados preenchidos neste protocolo?')) { localStorage.removeItem(CHAVE_STORAGE); location.reload(); }
+}
 
-            // Total Cognitivo
-            let cogA = Number(document.getElementById('cog_a').value) || 0;
-            let cogB = Number(document.getElementById('cog_b').value) || 0;
-            let cogC = Number(document.getElementById('cog_c').value) || 0;
-            let cogD = Number(document.getElementById('cog_d').value) || 0;
-            let totCog = cogA + cogB + cogC + cogD;
-            document.getElementById('tot_cog_geral').innerText = totCog;
-            document.getElementById('res_cog').innerText = totCog;
-
-            // Total Geral
-            let totalGeral = totHab + totComp + totCog;
-            document.getElementById('res_total').innerText = totalGeral;
-
-            salvarDados();
-        }
-
-        document.querySelectorAll('.salvavel').forEach(el => {
-            el.addEventListener('input', () => { calcularTotais(); });
-        });
-
-        function salvarDados() {
-            const dados = {};
-            document.querySelectorAll('.salvavel').forEach(el => { dados[el.id] = el.value; });
-            localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
-            
-            const status = document.getElementById('statusAutoSave');
-            status.innerText = "💾 Salvo automaticamente";
-            setTimeout(() => { status.innerText = "💾 Salvamento automático ativo"; }, 2000);
-        }
-
-        function carregarDados() {
-            const salvos = localStorage.getItem(CHAVE_STORAGE);
-            if (!salvos) return;
-            const dados = JSON.parse(salvos);
-            for (const id in dados) {
-                const el = document.getElementById(id);
-                if (el) { el.value = dados[id]; }
-            }
-            calcularTotais();
-        }
-
-        function limparFormulario() {
-            if (confirm("Deseja realmente limpar todos os dados preenchidos deste protocolo?")) {
-                localStorage.removeItem(CHAVE_STORAGE);
-                location.reload();
-            }
-        }
-
-        window.onload = carregarDados;
-    </script>
+// Clicar de novo numa opção já marcada desmarca (radio)
+document.getElementById('doc').addEventListener('click', e => {
+  const lab = e.target.closest('.op'); if (!lab) return;
+  const inp = lab.querySelector('input');
+  if (inp.type === 'radio' && inp.checked && inp.dataset.antes === '1') { inp.checked = false; e.preventDefault(); calcular(); salvarDados(); }
+  document.querySelectorAll(`input[name="${inp.name}"]`).forEach(i => i.dataset.antes = '');
+  setTimeout(() => { if (inp.checked) inp.dataset.antes = '1'; }, 0);
+});
+document.getElementById('doc').addEventListener('change', () => { calcular(); salvarDados(); });
+document.getElementById('doc').addEventListener('input', e => {
+  if (e.target.id === 'p_nome' && localStorage.getItem(CHAVE_STORAGE) === null) return;
+  if (e.target.matches('input[type=text], input:not([type]), textarea')) { clearTimeout(window._tt); window._tt = setTimeout(salvarDados, 500); }
+});
+window.addEventListener('load', () => {
+  carregarDados();
+  const d = document.getElementById('p_data'); if (!d.value) d.value = new Date().toLocaleDateString('pt-BR');
+  const a = document.getElementById('p_avaliador'); if (!a.value) a.value = 'Ingrid Cruz – CRFa 8-13571';
+  document.querySelectorAll('input:checked').forEach(i => i.dataset.antes = '1');
+  calcular();
+});
+</script>
 </body>
 </html>
