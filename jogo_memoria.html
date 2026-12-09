@@ -36,7 +36,10 @@
         .alvo-atual { font-weight: 700; font-size: 17px; margin-bottom: 12px; }
         .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 680px; margin: 0 auto; }
         .grid.g5 { grid-template-columns: repeat(4, 1fr); }
-        @media (max-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 9px; } .grid.q4 { grid-template-columns: repeat(4, 1fr); } }
+        .grid { grid-template-columns: repeat(var(--cd, 4), 1fr); max-width: calc(var(--cd, 4) * 165px); }
+        @media (max-width: 560px) { .grid { grid-template-columns: repeat(var(--cm, 3), 1fr); gap: 8px; } }
+        .grid.muitas .frente .emoji { font-size: clamp(26px, 7vw, 44px); }
+        .grid.muitas .frente .palavra { font-size: clamp(10.5px, 2.8vw, 14px); }
         .carta { aspect-ratio: 1; perspective: 700px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .carta .in { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
         .carta.virada .in, .carta.encontrada .in { transform: rotateY(180deg); }
@@ -91,7 +94,7 @@
         <h3 style="margin-top:6px">Opções</h3>
         <div class="linha" id="opcoes">
             <span style="font-size:14px;color:#6E6884">Pares:</span>
-            <button class="chip" data-pares="4">4</button><button class="chip on" data-pares="6">6</button><button class="chip" data-pares="8">8</button>
+            <button class="chip" data-pares="4">4</button><button class="chip on" data-pares="6">6</button><button class="chip" data-pares="8">8</button><button class="chip" data-pares="10">10</button><button class="chip" data-pares="12">12</button>
             <span style="width:10px"></span>
             <button class="chip on" id="optPalavra">🔤 Mostrar a palavra</button>
             <button class="chip on" id="optFalar">🔊 Falar a palavra</button>
@@ -124,30 +127,30 @@ const V = 'aeiouáéíóúâêôãõ';
 const marca = re => w => w.replace(re, '<b>$&</b>');
 const ALVOS = [
   // Encontros consonantais e dígrafo
-  { id: 'pl', grupo: 'Encontros consonantais e dígrafo', nome: 'PL', novo: true, m: marca(/pl/gi), p: [['Planta', '🪴'], ['Placa', '🪧'], ['Planeta', '🪐'], ['Pluma', '🪶'], ['Aplauso', '👏'], ['Diploma', '📜'], ['Templo', '🛕'], ['Plateia', '🎭'], ['Explosão', '💥']] },
-  { id: 'fl', grupo: 'Encontros consonantais e dígrafo', nome: 'FL', novo: true, m: marca(/fl/gi), p: [['Flor', '🌸'], ['Flecha', '🏹'], ['Floresta', '🌳'], ['Flamingo', '🦩'], ['Floco de neve', '❄️'], ['Flauta', '🎶'], ['Inflável', '🎈']] },
-  { id: 'pr', grupo: 'Encontros consonantais e dígrafo', nome: 'PR', novo: true, m: marca(/pr/gi), p: [['Prato', '🍽️'], ['Presente', '🎁'], ['Prédio', '🏢'], ['Praia', '🏖️'], ['Princesa', '👸'], ['Prancha', '🏄'], ['Prova', '📝'], ['Pregador', '🧷'], ['Professora', '👩‍🏫']] },
-  { id: 'dr', grupo: 'Encontros consonantais e dígrafo', nome: 'DR', novo: true, m: marca(/dr/gi), p: [['Dragão', '🐉'], ['Quadro', '🖼️'], ['Pedra', '🪨'], ['Ladrão', '🦹'], ['Vidro', '🪟'], ['Dromedário', '🐪'], ['Madrugada', '🌙'], ['Padrinho', '🤵'], ['Quadrado', '🟪']] },
-  { id: 'lh', grupo: 'Encontros consonantais e dígrafo', nome: 'LH (dígrafo)', novo: true, m: marca(/lh/gi), p: [['Abelha', '🐝'], ['Folha', '🍃'], ['Coelho', '🐰'], ['Olho', '👁️'], ['Palhaço', '🤡'], ['Ovelha', '🐑'], ['Agulha', '🪡'], ['Milho', '🌽'], ['Orelha', '👂'], ['Joelho', '🦵'], ['Baralho', '🃏']] },
+  { id: 'pl', grupo: 'Encontros consonantais e dígrafo', nome: 'PL', novo: true, m: marca(/pl/gi), p: [['Planta', '🪴'], ['Placa', '🪧'], ['Planeta', '🪐'], ['Pluma', '🪶'], ['Aplauso', '👏'], ['Diploma', '📜'], ['Templo', '🛕'], ['Plateia', '🎭'], ['Explosão', '💥'], ['Plantação', '🌾'], ['Planilha', '📊'], ['Placar', '🏆']] },
+  { id: 'fl', grupo: 'Encontros consonantais e dígrafo', nome: 'FL', novo: true, m: marca(/fl/gi), p: [['Flor', '🌸'], ['Flecha', '🏹'], ['Floresta', '🌳'], ['Flamingo', '🦩'], ['Floco de neve', '❄️'], ['Flauta', '🎶'], ['Inflável', '🎈'], ['Floricultura', '💐'], ['Reflexo', '🪞'], ['Flanela', '🧽'], ['Flash', '📸'], ['Flutuar', '🛟']] },
+  { id: 'pr', grupo: 'Encontros consonantais e dígrafo', nome: 'PR', novo: true, m: marca(/pr/gi), p: [['Prato', '🍽️'], ['Presente', '🎁'], ['Prédio', '🏢'], ['Praia', '🏖️'], ['Princesa', '👸'], ['Prancha', '🏄'], ['Prova', '📝'], ['Pregador', '🧷'], ['Professora', '👩‍🏫'], ['Preto', '⚫'], ['Primavera', '🌷'], ['Prêmio', '🥇']] },
+  { id: 'dr', grupo: 'Encontros consonantais e dígrafo', nome: 'DR', novo: true, m: marca(/dr/gi), p: [['Dragão', '🐉'], ['Quadro', '🖼️'], ['Pedra', '🪨'], ['Ladrão', '🦹'], ['Vidro', '🪟'], ['Dromedário', '🐪'], ['Madrugada', '🌙'], ['Padrinho', '🤵'], ['Quadrado', '🟪'], ['Pedreiro', '👷'], ['Esquadro', '📐'], ['Quadrinhos', '📚']] },
+  { id: 'lh', grupo: 'Encontros consonantais e dígrafo', nome: 'LH (dígrafo)', novo: true, m: marca(/lh/gi), p: [['Abelha', '🐝'], ['Folha', '🍃'], ['Coelho', '🐰'], ['Olho', '👁️'], ['Palhaço', '🤡'], ['Ovelha', '🐑'], ['Agulha', '🪡'], ['Milho', '🌽'], ['Orelha', '👂'], ['Joelho', '🦵'], ['Baralho', '🃏'], ['Palha', '🌾'], ['Ilha', '🏝️'], ['Bilhete', '🎫']] },
   // R vibrante
-  { id: 'r_fraco', grupo: 'R vibrante', nome: 'R fraco (vibrante simples)', novo: true, m: w => w.replace(new RegExp(`([${V}])(r)(?=[${V}])`, 'gi'), '$1<b>$2</b>'), p: [['Arara', '🦜'], ['Barata', '🪳'], ['Coroa', '👑'], ['Pirulito', '🍭'], ['Girafa', '🦒'], ['Cenoura', '🥕'], ['Pera', '🍐'], ['Tesoura', '✂️'], ['Muro', '🧱'], ['Cereja', '🍒'], ['Careca', '👨‍🦲'], ['Farol', '🚨']] },
-  { id: 'r_forte', grupo: 'R vibrante', nome: 'R forte (vibrante múltipla)', novo: true, m: w => w.replace(/^r|rr/gi, '<b>$&</b>'), p: [['Rato', '🐭'], ['Rosa', '🌹'], ['Relógio', '⌚'], ['Rei', '🤴'], ['Roda', '🛞'], ['Rádio', '📻'], ['Raposa', '🦊'], ['Carro', '🚗'], ['Cachorro', '🐕'], ['Terra', '🌍'], ['Garrafa', '🍾'], ['Gorro', '🧢']] },
+  { id: 'r_fraco', grupo: 'R vibrante', nome: 'R fraco (vibrante simples)', novo: true, m: w => w.replace(new RegExp(`([${V}])(r)(?=[${V}])`, 'gi'), '$1<b>$2</b>'), p: [['Arara', '🦜'], ['Barata', '🪳'], ['Coroa', '👑'], ['Pirulito', '🍭'], ['Girafa', '🦒'], ['Cenoura', '🥕'], ['Pera', '🍐'], ['Tesoura', '✂️'], ['Muro', '🧱'], ['Cereja', '🍒'], ['Careca', '👨‍🦲'], ['Farol', '🚨'], ['Pirata', '🏴‍☠️'], ['Coruja', '🦉']] },
+  { id: 'r_forte', grupo: 'R vibrante', nome: 'R forte (vibrante múltipla)', novo: true, m: w => w.replace(/^r|rr/gi, '<b>$&</b>'), p: [['Rato', '🐭'], ['Rosa', '🌹'], ['Relógio', '⌚'], ['Rei', '🤴'], ['Roda', '🛞'], ['Rádio', '📻'], ['Raposa', '🦊'], ['Carro', '🚗'], ['Cachorro', '🐕'], ['Terra', '🌍'], ['Garrafa', '🍾'], ['Gorro', '🧢'], ['Rio', '🏞️'], ['Rua', '🛣️'], ['Burro', '🫏']] },
   { id: 'r_par', grupo: 'R vibrante', nome: 'R fraco × R forte (pares mínimos)', novo: true, m: w => w.replace(/rr/gi, '<b>$&</b>').replace(new RegExp(`([${V}])(r)(?=[${V}])`, 'gi'), '$1<b>$2</b>'), p: [['Caro', '💰'], ['Carro', '🚗'], ['Muro', '🧱'], ['Murro', '👊'], ['Coro', '🎤'], ['Corro', '🏃'], ['Era', '⏳'], ['Erra', '❌']] },
   // Fonemas isolados
-  { id: 'som_p', grupo: 'Fonemas', nome: '/p/', m: marca(/p/gi), p: [['Pato', '🦆'], ['Pipa', '🪁'], ['Pia', '🚰'], ['Pera', '🍐'], ['Perna', '🦵'], ['Pote', '🏺'], ['Pé', '🦶'], ['Pipoca', '🍿'], ['Peixe', '🐟']] },
-  { id: 'som_b', grupo: 'Fonemas', nome: '/b/', m: marca(/b/gi), p: [['Bola', '⚽'], ['Bala', '🍬'], ['Bebê', '👶'], ['Bota', '👢'], ['Banana', '🍌'], ['Baú', '📦'], ['Boné', '🧢'], ['Bolo', '🎂'], ['Balão', '🎈']] },
-  { id: 'som_t', grupo: 'Fonemas', nome: '/t/', m: marca(/t/gi), p: [['Tatu', '🦔'], ['Teia', '🕸️'], ['Tomate', '🍅'], ['Tapete', '🧶'], ['Telefone', '☎️'], ['Tambor', '🥁'], ['Tigre', '🐯'], ['Tesoura', '✂️'], ['Tartaruga', '🐢']] },
-  { id: 'som_d', grupo: 'Fonemas', nome: '/d/', m: marca(/d/gi), p: [['Dado', '🎲'], ['Dedo', '☝️'], ['Dente', '🦷'], ['Doce', '🧁'], ['Dinossauro', '🦕'], ['Dinheiro', '💵'], ['Dia', '☀️'], ['Diamante', '💎'], ['Pudim', '🍮']] },
-  { id: 'som_k', grupo: 'Fonemas', nome: '/k/', m: marca(/c(?=[aou])|qu/gi), p: [['Cama', '🛏️'], ['Copo', '🥛'], ['Casa', '🏠'], ['Coco', '🥥'], ['Cavalo', '🐴'], ['Caneca', '☕'], ['Queijo', '🧀'], ['Cobra', '🐍'], ['Coruja', '🦉']] },
-  { id: 'som_g', grupo: 'Fonemas', nome: '/g/', m: marca(/g(?=[aou])|gu(?=[ei])/gi), p: [['Gato', '🐱'], ['Galo', '🐓'], ['Gota', '💧'], ['Goiaba', '🍐'], ['Gorila', '🦍'], ['Garfo', '🍴'], ['Foguete', '🚀'], ['Guarda-chuva', '☂️'], ['Formiga', '🐜']] },
-  { id: 'som_f', grupo: 'Fonemas', nome: '/f/', m: marca(/f/gi), p: [['Faca', '🔪'], ['Foca', '🦭'], ['Fogo', '🔥'], ['Fada', '🧚'], ['Folha', '🍃'], ['Fita', '🎀'], ['Fogão', '🍳'], ['Café', '☕'], ['Sofá', '🛋️']] },
-  { id: 'som_v', grupo: 'Fonemas', nome: '/v/', m: marca(/v/gi), p: [['Vaca', '🐮'], ['Vela', '🕯️'], ['Uva', '🍇'], ['Vaso', '🏺'], ['Violão', '🎸'], ['Vulcão', '🌋'], ['Ovo', '🥚'], ['Luva', '🧤'], ['Chave', '🔑']] },
-  { id: 'som_s', grupo: 'Fonemas', nome: '/s/', m: marca(/^s|ss|ç|c(?=[ei])/gi), p: [['Sapo', '🐸'], ['Sol', '☀️'], ['Sopa', '🍲'], ['Sofá', '🛋️'], ['Sino', '🔔'], ['Saia', '👗'], ['Pássaro', '🐦'], ['Palhaço', '🤡'], ['Cebola', '🧅']] },
-  { id: 'som_z', grupo: 'Fonemas', nome: '/z/', m: marca(/z/gi), p: [['Zebra', '🦓'], ['Zero', '0️⃣'], ['Zíper', '🤐'], ['Azul', '🔵'], ['Casa', '🏠'], ['Mesa', '🪑'], ['Rosa', '🌹'], ['Buzina', '📯'], ['Camisa', '👕']] },
-  { id: 'som_ch', grupo: 'Fonemas', nome: '/ʃ/ (x, ch)', m: marca(/ch|x/gi), p: [['Chave', '🔑'], ['Chuva', '🌧️'], ['Chapéu', '🎩'], ['Xícara', '☕'], ['Peixe', '🐟'], ['Bicho', '🐛'], ['Chocolate', '🍫'], ['Bruxa', '🧙‍♀️'], ['Mochila', '🎒']] },
-  { id: 'som_j', grupo: 'Fonemas', nome: '/ʒ/ (j, g)', m: marca(/j|g(?=[ei])/gi), p: [['Jacaré', '🐊'], ['Janela', '🪟'], ['Joaninha', '🐞'], ['Girafa', '🦒'], ['Gelo', '🧊'], ['Queijo', '🧀'], ['Beijo', '💋'], ['Laranja', '🍊'], ['Tigela', '🥣']] },
+  { id: 'som_p', grupo: 'Fonemas', nome: '/p/', m: marca(/p/gi), p: [['Pato', '🦆'], ['Pipa', '🪁'], ['Pia', '🚰'], ['Pera', '🍐'], ['Perna', '🦵'], ['Pote', '🏺'], ['Pé', '🦶'], ['Pipoca', '🍿'], ['Peixe', '🐟'], ['Panela', '🍳'], ['Pão', '🍞'], ['Porco', '🐷']] },
+  { id: 'som_b', grupo: 'Fonemas', nome: '/b/', m: marca(/b/gi), p: [['Bola', '⚽'], ['Bala', '🍬'], ['Bebê', '👶'], ['Bota', '👢'], ['Banana', '🍌'], ['Baú', '📦'], ['Boné', '🧢'], ['Bolo', '🎂'], ['Balão', '🎈'], ['Barco', '⛵'], ['Bicicleta', '🚲'], ['Borboleta', '🦋']] },
+  { id: 'som_t', grupo: 'Fonemas', nome: '/t/', m: marca(/t/gi), p: [['Tatu', '🦔'], ['Teia', '🕸️'], ['Tomate', '🍅'], ['Tapete', '🧶'], ['Telefone', '☎️'], ['Tambor', '🥁'], ['Tigre', '🐯'], ['Tesoura', '✂️'], ['Tartaruga', '🐢'], ['Tênis', '👟'], ['Torta', '🥧'], ['Tomada', '🔌']] },
+  { id: 'som_d', grupo: 'Fonemas', nome: '/d/', m: marca(/d/gi), p: [['Dado', '🎲'], ['Dedo', '☝️'], ['Dente', '🦷'], ['Doce', '🧁'], ['Dinossauro', '🦕'], ['Dinheiro', '💵'], ['Dia', '☀️'], ['Diamante', '💎'], ['Pudim', '🍮'], ['Medalha', '🏅'], ['Cadeira', '🪑'], ['Moeda', '🪙']] },
+  { id: 'som_k', grupo: 'Fonemas', nome: '/k/', m: marca(/c(?=[aou])|qu/gi), p: [['Cama', '🛏️'], ['Copo', '🥛'], ['Casa', '🏠'], ['Coco', '🥥'], ['Cavalo', '🐴'], ['Caneca', '☕'], ['Queijo', '🧀'], ['Cobra', '🐍'], ['Coruja', '🦉'], ['Camelo', '🐫'], ['Cachorro', '🐕'], ['Coelho', '🐰']] },
+  { id: 'som_g', grupo: 'Fonemas', nome: '/g/', m: marca(/g(?=[aou])|gu(?=[ei])/gi), p: [['Gato', '🐱'], ['Galo', '🐓'], ['Gota', '💧'], ['Goiaba', '🍐'], ['Gorila', '🦍'], ['Garfo', '🍴'], ['Foguete', '🚀'], ['Guarda-chuva', '☂️'], ['Formiga', '🐜'], ['Gaveta', '🗄️'], ['Fogo', '🔥'], ['Gorro', '🧢']] },
+  { id: 'som_f', grupo: 'Fonemas', nome: '/f/', m: marca(/f/gi), p: [['Faca', '🔪'], ['Foca', '🦭'], ['Fogo', '🔥'], ['Fada', '🧚'], ['Folha', '🍃'], ['Fita', '🎀'], ['Fogão', '🍳'], ['Café', '☕'], ['Sofá', '🛋️'], ['Farol', '🚨'], ['Fumaça', '💨'], ['Garfo', '🍴']] },
+  { id: 'som_v', grupo: 'Fonemas', nome: '/v/', m: marca(/v/gi), p: [['Vaca', '🐮'], ['Vela', '🕯️'], ['Uva', '🍇'], ['Vaso', '🏺'], ['Violão', '🎸'], ['Vulcão', '🌋'], ['Ovo', '🥚'], ['Luva', '🧤'], ['Chave', '🔑'], ['Vassoura', '🧹'], ['Avião', '✈️'], ['Vestido', '👗']] },
+  { id: 'som_s', grupo: 'Fonemas', nome: '/s/', m: marca(/^s|ss|ç|c(?=[ei])/gi), p: [['Sapo', '🐸'], ['Sol', '☀️'], ['Sopa', '🍲'], ['Sofá', '🛋️'], ['Sino', '🔔'], ['Saia', '👗'], ['Pássaro', '🐦'], ['Palhaço', '🤡'], ['Cebola', '🧅'], ['Saco', '🛍️'], ['Sorvete', '🍦'], ['Selo', '✉️']] },
+  { id: 'som_z', grupo: 'Fonemas', nome: '/z/', m: marca(/z/gi), p: [['Zebra', '🦓'], ['Zero', '0️⃣'], ['Zíper', '🤐'], ['Azul', '🔵'], ['Casa', '🏠'], ['Mesa', '🪑'], ['Rosa', '🌹'], ['Buzina', '📯'], ['Camisa', '👕'], ['Azeitona', '🫒'], ['Vaso', '🏺'], ['Blusa', '👚']] },
+  { id: 'som_ch', grupo: 'Fonemas', nome: '/ʃ/ (x, ch)', m: marca(/ch|x/gi), p: [['Chave', '🔑'], ['Chuva', '🌧️'], ['Chapéu', '🎩'], ['Xícara', '☕'], ['Peixe', '🐟'], ['Bicho', '🐛'], ['Chocolate', '🍫'], ['Bruxa', '🧙‍♀️'], ['Mochila', '🎒'], ['Chinelo', '🩴'], ['Lixo', '🗑️'], ['Cachorro', '🐕']] },
+  { id: 'som_j', grupo: 'Fonemas', nome: '/ʒ/ (j, g)', m: marca(/j|g(?=[ei])/gi), p: [['Jacaré', '🐊'], ['Janela', '🪟'], ['Joaninha', '🐞'], ['Girafa', '🦒'], ['Gelo', '🧊'], ['Queijo', '🧀'], ['Beijo', '💋'], ['Laranja', '🍊'], ['Tigela', '🥣'], ['Jipe', '🚙'], ['Jornal', '📰'], ['Gelatina', '🍮']] },
   // Pares mínimos
-  { id: 'p_b', grupo: 'Pares mínimos', nome: '/p/ × /b/', m: marca(/^[pb]/gi), p: [['Pato', '🦆'], ['Bato', '🥊'], ['Pia', '🚰'], ['Bia', '👧'], ['Pote', '🏺'], ['Bote', '🛶'], ['Pala', '🧢'], ['Bala', '🍬']] },
+  { id: 'p_b', grupo: 'Pares mínimos', nome: '/p/ × /b/', m: marca(/^[pb]/gi), p: [['Pato', '🦆'], ['Bato', '🥊'], ['Pia', '🚰'], ['Bia', '👧'], ['Pote', '🏺'], ['Bote', '🛶'], ['Pala', '🧢'], ['Bala', '🍬'], ['Pico', '🏔️'], ['Bico', '🐤']] },
   { id: 't_d', grupo: 'Pares mínimos', nome: '/t/ × /d/', m: marca(/^[td]/gi), p: [['Tia', '👩'], ['Dia', '☀️'], ['Toca', '🕳️'], ['Doca', '⚓'], ['Tom', '🎵'], ['Dom', '🎁'], ['Tente', '⛺'], ['Dente', '🦷']] },
   { id: 'f_v', grupo: 'Pares mínimos', nome: '/f/ × /v/', m: marca(/^[fv]/gi), p: [['Faca', '🔪'], ['Vaca', '🐮'], ['Fila', '🧍'], ['Vila', '🏘️'], ['Foto', '📷'], ['Voto', '🗳️'], ['Fino', '📏'], ['Vinho', '🍷']] },
   { id: 's_z', grupo: 'Pares mínimos', nome: '/s/ × /z/', m: marca(/ç|s/gi), p: [['Caça', '🏹'], ['Casa', '🏠'], ['Doce', '🧁'], ['Doze', '🔢'], ['Roça', '🌽'], ['Rosa', '🌹'], ['Assa', '🔥'], ['Asa', '🪽']] },
@@ -207,10 +210,14 @@ function iniciarJogo() {
   viradas = []; bloqueio = false; pares = 0; jogadas = 0; producao = []; pendente = null;
   $('producao').classList.remove('ativa'); $('registro').innerHTML = ''; $('salvarMemoria').innerHTML = '';
   $('alvoAtual').innerHTML = '';
-  $('resumoCfg').textContent = `${alvo.grupo === 'Fonemas' ? 'fonema ' : ''}${alvo.nome} · ${total} pares`;
+  $('resumoCfg').textContent = `${alvo.grupo === 'Fonemas' ? 'fonema ' : ''}${alvo.nome} · ${total} pares` + (total < nPares ? ` (este alvo tem só ${total})` : '');
   FonoHist.iniciar('Jogo da Memória dos Fonemas', $('nomePacienteMemoria').value);
   atualizarPlacar();
-  const g = $('gridMemoria'); g.innerHTML = ''; g.classList.toggle('q4', cartas.length % 3 !== 0);
+  const g = $('gridMemoria'); g.innerHTML = '';
+  const n = cartas.length;
+  g.style.setProperty('--cd', n <= 16 ? 4 : n === 20 ? 5 : 6);   // computador: 4, 5 ou 6 colunas
+  g.style.setProperty('--cm', n === 12 ? 3 : 4);                  // celular: 3 ou 4 colunas
+  g.classList.toggle('muitas', n >= 20);
   cartas.forEach(([pal, fig]) => {
     const c = document.createElement('div');
     c.className = 'carta'; c.dataset.nome = pal;
