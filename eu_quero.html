@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Eu Quero! (Intenção comunicativa) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .vitrine { background: linear-gradient(135deg, #EBDDF7, #F8E1EA); border-radius: 26px; padding: 26px 16px; margin: 0 auto 14px; max-width: 640px; position: relative; overflow: hidden; }
+        .vitrine .grande { font-size: clamp(90px, 26vw, 150px); line-height: 1.1; cursor: pointer; display: inline-block; transition: transform .2s; -webkit-tap-highlight-color: transparent; }
+        .vitrine .grande.festa { animation: pula .6s ease 2; }
+        @keyframes pula { 30% { transform: scale(1.18) rotate(-6deg); } 60% { transform: scale(.95) rotate(4deg); } }
+        .vitrine .nome { font-size: 22px; font-weight: 700; }
+        .confete { position: absolute; font-size: 26px; animation: cai 1.4s ease-in forwards; pointer-events: none; }
+        @keyframes cai { from { transform: translateY(-40px) rotate(0); opacity: 1; } to { transform: translateY(260px) rotate(300deg); opacity: 0; } }
+        .roteiro { text-align: left; background: #FFFBEA; border: 1.5px dashed #EFD98B; border-radius: 16px; padding: 12px 14px; margin: 0 auto 12px; max-width: 640px; font-size: 15px; }
+        .roteiro b { color: #8A6A12; }
+        .registro { text-align: left; }
+        .registro h4 { margin: 12px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+        .registro h4:first-child { margin-top: 0; }
+        .grade-funcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+        .cartao-f { background: #fff; border-radius: 16px; padding: 12px; box-shadow: 0 4px 14px rgba(74,64,99,.08); text-align: left; }
+        .cartao-f b { display: block; margin-bottom: 4px; }
+        .cartao-f small { color: var(--suave); }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🙋 Eu Quero!</h1>
+    <p class="sub">Tentações comunicativas para despertar pedidos, protestos, comentários e perguntas</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Funções comunicativas a provocar <span style="text-transform:none;letter-spacing:0;font-weight:400">(pode escolher várias)</span></h3>
+            <div id="optFun"></div>
+            <div class="linha"><button class="chip mini" id="funTodas">Marcar todas</button><button class="chip mini" id="funNenhuma">Limpar</button></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Tentações</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Tempo de espera</span><span id="optEspera"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px">Para cada tentação aparece um roteiro só para você: como montar a situação e quanto esperar. A criança vê a figura grande e ganha uma festinha quando se comunica.</div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Tentação <b id="pNum">1 / 8</b></div><div>Comunicou <b id="pCom">0</b></div><div>Espontâneo <b id="pEsp">0</b></div></div>
+        <div class="roteiro" id="roteiro"></div>
+        <div class="vitrine" id="vitrine"><div class="grande" id="vFig"></div><div class="nome" id="vNome"></div></div>
+        <div class="cartao registro" id="registro">
+            <h4>A criança comunicou?</h4>
+            <div id="rCom">
+                <button class="chip" data-c="esp">🌟 Sim, sozinha (espontâneo)</button>
+                <button class="chip" data-c="dica">💡 Sim, depois de uma dica</button>
+                <button class="chip" data-c="modelo">🗣️ Sim, imitando o modelo</button>
+                <button class="chip" data-c="nao">⏸️ Não comunicou</button>
+            </div>
+            <h4>Como comunicou <span style="text-transform:none;letter-spacing:0;font-weight:400">(marque todos os meios)</span></h4>
+            <div id="rMeios"></div>
+            <h4>Função observada</h4>
+            <div id="rFun"></div>
+            <div style="text-align:center;margin-top:12px"><button class="btn-grande" id="btnProx">Próxima ➡️</button></div>
+        </div>
+        <div><button class="btn" id="btnTrocar">🔁 Trocar esta tentação</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+// ---------- Funções comunicativas e meios ----------
+const FUN = {
+  objeto: 'Pedir objeto', acao: 'Pedir ação ou ajuda', protesto: 'Protestar ou recusar', atencao: 'Chamar a atenção',
+  comentar: 'Mostrar ou comentar', social: 'Cumprimentar e interagir', info: 'Pedir informação (perguntar)', escolha: 'Escolher e responder'
+};
+const MEIOS = [['olhar', '👀 Olhar'], ['expressao', '😊 Expressão facial'], ['voc', '🔊 Vocalização'], ['puxar', '✋ Levar a mão do adulto'], ['gesto', '👉 Gesto ou apontar'], ['sinal', '🖼️ Figura / prancha / sinal'], ['palavra', '💬 Palavra'], ['frase', '🗨️ Frase']];
+// ---------- Tentações: [função, figura, nome para a criança, como montar, o que esperar] ----------
+const T = [
+  ['objeto', '🫧', 'Bolhas de sabão!', 'Faça bolhas algumas vezes. Depois feche o pote e segure perto do seu rosto.', 'Espere a criança pedir mais bolhas.'],
+  ['objeto', '🍪', 'Biscoito!', 'Coloque o lanche preferido num pote transparente fechado, à vista e fora do alcance.', 'Espere ela pedir o biscoito.'],
+  ['objeto', '🧩', 'Quebra-cabeça!', 'Entregue o quebra-cabeça sem uma peça. Guarde a peça com você.', 'Espere ela pedir a peça que falta.'],
+  ['objeto', '🚗', 'Carrinho!', 'Ponha um brinquedo desejado numa prateleira alta, bem visível.', 'Espere ela pedir o brinquedo.'],
+  ['objeto', '🖍️', 'Gizes de cera!', 'Dê o papel e fique com os gizes. Entregue uma cor de cada vez.', 'Espere ela pedir cada cor.'],
+  ['acao', '🫙', 'Pote fechado!', 'Entregue um pote bem fechado, com algo de que ela gosta dentro.', 'Espere ela pedir para abrir ou pedir ajuda.'],
+  ['acao', '🎈', 'Balão!', 'Encha um balão e solte para ele voar. Depois entregue o balão vazio.', 'Espere ela pedir para encher de novo.'],
+  ['acao', '🪀', 'Brinquedo de corda!', 'Faça o brinquedo funcionar uma vez e entregue parado.', 'Espere ela pedir para ligar de novo.'],
+  ['acao', '🎵', 'Música!', 'Coloque uma música de que ela gosta e pause no meio.', 'Espere ela pedir para continuar.'],
+  ['acao', '👟', 'Sapato!', 'Na hora de sair, deixe o sapato desamarrado ou o casaco fechado com ela.', 'Espere ela pedir ajuda.'],
+  ['protesto', '🥦', 'Brócolis?', 'Ofereça algo de que ela não gosta, ou o objeto errado do que ela pediu.', 'Espere ela recusar ou protestar.'],
+  ['protesto', '🧸', 'Ursinho!', 'No meio da brincadeira, guarde o brinquedo preferido dela.', 'Espere ela protestar ou pedir de volta.'],
+  ['protesto', '🧦', 'Que bagunça!', 'Faça algo bobo: sapato na mão, chapéu no pé, colher para pentear.', 'Espere ela estranhar, rir ou corrigir.'],
+  ['protesto', '🛑', 'Pare!', 'Faça cócegas ou balance e continue além do que ela quer.', 'Espere ela pedir para parar.'],
+  ['atencao', '🫣', 'Cadê você?', 'Vire de costas ou finja ler algo, sem olhar para a criança.', 'Espere ela chamar sua atenção.'],
+  ['atencao', '🎁', 'Caixa surpresa!', 'Abra devagar uma caixa com algo novo e faça cara de surpresa.', 'Espere ela olhar para você e mostrar interesse.'],
+  ['atencao', '🔔', 'Que barulho é esse?', 'Acione um brinquedo que faz barulho fora da vista dela.', 'Espere ela procurar e chamar você.'],
+  ['comentar', '💦', 'Ops!', 'Derrube um pouco de água ou deixe cair a torre de blocos de propósito.', 'Espere ela comentar o que aconteceu.'],
+  ['comentar', '🤡', 'Nariz de palhaço!', 'Coloque óculos engraçados ou um nariz de palhaço e espere.', 'Espere ela mostrar, rir ou comentar.'],
+  ['comentar', '🐶', 'Livro de figuras!', 'Folheie um livro com figuras e pare numa página de que ela goste.', 'Espere ela mostrar ou nomear algo.'],
+  ['social', '👋', 'Oi! Tchau!', 'Na chegada e na saída, espere antes de cumprimentar você mesma.', 'Espere ela dar oi ou tchau.'],
+  ['social', '🧸👋', 'O boneco chegou!', 'Faça um boneco "chegar" batendo na porta e dizer oi.', 'Espere ela responder ao boneco.'],
+  ['social', '🎲', 'Minha vez!', 'Num jogo de vez, "esqueça" de passar a vez para ela.', 'Espere ela pedir a vez.'],
+  ['info', '🛍️', 'O que tem aqui?', 'Mostre um saco fechado com algo dentro, sem dizer o que é.', 'Espere ela perguntar o que tem dentro.'],
+  ['info', '🔍', 'Cadê?', 'Esconda um brinquedo enquanto ela olha só um pouco.', 'Espere ela perguntar onde está.'],
+  ['info', '📦', 'Para que serve?', 'Mostre um objeto diferente, que ela não conhece.', 'Espere ela perguntar o que é ou para que serve.'],
+  ['escolha', '🍎🍌', 'Maçã ou banana?', 'Mostre dois itens e pergunte qual ela quer, sem apontar para nenhum.', 'Espere ela escolher.'],
+  ['escolha', '🫧🎈', 'Bolha ou balão?', 'Ofereça duas brincadeiras e pergunte qual ela prefere.', 'Espere ela escolher.']
+];
+
+const $ = id => document.getElementById(id);
+const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const JOGO = 'Eu Quero! (Intenção comunicativa)';
+
+let cfg = { funs: Object.keys(FUN), qtd: 8, espera: 10 };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('fonotech_euquero_pref')) || {}); } catch (e) { }
+const guardar = () => { try { localStorage.setItem('fonotech_euquero_pref', JSON.stringify(cfg)); } catch (e) { } };
+function montarFun() {
+  $('optFun').innerHTML = Object.entries(FUN).map(([k, n]) => `<button class="chip${cfg.funs.includes(k) ? ' on' : ''}" data-f="${k}">${n}</button>`).join('');
+  $('optFun').querySelectorAll('button').forEach(b => b.onclick = () => { const f = b.dataset.f; cfg.funs = cfg.funs.includes(f) ? cfg.funs.filter(x => x !== f) : [...cfg.funs, f]; b.classList.toggle('on'); guardar(); });
+}
+$('funTodas').onclick = () => { cfg.funs = Object.keys(FUN); guardar(); montarFun(); };
+$('funNenhuma').onclick = () => { cfg.funs = []; guardar(); montarFun(); };
+function grupo(el, chave, lista) {
+  $(el).innerHTML = lista.map(([v, t]) => `<button class="chip${cfg[chave] === v ? ' on' : ''}" data-v="${v}">${t}</button>`).join('');
+  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { cfg[chave] = +b.dataset.v; guardar(); grupo(el, chave, lista); });
+}
+grupo('optQtd', 'qtd', [5, 8, 10, 15].map(v => [v, v]));
+grupo('optEspera', 'espera', [[5, '5 s'], [10, '10 s'], [15, '15 s']]);
+
+// ---------- Sessão ----------
+let fila = [], idx = 0, res = [], atual = null, reg = null;
+function iniciar() {
+  const d = T.filter(t => cfg.funs.includes(t[0]));
+  if (!d.length) { alert('Escolha pelo menos uma função comunicativa.'); return; }
+  // intercala as funções para não repetir a mesma em seguida
+  const porF = {}; embaralhar(d).forEach(t => (porF[t[0]] = porF[t[0]] || []).push(t));
+  fila = []; while (fila.length < cfg.qtd && Object.values(porF).some(l => l.length)) embaralhar(Object.keys(porF)).forEach(f => { if (porF[f].length && fila.length < cfg.qtd) fila.push(porF[f].shift()); });
+  idx = 0; res = [];
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  mostrar();
+}
+function mostrar() {
+  if (idx >= fila.length) return terminar();
+  atual = fila[idx]; reg = { com: null, meios: new Set(), fun: atual[0] };
+  const [f, fig, nome, como, espera] = atual;
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  $('roteiro').innerHTML = `<b>Para você · ${FUN[f]}</b><br>📋 ${como}<br>⏳ ${espera} Aguarde cerca de <b>${cfg.espera} segundos</b> em silêncio, olhando para a criança, antes de dar dica.`;
+  $('vFig').textContent = fig; $('vNome').textContent = nome;
+  $('rCom').querySelectorAll('button').forEach(b => b.classList.remove('on'));
+  $('rMeios').innerHTML = MEIOS.map(([k, t]) => `<button class="chip" data-m="${k}">${t}</button>`).join('');
+  $('rMeios').querySelectorAll('button').forEach(b => b.onclick = () => { const k = b.dataset.m; reg.meios.has(k) ? reg.meios.delete(k) : reg.meios.add(k); b.classList.toggle('on'); });
+  $('rFun').innerHTML = Object.entries(FUN).map(([k, n]) => `<button class="chip${k === f ? ' on' : ''}" data-f="${k}">${n}</button>`).join('');
+  $('rFun').querySelectorAll('button').forEach(b => b.onclick = () => { reg.fun = b.dataset.f; $('rFun').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('rCom').querySelectorAll('button').forEach(b => b.onclick = () => {
+  reg.com = b.dataset.c;
+  $('rCom').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  if (reg.com !== 'nao') festa();
+});
+$('vFig').onclick = festa;
+function festa() {
+  const g = $('vFig'); g.classList.remove('festa'); void g.offsetWidth; g.classList.add('festa');
+  const v = $('vitrine');
+  for (let i = 0; i < 14; i++) { const c = document.createElement('span'); c.className = 'confete'; c.textContent = ['🎉', '⭐', '✨', '💜', '🎊'][i % 5]; c.style.left = Math.random() * 92 + '%'; c.style.top = '0'; c.style.animationDelay = (Math.random() * .4) + 's'; v.appendChild(c); setTimeout(() => c.remove(), 2000); }
+}
+$('btnProx').onclick = () => {
+  if (!reg.com) { $('rCom').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('rCom').style.outline = '2px dashed #9F82C6'; setTimeout(() => $('rCom').style.outline = '', 1200); return; }
+  res.push({ nome: atual[2], fun: reg.fun, esperada: atual[0], com: reg.com, meios: [...reg.meios] });
+  FonoHist.tentar(atual[2], reg.com === 'esp');
+  $('pCom').textContent = res.filter(r => r.com !== 'nao').length;
+  $('pEsp').textContent = res.filter(r => r.com === 'esp').length;
+  idx++; mostrar();
+};
+$('btnTrocar').onclick = () => {
+  const usados = new Set(fila.map(t => t[2]));
+  const outro = embaralhar(T.filter(t => t[0] === atual[0] && !usados.has(t[2])))[0] || embaralhar(T.filter(t => cfg.funs.includes(t[0]) && !usados.has(t[2])))[0];
+  if (outro) { fila[idx] = outro; mostrar(); }
+};
+$('btnParar').onclick = terminar;
+
+function terminar() {
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Sessão encerrada</h2><p style="text-align:center">Nenhuma tentação foi registrada.</p>'; return; }
+  const n = res.length, com = res.filter(r => r.com !== 'nao').length, esp = res.filter(r => r.com === 'esp').length, dica = res.filter(r => r.com === 'dica').length, mod = res.filter(r => r.com === 'modelo').length;
+  const porF = {};
+  res.forEach(r => { const f = porF[r.fun] = porF[r.fun] || { n: 0, com: 0, esp: 0 }; f.n++; if (r.com !== 'nao') f.com++; if (r.com === 'esp') f.esp++; });
+  const meios = MEIOS.map(([k, t]) => [t, res.filter(r => r.meios.includes(k)).length]).filter(m => m[1]).sort((a, b) => b[1] - a[1]);
+  const texto = [`Comunicou em ${com}/${n} tentações (${Math.round(com / n * 100)}%): espontâneo ${esp}, com dica ${dica}, com modelo ${mod}`,
+    'Funções: ' + Object.entries(porF).map(([f, v]) => `${FUN[f]} ${v.com}/${v.n}`).join(', '),
+    meios.length ? 'Meios: ' + meios.map(([t, q]) => `${t.replace(/^\S+\s/, '').toLowerCase()} ${q}`).join(', ') : ''].filter(Boolean).join(' · ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🙋 Resumo da sessão</h2>
+    <p style="text-align:center;font-size:17px">Comunicou em <b>${com}</b> de <b>${n}</b> tentações · <b>${esp}</b> de forma espontânea</p>
+    <div class="grade-funcoes">${Object.entries(porF).map(([f, v]) => `<div class="cartao-f"><b>${FUN[f]}</b><div class="barra-p"><i style="width:${v.com / v.n * 100}%"></i></div><small>${v.com}/${v.n} comunicou · ${v.esp} espontâneo</small></div>`).join('')}</div>
+    <h3 style="font-size:14px;margin:14px 0 4px">Meios usados</h3>
+    <p>${meios.length ? meios.map(([t, q]) => `${t} <b>${q}</b>`).join(' · ') : '—'}</p>
+    <table><tr><th>Tentação</th><th>Resposta</th><th>Meios</th></tr>${res.map(r => `<tr><td>${r.nome}</td><td>${{ esp: '🌟 espontâneo', dica: '💡 com dica', modelo: '🗣️ com modelo', nao: '⏸️ não comunicou' }[r.com]}</td><td style="font-size:13px">${r.meios.map(m => MEIOS.find(x => x[0] === m)[1]).join(', ') || '—'}</td></tr>`).join('')}</table>${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+montarFun();
+</script>
+</body>
+</html>

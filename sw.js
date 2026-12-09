@@ -1,6 +1,6 @@
 // FonoTech: guarda os arquivos no aparelho para funcionar sem internet.
 // Quando houver internet, cada página é atualizada em segundo plano.
-const CACHE = 'fonotech-202612090029';
+const CACHE = 'fonotech-202612092044';
 const FILES = [
  "./",
  "./abfw.html",
@@ -78,6 +78,10 @@ const FILES = [
  "./paciente.html",
  "./historico_jogos.js",
  "./fichas.js",
+ "./jogo_base.css",
+ "./pragmatica.html",
+ "./narrativa.html",
+ "./eu_quero.html",
  "./banco_palavras.js",
  "./ficha_toque.js",
  "./manifest.webmanifest",

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>O que você diria? (Pragmática) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>💬 O que você diria?</h1>
+    <p class="sub">Situações do dia a dia para treinar o uso social da linguagem</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Idade</h3>
+            <div class="linha" id="optNivel"></div>
+            <h3>Habilidades <span style="text-transform:none;letter-spacing:0;font-weight:400">(pode escolher várias)</span></h3>
+            <div id="optHab"></div>
+            <div class="linha"><button class="chip mini" id="habTodas">Marcar todas</button><button class="chip mini" id="habNenhuma">Limpar</button></div>
+            <h3>Como responder</h3>
+            <div class="linha" id="optModo"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Situações</span><span id="optQtd"></span></div>
+            <div class="linha"><button class="chip on" id="optFalar">🔊 Ler a situação em voz alta</button></div>
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+        <div class="aviso" id="avisoCfg"></div>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Situação <b id="pNum">1 / 10</b></div><div>Adequadas <b id="pOk">0</b></div></div>
+        <div class="cartao anima" id="cartao">
+            <span class="tag" id="cHab"></span>
+            <div class="cena" id="cCena"></div>
+            <div class="texto-cena" id="cTexto"></div>
+            <div style="margin-top:6px"><button class="btn" id="btnOuvir">🔊 Ouvir</button></div>
+        </div>
+        <div class="cartao" id="areaEscolha" style="text-align:left"></div>
+        <div class="cartao oculto" id="areaFala">
+            <div style="font-size:15px;color:#6E6884;margin-bottom:8px">Peça para a criança dizer o que falaria ou faria. Como foi a resposta?</div>
+            <button class="btn b-ok" data-av="2">✅ Adequada</button>
+            <button class="btn b-meio" data-av="1">🟡 Parcialmente adequada</button>
+            <button class="btn b-err" data-av="0">❌ Inadequada</button>
+            <div style="margin-top:8px"><button class="btn" id="btnDica">💡 Mostrar opções (ajuda)</button></div>
+            <div id="dicaOps" class="oculto" style="text-align:left;margin-top:8px"></div>
+        </div>
+        <div id="feedback" class="cartao oculto anima"></div>
+        <div><button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+// ---------- Situações ----------
+// nivel: 'p' = crianças pequenas (4 a 7 anos) · 'm' = maiores (8 anos em diante)
+// ops: a primeira é a resposta adequada (a ordem é embaralhada na tela)
+const HAB = {
+  cumpr: 'Cumprimentar e despedir-se', pedir: 'Pedir e agradecer', desc: 'Pedir desculpas', ajuda: 'Pedir ajuda e esclarecimento',
+  vez: 'Esperar a vez e turnos', emo: 'Perceber emoções e pistas', assunto: 'Manter o assunto', iniciar: 'Iniciar e entrar na conversa',
+  recusar: 'Recusar e discordar com educação', ouvinte: 'Adequar a fala ao ouvinte', naolit: 'Linguagem não literal', indireto: 'Pedidos indiretos e intenções'
+};
+const S = [
+  ['cumpr', 'p', '🏫👩‍🏫', 'Você chegou na escola e encontrou a professora.', ['"Bom dia, professora!"', 'Passar direto sem olhar para ela.', 'Gritar: "Sai da frente!"']],
+  ['cumpr', 'p', '👵👋', 'A vovó veio visitar e agora está indo embora.', ['"Tchau, vovó! Volta logo!"', 'Continuar vendo TV sem falar nada.', 'Fechar a porta antes de ela sair.']],
+  ['pedir', 'p', '🍪', 'Você quer um biscoito, e o pote está com a mamãe.', ['"Mamãe, me dá um biscoito, por favor?"', 'Pegar o pote e sair correndo.', 'Chorar até ela adivinhar.']],
+  ['pedir', 'p', '🎁', 'Seu amigo te deu um presente de aniversário.', ['"Obrigado! Adorei!"', '"Isso é feio."', 'Pegar o presente sem falar nada.']],
+  ['pedir', 'p', '✏️', 'Você esqueceu o lápis e seu colega tem dois.', ['"Você me empresta um lápis?"', 'Pegar o lápis dele sem pedir.', 'Ficar sem fazer a tarefa.']],
+  ['desc', 'p', '🧸💥', 'Você pisou sem querer no brinquedo do colega e ele quebrou.', ['"Desculpa, foi sem querer. Quer ajuda para arrumar?"', 'Dar risada.', 'Esconder o brinquedo quebrado.']],
+  ['ajuda', 'p', '🧥', 'Você não consegue fechar o zíper do casaco.', ['"Você pode me ajudar com o zíper?"', 'Jogar o casaco no chão.', 'Ficar parado sem pedir nada.']],
+  ['ajuda', 'p', '🧩❓', 'A professora explicou a brincadeira e você não entendeu.', ['"Professora, pode explicar de novo?"', 'Fingir que entendeu.', 'Bagunçar a brincadeira dos outros.']],
+  ['vez', 'p', '🛝', 'Tem uma fila para o escorregador.', ['Esperar na fila a sua vez.', 'Empurrar todo mundo e passar na frente.', 'Ir embora chorando.']],
+  ['vez', 'p', '📞👩', 'A mamãe está falando ao telefone e você quer contar uma coisa.', ['Esperar ela terminar e depois falar.', 'Puxar o telefone da mão dela.', 'Gritar bem alto para ela ouvir.']],
+  ['emo', 'p', '😢🩹', 'Seu amigo caiu e está chorando.', ['"O que aconteceu? Você está bem?"', 'Dar risada.', 'Continuar brincando sem olhar.']],
+  ['emo', 'p', '😡', 'Sua irmã está com a cara assim. Como ela está se sentindo?', ['Brava.', 'Feliz.', 'Com sono.']],
+  ['emo', 'p', '👀🗣️', 'Uma pessoa está falando com você.', ['Olhar para ela e escutar.', 'Virar de costas.', 'Tapar os ouvidos e cantar.']],
+  ['assunto', 'p', '🐶', 'Seu amigo conta que ganhou um cachorrinho.', ['"Que legal! Qual é o nome dele?"', '"Eu gosto de pizza."', 'Sair sem falar nada.']],
+  ['iniciar', 'p', '🧒✨', 'Chegou uma criança nova na sua turma.', ['"Oi! Meu nome é ___. Quer brincar?"', 'Dizer que ela é estranha.', 'Fingir que ela não está ali.']],
+  ['iniciar', 'p', '🚪', 'Você precisa passar no meio de duas pessoas conversando.', ['"Com licença!"', 'Passar empurrando.', 'Gritar: "Sai!"']],
+  ['recusar', 'p', '🥦', 'Ofereceram uma comida de que você não gosta.', ['"Não, obrigado."', '"Que nojo! Isso é horrível!"', 'Jogar a comida no chão.']],
+  ['recusar', 'p', '🎨', 'Sua amiga mostrou um desenho que fez.', ['"Que bonito! Gostei das cores."', '"O meu é mais bonito."', 'Rabiscar o desenho dela.']],
+  ['naolit', 'm', '🌧️🏖️', 'Está chovendo forte e seu pai diz: "Que dia lindo para ir à praia!"', ['Ele está brincando: o dia está ruim para praia.', 'Ele quer muito ir à praia agora.', 'Ele não viu que está chovendo.']],
+  ['naolit', 'm', '📝😌', 'Sua amiga disse que a prova foi "moleza".', ['A prova foi fácil.', 'A prova era mole como gelatina.', 'A prova foi muito difícil.']],
+  ['naolit', 'm', '😤🔥', 'Alguém diz: "Ele está com a cabeça quente."', ['Ele está nervoso ou irritado.', 'Ele está com febre.', 'Ele tomou sol demais.']],
+  ['naolit', 'm', '🚃', 'O professor disse que você "pegou o bonde andando".', ['Você chegou quando a conversa já tinha começado.', 'Você andou de bonde.', 'Você corre muito rápido.']],
+  ['naolit', 'm', '🍲🤔', 'Alguém diz: "Tem caroço nesse angu."', ['Tem alguma coisa estranha ou escondida nessa história.', 'A comida está com caroço.', 'Alguém derrubou angu no chão.']],
+  ['naolit', 'm', '🦷🥛', 'Piada: "O dentista disse que tenho um dente de leite. Agora vou tomar café com ele!"', ['É uma piada com o duplo sentido da palavra "leite".', 'O dentista vai tomar café com a criança.', 'O dente é feito de leite de verdade.']],
+  ['ouvinte', 'm', '👴🗺️', 'Você vai pedir uma informação a um senhor desconhecido na rua.', ['"Com licença, senhor, onde fica a farmácia?"', '"E aí, cara, cadê a farmácia?"', '"Onde é a farmácia? Fala logo!"']],
+  ['ouvinte', 'm', '👶🎲', 'Você vai explicar um jogo para uma criança de 3 anos.', ['Usar palavras simples e mostrar como se faz.', 'Explicar rápido, com palavras difíceis.', 'Não explicar e deixar ela se virar.']],
+  ['ouvinte', 'm', '📱👩‍🏫', 'Você vai mandar mensagem para a professora pedindo a lista de tarefas.', ['"Boa tarde, professora! Pode me enviar a lista de tarefas, por favor?"', '"manda a lista aí"', '"kkkk cadê"']],
+  ['assunto', 'm', '🎮🗣️', 'Seu colega está contando como foi o fim de semana dele.', ['Escutar e fazer uma pergunta sobre o que ele contou.', 'Mudar de assunto para falar só do seu jogo.', 'Mexer no celular enquanto ele fala.']],
+  ['emo', 'm', '🥱⌚', 'Você está contando uma história comprida e seu amigo boceja e olha o relógio.', ['Ele pode estar cansado: resumir ou perguntar se quer continuar.', 'Continuar falando por mais tempo.', 'Ficar bravo com ele.']],
+  ['emo', 'm', '🏆😞', 'Seu time perdeu e o goleiro, seu amigo, está triste.', ['"Vocês jogaram bem. Na próxima a gente ganha!"', '"Perdemos por sua culpa!"', 'Rir da cara dele.']],
+  ['ajuda', 'm', '📞❓', 'Alguém deu um recado pelo telefone e você não entendeu o nome.', ['"Desculpe, pode repetir o nome devagar?"', 'Desligar o telefone.', 'Inventar um nome qualquer.']],
+  ['desc', 'm', '⏰🏫', 'Você chegou atrasado na aula.', ['"Desculpe o atraso, professora."', 'Entrar fazendo barulho, sem falar nada.', 'Dizer que a culpa é da professora.']],
+  ['recusar', 'm', '⚽📏', 'Você não concorda com a regra que seu amigo inventou no jogo.', ['"Acho que seria mais justo assim… o que você acha?"', '"Essa regra é ridícula!"', 'Sair do jogo sem dizer nada.']],
+  ['recusar', 'm', '👕🤔', 'Seu amigo pergunta se você gostou da camiseta nova dele, e você não gostou muito.', ['Responder com gentileza: "É diferente! Combinou com você."', '"Essa camiseta é horrível."', 'Rir alto da camiseta.']],
+  ['indireto', 'm', '🥶🪟', 'Perto da janela aberta, sua avó diz: "Nossa, como está frio aqui!"', ['Ela provavelmente quer que alguém feche a janela.', 'Ela só está comentando o tempo.', 'Ela quer tomar sorvete.']],
+  ['indireto', 'm', '🍽️🧂', 'No almoço, seu tio pergunta: "Você consegue alcançar o sal?"', ['Ele quer que você passe o sal para ele.', 'Ele quer saber se o seu braço é comprido.', 'Ele quer que você coma mais sal.']],
+  ['iniciar', 'm', '🧑‍🤝‍🧑⚽', 'Você quer brincar com um grupo que já está jogando.', ['"Oi! Posso jogar com vocês?"', 'Pegar a bola deles.', 'Ficar olhando de longe sem falar.']],
+  ['vez', 'm', '👥💬', 'Num trabalho em grupo, todos querem falar ao mesmo tempo.', ['Propor que cada um fale na sua vez.', 'Falar mais alto que todos.', 'Ficar calado o tempo todo.']]
+];
+
+const $ = id => document.getElementById(id);
+const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const JOGO = 'O que você diria? (Pragmática)';
+
+// ---------- Configuração (lembrada neste aparelho) ----------
+let cfg = { nivel: 'p', habs: Object.keys(HAB), modo: 'escolha', qtd: 10, falar: true };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('fonotech_pragmatica_pref')) || {}); } catch (e) { }
+const guardar = () => { try { localStorage.setItem('fonotech_pragmatica_pref', JSON.stringify(cfg)); } catch (e) { } };
+function grupo(el, chave, lista) {
+  $(el).innerHTML = lista.map(([v, t]) => `<button class="chip${cfg[chave] === v ? ' on' : ''}" data-v="${v}">${t}</button>`).join('');
+  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { cfg[chave] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; guardar(); grupo(el, chave, lista); montarHabs(); avisar(); });
+}
+grupo('optNivel', 'nivel', [['p', '🧸 Pequenos (4 a 7 anos)'], ['m', '🎒 Maiores (8 anos ou mais)'], ['todos', 'Todas as situações']]);
+grupo('optModo', 'modo', [['escolha', '👆 Escolher entre 3 respostas'], ['fala', '🗣️ Falar livremente (você avalia)']]);
+grupo('optQtd', 'qtd', [5, 10, 15, 20].map(v => [v, v]));
+function disponiveis() { return S.filter(s => (cfg.nivel === 'todos' || s[1] === cfg.nivel) && cfg.habs.includes(s[0])); }
+function montarHabs() {
+  const usadas = Object.keys(HAB).filter(h => S.some(s => s[0] === h && (cfg.nivel === 'todos' || s[1] === cfg.nivel)));
+  $('optHab').innerHTML = usadas.map(h => `<button class="chip${cfg.habs.includes(h) ? ' on' : ''}" data-h="${h}">${HAB[h]}</button>`).join('');
+  $('optHab').querySelectorAll('button').forEach(b => b.onclick = () => { const h = b.dataset.h; cfg.habs = cfg.habs.includes(h) ? cfg.habs.filter(x => x !== h) : [...cfg.habs, h]; b.classList.toggle('on'); guardar(); avisar(); });
+}
+$('habTodas').onclick = () => { cfg.habs = Object.keys(HAB); guardar(); montarHabs(); avisar(); };
+$('habNenhuma').onclick = () => { cfg.habs = []; guardar(); montarHabs(); avisar(); };
+const bF = $('optFalar'); bF.classList.toggle('on', cfg.falar); bF.onclick = () => { cfg.falar = !cfg.falar; bF.classList.toggle('on', cfg.falar); guardar(); };
+function avisar() { const n = disponiveis().length; $('avisoCfg').textContent = n ? `${n} situações disponíveis com essas escolhas.` + (n < cfg.qtd ? ` A partida terá ${n}.` : '') : 'Escolha pelo menos uma habilidade.'; }
+
+// ---------- Voz ----------
+let voz = null;
+const acharVoz = () => { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); voz = vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; };
+if ('speechSynthesis' in window) { acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; }
+function dizer(t) { if (!('speechSynthesis' in window) || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/["“”]/g, '')); u.lang = 'pt-BR'; if (voz) u.voice = voz; u.rate = .9; speechSynthesis.speak(u); } catch (e) { } }
+
+// ---------- Partida ----------
+let fila = [], idx = 0, res = [], atual = null, usouDica = false;
+function iniciar() {
+  const d = disponiveis(); if (!d.length) return avisar();
+  fila = embaralhar(d).slice(0, cfg.qtd); idx = 0; res = [];
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  mostrar();
+}
+function mostrar() {
+  if (idx >= fila.length) return terminar();
+  atual = fila[idx]; usouDica = false;
+  const [hab, , cena, texto, ops] = atual;
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  $('cHab').textContent = HAB[hab]; $('cCena').textContent = cena; $('cTexto').textContent = texto;
+  $('cartao').classList.remove('anima'); void $('cartao').offsetWidth; $('cartao').classList.add('anima');
+  $('feedback').classList.add('oculto');
+  const pergunta = hab === 'naolit' || hab === 'indireto' || (hab === 'emo' && /Como ela está/.test(texto)) ? 'O que isso quer dizer?' : 'O que você diria ou faria?';
+  const opsHtml = embaralhar(ops.map((t, i) => [t, i === 0])).map(([t, ok]) => `<button class="opcao" data-ok="${ok ? 1 : 0}">${t}</button>`).join('');
+  if (cfg.modo === 'escolha') {
+    $('areaEscolha').classList.remove('oculto'); $('areaFala').classList.add('oculto');
+    $('areaEscolha').innerHTML = `<div style="font-weight:700;margin-bottom:4px">${pergunta}</div>` + opsHtml;
+    $('areaEscolha').querySelectorAll('.opcao').forEach(b => b.onclick = () => escolher(b));
+  } else {
+    $('areaEscolha').classList.add('oculto'); $('areaFala').classList.remove('oculto');
+    $('dicaOps').classList.add('oculto'); $('dicaOps').innerHTML = opsHtml;
+    $('dicaOps').querySelectorAll('.opcao').forEach(b => b.onclick = () => { $('dicaOps').querySelectorAll('.opcao').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('certa'); }); if (b.dataset.ok !== '1') b.classList.add('errada'); });
+  }
+  if (cfg.falar) dizer(texto + '. ' + pergunta);
+}
+$('btnOuvir').onclick = () => atual && dizer(atual[3]);
+$('btnDica').onclick = () => { usouDica = true; $('dicaOps').classList.remove('oculto'); };
+function escolher(b) {
+  const ok = b.dataset.ok === '1';
+  $('areaEscolha').querySelectorAll('.opcao').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('certa'); });
+  if (!ok) b.classList.add('errada');
+  registrar(ok ? 2 : 0);
+}
+$('areaFala').querySelectorAll('[data-av]').forEach(b => b.onclick = () => registrar(+b.dataset.av));
+function registrar(av) {
+  res.push({ hab: atual[0], texto: atual[3], av, dica: usouDica });
+  FonoHist.tentar(atual[3], av === 2);
+  $('pOk').textContent = res.filter(r => r.av === 2).length;
+  const fb = $('feedback');
+  fb.innerHTML = (av === 2 ? '<div style="font-size:22px;font-weight:700">✨ Muito bem!</div>' : av === 1 ? '<div style="font-size:20px;font-weight:700">🟡 Quase lá!</div>' : '<div style="font-size:20px;font-weight:700">💭 Vamos pensar juntos</div>') +
+    `<div style="margin:6px 0 10px;color:#6E6884">Uma boa resposta: <b style="color:#4A4063">${atual[4][0]}</b></div><button class="btn-grande" id="btnProx">${idx + 1 < fila.length ? 'Próxima ➡️' : 'Ver resultado 🏁'}</button>`;
+  fb.classList.remove('oculto');
+  $('btnProx').onclick = () => { idx++; mostrar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('btnParar').onclick = terminar;
+
+// ---------- Resultado ----------
+function terminar() {
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p>Nenhuma situação foi respondida.</p>'; return; }
+  const ok = res.filter(r => r.av === 2).length, meio = res.filter(r => r.av === 1).length, dica = res.filter(r => r.dica).length;
+  const porHab = {};
+  res.forEach(r => { const h = porHab[r.hab] = porHab[r.hab] || { n: 0, pts: 0 }; h.n++; h.pts += r.av; });
+  const linhas = Object.entries(porHab).map(([h, v]) => [HAB[h], v.n, Math.round(v.pts / (v.n * 2) * 100)]).sort((a, b) => a[2] - b[2]);
+  const dif = linhas.filter(l => l[2] < 60).map(l => `${l[0]} (${l[2]}%)`);
+  const texto = [`Adequadas: ${ok}/${res.length} (${Math.round(ok / res.length * 100)}%)` + (meio ? ` · parcialmente: ${meio}` : ''),
+    cfg.modo === 'fala' ? 'respostas faladas' + (dica ? ` (${dica} com ajuda das opções)` : '') : 'escolha entre 3 respostas',
+    dif.length ? 'Mais dificuldade em: ' + dif.join(', ') : 'Bom desempenho em todas as habilidades'].join(' · ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🎉 Fim da partida!</h2>
+    <p style="text-align:center;font-size:18px"><b>${ok}</b> de <b>${res.length}</b> respostas adequadas${meio ? ` e <b>${meio}</b> parcialmente` : ''}</p>
+    <table><tr><th>Habilidade</th><th>Situações</th><th style="width:40%">Desempenho</th></tr>
+    ${linhas.map(([h, n, p]) => `<tr><td>${h}</td><td>${n}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="barra-p" style="flex:1"><i style="width:${p}%"></i></div>${p}%</div></td></tr>`).join('')}</table>
+    ${res.filter(r => r.av < 2).length ? `<p style="font-size:14px;color:#6E6884"><b>Para retomar:</b> ${res.filter(r => r.av < 2).map(r => r.texto).join(' · ')}</p>` : ''}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+montarHabs(); avisar();
+</script>
+</body>
+</html>

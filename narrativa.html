@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Conte a História (Narração) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .seq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 720px; margin: 0 auto 12px; }
+        @media (max-width: 560px) { .seq { grid-template-columns: repeat(2, 1fr); } }
+        .quadro { position: relative; background: #fff; border-radius: 18px; padding: 14px 8px 10px; box-shadow: 0 4px 14px rgba(74,64,99,.09); cursor: pointer; border: 2.5px solid transparent; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
+        .quadro .e { font-size: 48px; line-height: 1.1; }
+        .quadro .leg { font-size: 13.5px; margin-top: 6px; color: var(--suave); line-height: 1.3; }
+        .sem-legenda .quadro .leg { display: none; }
+        .quadro .num { position: absolute; top: 6px; left: 8px; width: 28px; height: 28px; border-radius: 50%; background: #DCC6F0; font-weight: 700; display: grid; place-items: center; }
+        .quadro.marcado { border-color: #9F82C6; }
+        .quadro.certo { border-color: #6CC79A; background: #E9F8F0; }
+        .quadro.errado { border-color: #EC9A9A; background: #FDECEC; }
+        .ordenada .quadro { cursor: default; }
+        .check { text-align: left; }
+        .check .item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 4px; border-bottom: 1px solid #F3ECF8; cursor: pointer; }
+        .check .item:last-child { border-bottom: 0; }
+        .check .cx { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #CDB6E6; flex-shrink: 0; display: grid; place-items: center; font-weight: 700; }
+        .check .item.on .cx { background: #6CC79A; border-color: #6CC79A; color: #fff; }
+        .check .item small { display: block; color: var(--suave); font-size: 13px; }
+        .dados { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 720px; margin: 0 auto 12px; }
+        @media (max-width: 560px) { .dados { grid-template-columns: repeat(2, 1fr); } }
+        .dado { background: #fff; border-radius: 18px; padding: 12px 8px; box-shadow: 0 4px 14px rgba(74,64,99,.09); }
+        .dado .t { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); font-weight: 700; }
+        .dado .e { font-size: 46px; line-height: 1.2; }
+        .dado .n { font-weight: 700; }
+        .dado button { font: inherit; font-size: 12.5px; border: 0; background: #F3ECF8; border-radius: 999px; padding: 3px 10px; margin-top: 6px; cursor: pointer; }
+        textarea.anot { width: 100%; font: inherit; font-size: 15px; border: 1.5px solid #E2D6EC; border-radius: 12px; padding: 10px; min-height: 80px; color: var(--texto); }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>📖 Conte a História</h1>
+    <p class="sub">Organize as cenas e conte a história com começo, meio e fim</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Atividade</h3>
+            <div class="linha" id="optModo"></div>
+            <div id="cfgSeq">
+                <h3>Histórias</h3>
+                <div class="linha" id="optNivel"></div>
+                <h3>Ajudas</h3>
+                <div class="linha"><button class="chip" id="optLegenda">📝 Mostrar legendas nas cenas</button><button class="chip on" id="optOrdenar">🔀 Embaralhar para a criança ordenar</button></div>
+            </div>
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>História <b id="pNum">1</b></div><div>Concluídas <b id="pFeitas">0</b></div></div>
+        <div class="cartao" style="max-width:720px">
+            <span class="tag" id="tagEtapa"></span>
+            <div class="texto-cena" id="instrucao" style="margin-top:8px"></div>
+        </div>
+        <div class="seq" id="seq"></div>
+        <div class="dados oculto" id="dados"></div>
+        <div id="acoesOrdem"><button class="btn" id="btnLimpar">↩️ Recomeçar a ordem</button> <button class="btn-grande" id="btnConferir">✔️ Conferir a ordem</button></div>
+        <div class="cartao oculto anima check" id="checklist" style="max-width:720px"></div>
+        <div><button class="btn" id="btnPular">⏭️ Outra história</button> <button class="btn" id="btnParar">⏹️ Encerrar a sessão</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Nova sessão</button></div>
+    </div>
+</div>
+
+<script>
+// ---------- Sequências de cenas (nível 'a' = ações do dia a dia; 'b' = com problema e solução) ----------
+const SEQ = [
+  { t: 'A plantinha', n: 'a', c: [['🌱', 'O menino planta uma semente'], ['🚿', 'Ele rega a terra todo dia'], ['🌿', 'A planta cresce'], ['🌻', 'Nasce um girassol']] },
+  { t: 'O bolo', n: 'a', c: [['🥚🥛', 'A mãe separa ovos, leite e farinha'], ['🥣', 'Ela mistura tudo'], ['🔥', 'Coloca a massa no forno'], ['🎂', 'O bolo fica pronto e todos comem']] },
+  { t: 'Indo para a escola', n: 'a', c: [['⏰', 'O despertador toca'], ['🪥', 'O menino escova os dentes'], ['🎒', 'Ele arruma a mochila'], ['🚌', 'Ele pega o ônibus para a escola']] },
+  { t: 'O pintinho', n: 'a', c: [['🐔🥚', 'A galinha choca o ovo'], ['🥚', 'O ovo começa a rachar'], ['🐣', 'O pintinho sai do ovo'], ['🐥🐔', 'Ele segue a mamãe galinha']] },
+  { t: 'A festa de aniversário', n: 'a', c: [['🎈', 'Eles enfeitam a sala'], ['🎁', 'Os convidados chegam com presentes'], ['🎂🕯️', 'Todos cantam parabéns'], ['🍬👋', 'Comem doces e se despedem']] },
+  { t: 'O banho do cachorro', n: 'a', c: [['🐕🟤', 'O cachorro se suja na lama'], ['🛁', 'A menina coloca ele na banheira'], ['🧼', 'Ela lava com sabão'], ['🐕✨', 'O cachorro fica limpinho']] },
+  { t: 'O sorvete', n: 'b', c: [['🍦😋', 'A menina compra um sorvete'], ['🤸', 'Ela tropeça na calçada'], ['🍦💥', 'O sorvete cai no chão e ela chora'], ['👨🍦😊', 'O pai compra outro e ela fica feliz']] },
+  { t: 'A pipa presa', n: 'b', c: [['🪁', 'Os amigos soltam pipa'], ['🌳🪁', 'A pipa fica presa na árvore'], ['🪜', 'O vizinho traz uma escada'], ['🪁😄', 'Eles pegam a pipa de volta']] },
+  { t: 'O piquenique', n: 'b', c: [['🧺☀️', 'A família faz um piquenique'], ['☁️', 'O céu fica escuro'], ['🌧️🏃', 'Começa a chover e eles correm'], ['🏠☕', 'Em casa, tomam chocolate quente']] },
+  { t: 'O dente mole', n: 'b', c: [['🦷😬', 'O dente da menina está mole'], ['🍎', 'Ela morde uma maçã'], ['🦷✋', 'O dente cai'], ['🛏️🧚', 'Ela põe o dente embaixo do travesseiro']] },
+  { t: 'O gato sumiu', n: 'b', c: [['🐈🏠', 'O gato some de casa'], ['🔎😟', 'O menino procura pelo bairro'], ['📄', 'Ele cola cartazes'], ['👵🐈❤️', 'Uma vizinha encontra e devolve o gato']] },
+  { t: 'O pneu furado', n: 'b', c: [['🚲😄', 'O menino anda de bicicleta'], ['📌', 'Ele passa por cima de um prego'], ['🛞💨', 'O pneu fura'], ['👨🔧', 'O pai ajuda a consertar o pneu']] },
+  { t: 'O castelo de areia', n: 'b', c: [['🏖️🪣', 'As crianças fazem um castelo de areia'], ['🏰', 'O castelo fica lindo'], ['🌊', 'Uma onda derruba o castelo'], ['🏰💪', 'Elas constroem um castelo maior, longe do mar']] },
+  { t: 'A bola na janela', n: 'b', c: [['⚽', 'Os meninos jogam bola na rua'], ['🪟💥', 'A bola quebra a janela do vizinho'], ['🙇', 'Eles pedem desculpas'], ['🧹🤝', 'Ajudam a limpar e ficam amigos']] }
+];
+// ---------- Dados para inventar histórias ----------
+const DADOS = {
+  quem: [['🧙‍♀️', 'uma bruxa'], ['🦖', 'um dinossauro'], ['👸', 'uma princesa'], ['🤖', 'um robô'], ['🐶', 'um cachorro'], ['👨‍🚀', 'um astronauta'], ['🧜‍♀️', 'uma sereia'], ['🦸', 'um super-herói'], ['🐸', 'um sapo'], ['🧒', 'uma criança']],
+  onde: [['🏰', 'num castelo'], ['🏖️', 'na praia'], ['🌳', 'na floresta'], ['🚀', 'no espaço'], ['🏫', 'na escola'], ['🏙️', 'na cidade'], ['🌋', 'perto de um vulcão'], ['🌊', 'no fundo do mar'], ['🎪', 'no circo'], ['🏡', 'na fazenda']],
+  problema: [['🔑', 'perdeu a chave'], ['🌧️', 'caiu uma tempestade'], ['🍰', 'o bolo sumiu'], ['🐉', 'apareceu um dragão'], ['🗺️', 'achou um mapa do tesouro'], ['🤒', 'ficou doente'], ['🎁', 'chegou um presente misterioso'], ['😴', 'dormiu demais'], ['🧭', 'se perdeu'], ['💔', 'brigou com o amigo']],
+  objeto: [['🪄', 'uma varinha'], ['🎈', 'um balão'], ['📱', 'um celular'], ['🍕', 'uma pizza'], ['🛹', 'um skate'], ['🔦', 'uma lanterna'], ['🎸', 'um violão'], ['🧸', 'um ursinho'], ['🪐', 'um planeta'], ['💎', 'um diamante']]
+};
+const TIT_DADO = { quem: 'Quem', onde: 'Onde', problema: 'O que aconteceu', objeto: 'Objeto' };
+// ---------- Elementos da narrativa observados pela terapeuta ----------
+const ELEM = [
+  ['pers', 'Personagem', 'Diz quem participa da história'],
+  ['cenario', 'Cenário', 'Diz onde ou quando acontece'],
+  ['inicio', 'Início', 'Apresenta a situação ("Era uma vez…", "Um dia…")'],
+  ['problema', 'Problema ou fato principal', 'Diz o que aconteceu de importante'],
+  ['acoes', 'Ações em sequência', 'Conta os fatos na ordem certa'],
+  ['desfecho', 'Desfecho', 'Diz como terminou ou se resolveu'],
+  ['conect', 'Conectivos', 'Usa "e", "depois", "então", "porque", "mas"'],
+  ['estados', 'Sentimentos e intenções', 'Fala do que os personagens sentiram, quiseram ou pensaram'],
+  ['coerencia', 'Coerência', 'A história faz sentido para quem ouve']
+];
+const NIVEIS = ['Nomeia ou descreve as cenas separadas', 'Conta ações em sequência, sem problema', 'História com começo, meio e fim', 'História completa, com problema e solução'];
+const AJUDA = ['Sem ajuda', 'Com perguntas da terapeuta', 'Com modelo da terapeuta'];
+
+const $ = id => document.getElementById(id);
+const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const JOGO = 'Conte a História (Narração)';
+
+let cfg = { modo: 'seq', nivel: 'todos', legenda: false, ordenar: true };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('fonotech_narrativa_pref')) || {}); } catch (e) { }
+const guardar = () => { try { localStorage.setItem('fonotech_narrativa_pref', JSON.stringify(cfg)); } catch (e) { } };
+function grupo(el, chave, lista) {
+  $(el).innerHTML = lista.map(([v, t]) => `<button class="chip${cfg[chave] === v ? ' on' : ''}" data-v="${v}">${t}</button>`).join('');
+  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { cfg[chave] = b.dataset.v; guardar(); grupo(el, chave, lista); $('cfgSeq').classList.toggle('oculto', cfg.modo !== 'seq'); });
+}
+grupo('optModo', 'modo', [['seq', '🖼️ Sequência de cenas'], ['inventar', '🎲 Inventar uma história']]);
+grupo('optNivel', 'nivel', [['a', 'Ações do dia a dia (mais fácil)'], ['b', 'Com problema e solução'], ['todos', 'Todas']]);
+$('cfgSeq').classList.toggle('oculto', cfg.modo !== 'seq');
+const alternar = (id, ch) => { const b = $(id); b.classList.toggle('on', cfg[ch]); b.onclick = () => { cfg[ch] = !cfg[ch]; b.classList.toggle('on', cfg[ch]); guardar(); }; };
+alternar('optLegenda', 'legenda'); alternar('optOrdenar', 'ordenar');
+
+// ---------- Sessão ----------
+let feitas = [], fila = [], atual = null, ordem = [], tentativas = 0, marcados = new Set(), dadosAtuais = {};
+function iniciar() {
+  feitas = [];
+  fila = embaralhar(SEQ.filter(s => cfg.nivel === 'todos' || s.n === cfg.nivel));
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  proxima();
+}
+function proxima() {
+  marcados = new Set(); tentativas = 0; ordem = [];
+  $('pNum').textContent = feitas.length + 1; $('pFeitas').textContent = feitas.length;
+  $('checklist').classList.add('oculto');
+  if (cfg.modo === 'inventar') return montarDados();
+  if (!fila.length) fila = embaralhar(SEQ.filter(s => cfg.nivel === 'todos' || s.n === cfg.nivel));
+  atual = fila.shift();
+  $('dados').classList.add('oculto'); $('seq').classList.remove('oculto');
+  const cenas = atual.c.map((c, i) => ({ e: c[0], leg: c[1], i }));
+  const mostrar = cfg.ordenar ? embaralhar(cenas) : cenas;
+  if (cfg.ordenar && mostrar.every((c, k) => c.i === k)) mostrar.push(mostrar.shift()); // nunca já na ordem
+  $('seq').classList.toggle('sem-legenda', !cfg.legenda); $('seq').classList.remove('ordenada');
+  $('seq').innerHTML = mostrar.map(c => `<div class="quadro" data-i="${c.i}"><span class="e">${c.e}</span><span class="leg">${c.leg}</span></div>`).join('');
+  if (cfg.ordenar) {
+    $('tagEtapa').textContent = '1. Organizar';
+    $('instrucao').textContent = 'Toque nas cenas na ordem em que acontecem: o que veio primeiro, depois…';
+    $('acoesOrdem').classList.remove('oculto');
+    $('seq').querySelectorAll('.quadro').forEach(q => q.onclick = () => marcarCena(q));
+  } else { $('acoesOrdem').classList.add('oculto'); pedirNarrativa(); }
+}
+function marcarCena(q) {
+  if ($('seq').classList.contains('ordenada') || q.classList.contains('marcado')) return;
+  ordem.push(+q.dataset.i); q.classList.add('marcado');
+  q.insertAdjacentHTML('beforeend', `<span class="num">${ordem.length}</span>`);
+}
+$('btnLimpar').onclick = () => { ordem = []; $('seq').querySelectorAll('.quadro').forEach(q => { q.classList.remove('marcado', 'certo', 'errado'); const n = q.querySelector('.num'); if (n) n.remove(); }); };
+$('btnConferir').onclick = () => {
+  if (ordem.length < atual.c.length) { $('instrucao').textContent = `Falta${atual.c.length - ordem.length > 1 ? 'm' : ''} ${atual.c.length - ordem.length} cena${atual.c.length - ordem.length > 1 ? 's' : ''}. Toque em todas, na ordem.`; return; }
+  tentativas++;
+  const certo = ordem.every((v, k) => v === k);
+  $('seq').querySelectorAll('.quadro').forEach(q => { const pos = ordem.indexOf(+q.dataset.i); q.classList.add(pos === +q.dataset.i ? 'certo' : 'errado'); });
+  if (certo) {
+    // reorganiza as cenas na ordem certa
+    $('seq').innerHTML = atual.c.map((c, i) => `<div class="quadro certo"><span class="num">${i + 1}</span><span class="e">${c[0]}</span><span class="leg">${c[1]}</span></div>`).join('');
+    $('seq').classList.add('ordenada'); $('acoesOrdem').classList.add('oculto');
+    pedirNarrativa();
+  } else {
+    $('instrucao').textContent = 'Algumas cenas estão fora do lugar (em vermelho). Vamos tentar de novo?';
+    setTimeout(() => $('btnLimpar').click(), 1600);
+  }
+};
+function pedirNarrativa() {
+  $('tagEtapa').textContent = cfg.ordenar && cfg.modo === 'seq' ? '2. Contar' : 'Contar';
+  $('instrucao').textContent = cfg.modo === 'seq' ? 'Agora conte a história! Comece com "Era uma vez…" ou "Um dia…".' : 'Invente uma história com o que saiu nos dados! Quem era? Onde estava? O que aconteceu? Como terminou?';
+  montarChecklist();
+}
+function montarDados() {
+  $('seq').classList.add('oculto'); $('acoesOrdem').classList.add('oculto'); $('dados').classList.remove('oculto');
+  const sorteia = k => DADOS[k][Math.floor(Math.random() * DADOS[k].length)];
+  dadosAtuais = { quem: sorteia('quem'), onde: sorteia('onde'), problema: sorteia('problema'), objeto: sorteia('objeto') };
+  const desenhar = () => {
+    $('dados').innerHTML = Object.keys(DADOS).map(k => `<div class="dado"><div class="t">${TIT_DADO[k]}</div><div class="e">${dadosAtuais[k][0]}</div><div class="n">${dadosAtuais[k][1]}</div><button data-k="${k}">🎲 trocar</button></div>`).join('');
+    $('dados').querySelectorAll('button').forEach(b => b.onclick = () => { dadosAtuais[b.dataset.k] = sorteia(b.dataset.k); desenhar(); });
+  };
+  desenhar();
+  atual = { t: 'História inventada' };
+  pedirNarrativa();
+}
+function montarChecklist() {
+  const c = $('checklist');
+  c.innerHTML = `<div style="font-weight:700;margin-bottom:2px">Enquanto a criança conta, marque o que ela usou:</div>` +
+    ELEM.map(([k, n, d]) => `<div class="item" data-k="${k}"><span class="cx"></span><span><b>${n}</b><small>${d}</small></span></div>`).join('') +
+    `<h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6E6884;margin:14px 0 6px">Nível da narrativa</h3><div id="nivelNar">${NIVEIS.map((t, i) => `<button class="chip" data-n="${i}">${t}</button>`).join('')}</div>
+    <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6E6884;margin:10px 0 6px">Ajuda</h3><div id="ajudaNar">${AJUDA.map((t, i) => `<button class="chip${i === 0 ? ' on' : ''}" data-a="${i}">${t}</button>`).join('')}</div>
+    <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#6E6884;margin:10px 0 6px">Anotar a fala (opcional)</h3><textarea class="anot" id="anot" placeholder="Escreva o que a criança contou…"></textarea>
+    <div style="text-align:center;margin-top:10px"><button class="btn-grande" id="btnSalvarHist">✅ Concluir esta história</button></div>`;
+  c.classList.remove('oculto');
+  c.querySelectorAll('.item').forEach(it => it.onclick = () => { const k = it.dataset.k; marcados.has(k) ? marcados.delete(k) : marcados.add(k); it.classList.toggle('on'); it.querySelector('.cx').textContent = marcados.has(k) ? '✓' : ''; });
+  c.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { c.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', x === b)); });
+  c.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { c.querySelectorAll('[data-a]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('btnSalvarHist').onclick = concluirHistoria;
+}
+function concluirHistoria() {
+  const nivel = $('checklist').querySelector('[data-n].on'), ajuda = $('checklist').querySelector('[data-a].on');
+  feitas.push({
+    t: cfg.modo === 'inventar' ? `inventada (${dadosAtuais.quem[1]} ${dadosAtuais.onde[1]})` : atual.t,
+    ordem: cfg.modo === 'seq' && cfg.ordenar ? tentativas : null,
+    elem: [...marcados], nivel: nivel ? +nivel.dataset.n : null, ajuda: ajuda ? +ajuda.dataset.a : 0,
+    anot: ($('anot').value || '').trim()
+  });
+  FonoHist.tentar(feitas[feitas.length - 1].t, marcados.size >= 6);
+  proxima();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('btnPular').onclick = proxima;
+$('btnParar').onclick = terminar;
+
+function terminar() {
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!feitas.length) { $('resultado').innerHTML = '<h2>Sessão encerrada</h2><p style="text-align:center">Nenhuma história foi concluída.</p>'; return; }
+  const n = feitas.length, tot = ELEM.length;
+  const media = feitas.reduce((a, f) => a + f.elem.length, 0) / n;
+  const freq = ELEM.map(([k, nome]) => [nome, feitas.filter(f => f.elem.includes(k)).length]);
+  const ausentes = freq.filter(([, q]) => q / n < .5).map(([nome]) => nome);
+  const ord = feitas.filter(f => f.ordem !== null);
+  const niv = feitas.filter(f => f.nivel !== null).map(f => f.nivel);
+  const ajudas = feitas.filter(f => f.ajuda > 0).length;
+  const texto = [`Elementos da narrativa: média ${media.toFixed(1).replace('.', ',')}/${tot} (${Math.round(media / tot * 100)}%) em ${n} história${n > 1 ? 's' : ''}`,
+    ord.length ? `ordenou as cenas na 1ª tentativa: ${ord.filter(f => f.ordem === 1).length}/${ord.length}` : '',
+    niv.length ? 'Nível mais alto: ' + NIVEIS[Math.max(...niv)].toLowerCase() : '',
+    ajudas ? `com ajuda em ${ajudas}` : 'sem ajuda',
+    ausentes.length ? 'Ainda pouco presentes: ' + ausentes.join(', ') : ''].filter(Boolean).join(' · ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>📚 Resumo da sessão</h2>
+    <table><tr><th>História</th><th>Ordem</th><th>Elementos</th><th>Nível</th></tr>
+    ${feitas.map(f => `<tr><td>${f.t}${f.anot ? `<div style="font-size:12.5px;color:#6E6884;font-style:italic">"${f.anot.replace(/</g, '&lt;').slice(0, 160)}"</div>` : ''}</td><td>${f.ordem === null ? '—' : f.ordem === 1 ? '✅ 1ª' : f.ordem + 'ª tentativa'}</td><td>${f.elem.length}/${tot}</td><td style="font-size:13px">${f.nivel === null ? '—' : NIVEIS[f.nivel]}${f.ajuda ? ' · ' + AJUDA[f.ajuda].toLowerCase() : ''}</td></tr>`).join('')}</table>
+    <h3 style="font-size:14px;margin:14px 0 4px">Elementos usados</h3>
+    <table>${freq.map(([nome, q]) => `<tr><td>${nome}</td><td style="width:45%"><div style="display:flex;align-items:center;gap:8px"><div class="barra-p" style="flex:1"><i style="width:${q / n * 100}%"></i></div>${q}/${n}</div></td></tr>`).join('')}</table>${salvo}`;
+}
+$('btnDeNovo').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>
