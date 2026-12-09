@@ -65,7 +65,7 @@ window.FonoFicha = (function () {
       </div>
       ${paciente
         ? `<div style="margin-top:8px;font-size:14px">✅ Você está na ficha de <strong>${esc(paciente)}</strong>. Tudo o que preencher fica salvo só para este paciente.</div>`
-        : `<div style="margin-top:8px;font-size:14px;background:#F9E5DC;border-radius:8px;padding:8px 10px">⚠️ <strong>Escolha o paciente e clique em "Abrir ficha"</strong> antes de preencher. Sem paciente, esta é uma ficha avulsa: ela é substituída na próxima vez que alguém preencher sem paciente.</div>`}
+        : cfg.semAviso ? '' : `<div style="margin-top:8px;font-size:14px;background:#F9E5DC;border-radius:8px;padding:8px 10px">⚠️ <strong>Escolha o paciente e clique em "Abrir ficha"</strong> antes de preencher. Sem paciente, esta é uma ficha avulsa: ela é substituída na próxima vez que alguém preencher sem paciente.</div>`}
       ${paciente && temAvulsa
         ? `<div style="margin-top:8px;font-size:14px">Existe uma <strong>ficha avulsa</strong> (preenchida sem paciente). <button type="button" id="fichaVincular" style="padding:5px 10px;border:1px solid #CBB3E6;border-radius:8px;background:#FFFFFF;color:#4A4063;cursor:pointer;font-weight:700">Trazer a ficha avulsa para ${esc(paciente)}</button></div>`
         : ''}

@@ -138,7 +138,7 @@ window.FonoToque = (function () {
     }
 
     const campoNome = cfg.campoNome || 'nome';
-    const KEY = FonoFicha.chave({ base: cfg.base, campoNome });
+    const KEY = FonoFicha.chave({ base: cfg.base, campoNome, semAviso: true });
     const pacParam = (new URL(location.href).searchParams.get('paciente') || '').trim();
     const cad = ((lerJSON(localStorage.getItem('fonotech_pacientes')) || []).filter(p => p && p.nome)
       .find(p => p.nome.trim().toLowerCase() === pacParam.toLowerCase())) || {};
@@ -392,6 +392,48 @@ window.FonoToque = (function () {
         if (partes.length) linhas.push(`${sec.t.replace(/^\d+\.\s*/, '')} – ${partes.join('; ')}.`);
       });
       return linhas.join('\n');
+    }
+
+    // ficha aberta sem paciente: avisa e oferece ligar a um paciente (ou cadastrar na hora)
+    if (!pacParam) {
+      const cadastrados = ((lerJSON(localStorage.getItem('fonotech_pacientes')) || []).filter(p => p && p.nome)).map(p => p.nome.trim()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      const av = document.createElement('div');
+      av.className = 'no-print';
+      av.style.cssText = 'background:#FFF4E5;border:2px solid #F4B79B;border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:15px';
+      av.innerHTML = `<b>⚠️ Esta ficha ainda não está ligada a um paciente.</b><br><span style="font-size:14px;color:#6E6884">Sem isso ela não aparece em Pacientes. Escolha o paciente ou cadastre o nome digitado.</span>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+          ${cadastrados.length ? `<select id="ftLigar" class="ft-in" style="flex:1;min-width:200px;width:auto"><option value="">Escolher paciente cadastrado…</option>${cadastrados.map(n => `<option>${esc(n)}</option>`).join('')}</select>` : ''}
+          <button type="button" class="ft-btn" id="ftCadastrar" style="background:#CDEFE0">➕ Cadastrar o nome digitado</button>
+        </div>`;
+      raiz.querySelector('#ftDoc').insertBefore(av, raiz.querySelector('#ftCorpo'));
+      const ligar = nome => {
+        nome = String(nome || '').trim().replace(/\s+/g, ' ');
+        if (!nome) return;
+        const lista = (lerJSON(localStorage.getItem('fonotech_pacientes')) || []).filter(p => p && p.nome);
+        let p = lista.find(x => x.nome.trim().toLowerCase() === nome.toLowerCase());
+        if (!p) {
+          const nascIt = ITENS.find(x => x.auto === 'nasc'); const nv = nascIt ? (campo(nascIt.id) || {}).value || '' : '';
+          const m = String(nv).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+          p = { nome, nascimento: m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '', responsavel: '', contacto: '', queixa: '' };
+          lista.push(p); localStorage.setItem('fonotech_pacientes', JSON.stringify(lista));
+        }
+        const dados = coletar(); calcular(dados);
+        const destino = cfg.base + '__' + p.nome.trim().toLowerCase();
+        if (temConteudo(dados)) {
+          if (localStorage.getItem(destino) !== null && !confirm(`${p.nome} já tem esta ficha salva. Substituir pela que está na tela?`)) return;
+          dados[campoNome] = p.nome.trim(); dados.salvoEm = new Date().toISOString();
+          localStorage.setItem(destino, JSON.stringify(dados));
+        }
+        localStorage.removeItem(cfg.base);
+        const u = new URL(location.href); u.searchParams.set('paciente', p.nome.trim());
+        location.replace(u.pathname + u.search);
+      };
+      const sel = av.querySelector('#ftLigar'); if (sel) sel.onchange = () => sel.value && ligar(sel.value);
+      av.querySelector('#ftCadastrar').onclick = () => {
+        const el = campo(campoNome); const n = el ? el.value.trim() : '';
+        if (!n) { alert('Digite o nome do paciente no campo "' + ((ITENS.find(x => x.id === campoNome) || {}).rot || 'Nome') + '" e toque de novo.'); if (el) el.focus(); return; }
+        ligar(n);
+      };
     }
 
     // primeiro cálculo; grava se trouxe dados novos do cadastro em ficha já existente
