@@ -94,5 +94,15 @@ window.FonoSoltas = (function () {
     });
     return lista.find(p => p.nome.trim().toLowerCase() === nome.toLowerCase()).nome.trim();
   }
-  return { encontrar, cadastrar, FICHAS, cadastrado, titulo };
+  // Cadastra sozinho quem tem nome nas fichas; devolve os nomes cadastrados
+  function automatico() {
+    const novos = [];
+    encontrar().filter(g => g.nome).forEach(g => {
+      const ja = cadastrado(g.nome);
+      const n = cadastrar(g.nome, g.fichas, g.nasc);
+      if (n && !ja) novos.push(n);
+    });
+    return novos;
+  }
+  return { encontrar, cadastrar, automatico, FICHAS, cadastrado, titulo };
 })();

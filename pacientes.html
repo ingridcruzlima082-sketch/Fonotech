@@ -197,8 +197,8 @@
             if (!grupos.length) { box.innerHTML = ''; return; }
             const cad = ler('fonotech_pacientes').filter(p => p && p.nome).map(p => p.nome.trim()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
             box.innerHTML = `<div style="margin:18px 0 6px;background:#FFFBEA;border:2px dashed #EFD98B;border-radius:16px;padding:14px 16px">
-                <div style="font-weight:700;font-size:16px;margin-bottom:2px">📂 Fichas de pacientes ainda não cadastrados</div>
-                <div style="font-size:14px;color:#6E6884;margin-bottom:10px">Estas fichas foram preenchidas sem escolher o paciente antes, por isso não aparecem na lista. Confira o nome e toque em <b>Cadastrar</b> para elas irem para a ficha do paciente.</div>
+                <div style="font-weight:700;font-size:16px;margin-bottom:2px">📂 Fichas sem nome do paciente</div>
+                <div style="font-size:14px;color:#6E6884;margin-bottom:10px">Estas fichas foram preenchidas sem o nome do paciente. Digite o nome e toque em <b>Cadastrar</b>, ou ligue a um paciente da lista.</div>
                 ${grupos.map((g, gi) => `<div style="background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px">
                     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
                         <input data-g="${gi}" class="nomeSolta" value="${esc(g.nome)}" placeholder="Digite o nome do paciente" style="flex:1;min-width:200px;padding:9px 12px;border:1.5px solid #E2D6EC;border-radius:10px;font:inherit;font-size:15px">
@@ -247,8 +247,11 @@
         document.getElementById('btnCancelarNovo').onclick = () => { document.getElementById('boxNovo').style.display = 'none'; document.getElementById('formPaciente').reset(); };
         document.getElementById('buscaPac').oninput = carregarPacientes;
         window.onload = () => {
+            // fichas preenchidas com nome de quem ainda não estava cadastrado → entram na lista sozinhas
+            const novos = FonoSoltas.automatico();
             carregarPacientes();
             mostrarSoltas();
+            if (novos.length) document.getElementById('soltas').insertAdjacentHTML('afterbegin', `<div style="margin:0 0 12px;background:#E9F8F0;border:1.5px solid #9ED9BB;border-radius:14px;padding:10px 14px;font-size:15px">✅ ${novos.length === 1 ? 'Este paciente entrou' : 'Estes pacientes entraram'} na lista a partir das fichas preenchidas: <b>${novos.map(esc).join(', ')}</b>. Confira os dados em <b>✏️ Editar cadastro</b> na ficha de cada um.</div>`);
             if ((!ler('fonotech_pacientes').length && !FonoSoltas.encontrar().length) || new URLSearchParams(location.search).has('novo')) document.getElementById('btnNovo').click();
         };
     </script>

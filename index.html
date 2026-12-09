@@ -126,6 +126,7 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
     <script src="jogos_lista.js"></script>
+    <script src="fichas_soltas.js"></script>
 </head>
 <body>
     <header class="topo">
@@ -226,6 +227,7 @@
     const h = agora.getHours();
     $('saudacao').textContent = (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + ', Ingrid';
 
+    try { FonoSoltas.automatico(); } catch (e) { }
     const pacientes = (ler('fonotech_pacientes') || []).filter(p => p && p.nome);
     const mes = agora.toISOString().slice(0, 7);
     let atendMes = 0;
