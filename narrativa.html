@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="jogo_base.css">
     <style>
         .seq { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 720px; margin: 0 auto 12px; }
-        @media (max-width: 560px) { .seq { grid-template-columns: repeat(2, 1fr); } }
+
         .quadro { position: relative; background: #fff; border-radius: 18px; padding: 14px 8px 10px; box-shadow: 0 4px 14px rgba(74,64,99,.09); cursor: pointer; border: 2.5px solid transparent; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-tap-highlight-color: transparent; }
         .quadro .e { font-size: 48px; line-height: 1.1; }
         .quadro .leg { font-size: 13.5px; margin-top: 6px; color: var(--suave); line-height: 1.3; }
@@ -18,6 +18,30 @@
         .quadro.certo { border-color: #6CC79A; background: #E9F8F0; }
         .quadro.errado { border-color: #EC9A9A; background: #FDECEC; }
         .ordenada .quadro { cursor: default; }
+        .trilha { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 10px; max-width: 720px; margin: 0 auto 14px; position: relative; }
+        .casa { position: relative; border: 2.5px dashed #CDB6E6; border-radius: 18px; min-height: 150px; background: rgba(255,255,255,.55); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 26px 6px 8px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .casa .rot { position: absolute; top: 6px; left: 0; right: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--roxo); }
+        .casa .vazio { font-size: 30px; color: #D9C8EA; }
+        .casa.cheia { border-style: solid; border-color: #9F82C6; background: #fff; }
+        .casa.certa { border-color: #6CC79A; background: #E9F8F0; cursor: default; }
+        .casa.errada { border-color: #EC9A9A; background: #FDECEC; animation: treme .4s; }
+        .casa.proxima { box-shadow: 0 0 0 4px rgba(183,155,224,.35); }
+        .casa .e { font-size: 44px; line-height: 1.1; }
+        .casa .leg { font-size: 13px; margin-top: 4px; color: var(--suave); line-height: 1.25; }
+        .sem-legenda .casa .leg { display: none; }
+        .seta { position: absolute; top: 50%; right: -9px; transform: translateY(-50%); font-size: 14px; color: #B79BE0; z-index: 1; }
+        @keyframes treme { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        @media (max-width: 560px) {
+          .trilha, .seq { gap: 6px; }
+          .trilha { grid-template-columns: repeat(var(--n, 4), 1fr); }
+          .seq { grid-template-columns: repeat(var(--n, 4), 1fr); }
+          .casa, .quadro { min-height: 112px; padding-left: 3px; padding-right: 3px; }
+          .casa .e, .quadro .e { font-size: 34px; }
+          .casa .leg, .quadro .leg { font-size: 11.5px; }
+          .casa .rot { font-size: 10.5px; }
+        }
+        .quadro.usado { visibility: hidden; }
+        .bravo { font-size: 22px; font-weight: 700; margin: 4px 0 10px; }
         .check { text-align: left; }
         .check .item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 4px; border-bottom: 1px solid #F3ECF8; cursor: pointer; }
         .check .item:last-child { border-bottom: 0; }
@@ -58,8 +82,9 @@
             <div id="cfgSeq">
                 <h3>Histórias</h3>
                 <div class="linha" id="optNivel"></div>
+                <div class="linha" id="optCenas" style="margin-top:4px"></div>
                 <h3>Ajudas</h3>
-                <div class="linha"><button class="chip" id="optLegenda">📝 Mostrar legendas nas cenas</button><button class="chip on" id="optOrdenar">🔀 Embaralhar para a criança ordenar</button></div>
+                <div class="linha"><button class="chip" id="optLegenda">📝 Frase embaixo de cada cena</button><button class="chip on" id="optOrdenar">🔀 Embaralhar para a criança ordenar</button></div>
             </div>
         </div>
         <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
@@ -71,9 +96,10 @@
             <span class="tag" id="tagEtapa"></span>
             <div class="texto-cena" id="instrucao" style="margin-top:8px"></div>
         </div>
+        <div class="trilha" id="trilha"></div>
         <div class="seq" id="seq"></div>
         <div class="dados oculto" id="dados"></div>
-        <div id="acoesOrdem"><button class="btn" id="btnLimpar">↩️ Recomeçar a ordem</button> <button class="btn-grande" id="btnConferir">✔️ Conferir a ordem</button></div>
+        <div id="acoesOrdem"><button class="btn" id="btnLimpar">↩️ Começar de novo</button></div>
         <div class="cartao oculto anima check" id="checklist" style="max-width:720px"></div>
         <div><button class="btn" id="btnPular">⏭️ Outra história</button> <button class="btn" id="btnParar">⏹️ Encerrar a sessão</button></div>
     </div>
@@ -85,23 +111,35 @@
 </div>
 
 <script>
-// ---------- Sequências de cenas (nível 'a' = ações do dia a dia; 'b' = com problema e solução) ----------
+// ---------- Sequências de cenas ----------
+// n: 'f' = fácil (um objeto que vai mudando) · 'a' = rotinas do dia a dia · 'b' = histórias com problema e solução
 const SEQ = [
-  { t: 'A plantinha', n: 'a', c: [['🌱', 'O menino planta uma semente'], ['🚿', 'Ele rega a terra todo dia'], ['🌿', 'A planta cresce'], ['🌻', 'Nasce um girassol']] },
-  { t: 'O bolo', n: 'a', c: [['🥚🥛', 'A mãe separa ovos, leite e farinha'], ['🥣', 'Ela mistura tudo'], ['🔥', 'Coloca a massa no forno'], ['🎂', 'O bolo fica pronto e todos comem']] },
-  { t: 'Indo para a escola', n: 'a', c: [['⏰', 'O despertador toca'], ['🪥', 'O menino escova os dentes'], ['🎒', 'Ele arruma a mochila'], ['🚌', 'Ele pega o ônibus para a escola']] },
-  { t: 'O pintinho', n: 'a', c: [['🐔🥚', 'A galinha choca o ovo'], ['🥚', 'O ovo começa a rachar'], ['🐣', 'O pintinho sai do ovo'], ['🐥🐔', 'Ele segue a mamãe galinha']] },
-  { t: 'A festa de aniversário', n: 'a', c: [['🎈', 'Eles enfeitam a sala'], ['🎁', 'Os convidados chegam com presentes'], ['🎂🕯️', 'Todos cantam parabéns'], ['🍬👋', 'Comem doces e se despedem']] },
-  { t: 'O banho do cachorro', n: 'a', c: [['🐕🟤', 'O cachorro se suja na lama'], ['🛁', 'A menina coloca ele na banheira'], ['🧼', 'Ela lava com sabão'], ['🐕✨', 'O cachorro fica limpinho']] },
+  { t: 'A banana', n: 'f', c: [['🍌', 'Tem uma banana'], ['🍌👐', 'Ele descasca a banana'], ['😋🍌', 'Ele come a banana'], ['🗑️', 'Joga a casca no lixo']] },
+  { t: 'A pipoca', n: 'f', c: [['🌽', 'Pega o milho'], ['🍳', 'Coloca na panela'], ['💥', 'O milho estoura'], ['🍿', 'A pipoca está pronta']] },
+  { t: 'O bolo', n: 'f', c: [['🎂', 'Tem um bolo inteiro'], ['🔪', 'Corta o bolo'], ['🍰', 'Põe uma fatia no prato'], ['😋', 'Come o bolo']] },
+  { t: 'O ovo', n: 'f', c: [['🥚', 'Tem um ovo'], ['🐣', 'O pintinho sai do ovo'], ['🐥', 'O pintinho cresce'], ['🐔', 'Vira uma galinha']] },
+  { t: 'A flor', n: 'f', c: [['🌰', 'Planta a semente'], ['🌱', 'Nasce um brotinho'], ['🌿', 'A planta cresce'], ['🌻', 'Abre uma flor']] },
+  { t: 'O suco', n: 'f', c: [['🍊', 'Pega as laranjas'], ['🔪🍊', 'Corta as laranjas'], ['🧃', 'Faz o suco'], ['🥤😋', 'Bebe o suco']] },
+  { t: 'A chuva', n: 'f', c: [['☁️', 'O céu fica nublado'], ['🌧️', 'Começa a chover'], ['🌦️', 'A chuva para e o sol aparece'], ['🌈', 'Aparece o arco-íris']] },
+  { t: 'A carta', n: 'f', c: [['✍️', 'Escreve a carta'], ['✉️', 'Fecha o envelope'], ['📮', 'Põe no correio'], ['📬', 'Chega na casa do amigo']] },
+  { t: 'A pescaria', n: 'f', c: [['🎣', 'Joga o anzol no rio'], ['🐟', 'O peixe chega perto'], ['🎣🐟', 'Puxa o peixe'], ['🪣🐟', 'Põe o peixe no balde']] },
+  { t: 'Escovar os dentes', n: 'a', c: [['🪥', 'Pega a escova'], ['🧴🪥', 'Põe a pasta'], ['😁🪥', 'Escova os dentes'], ['🚰', 'Enxágua a boca']] },
+  { t: 'Lavar as mãos', n: 'a', c: [['🚰', 'Abre a torneira'], ['🧼', 'Passa sabão'], ['💦👐', 'Enxágua as mãos'], ['🧻', 'Seca as mãos']] },
+  { t: 'Hora de dormir', n: 'a', c: [['🌙', 'Fica de noite'], ['🛁', 'Toma banho'], ['🛏️', 'Deita na cama'], ['😴', 'Dorme']] },
+  { t: 'Vestir-se', n: 'a', c: [['👕', 'Veste a camiseta'], ['👖', 'Veste a calça'], ['🧦', 'Põe as meias'], ['👟', 'Calça o tênis']] },
+  { t: 'Indo para a escola', n: 'a', c: [['⏰', 'O despertador toca'], ['🥣', 'Toma café da manhã'], ['🎒', 'Pega a mochila'], ['🏫', 'Chega na escola']] },
+  { t: 'A festa de aniversário', n: 'a', c: [['🎈', 'Enfeitam a sala'], ['🎁', 'Os convidados chegam com presentes'], ['🎂', 'Cantam parabéns'], ['👋', 'Todos se despedem']] },
   { t: 'O sorvete', n: 'b', c: [['🍦😋', 'A menina compra um sorvete'], ['🤸', 'Ela tropeça na calçada'], ['🍦💥', 'O sorvete cai no chão e ela chora'], ['👨🍦😊', 'O pai compra outro e ela fica feliz']] },
   { t: 'A pipa presa', n: 'b', c: [['🪁', 'Os amigos soltam pipa'], ['🌳🪁', 'A pipa fica presa na árvore'], ['🪜', 'O vizinho traz uma escada'], ['🪁😄', 'Eles pegam a pipa de volta']] },
   { t: 'O piquenique', n: 'b', c: [['🧺☀️', 'A família faz um piquenique'], ['☁️', 'O céu fica escuro'], ['🌧️🏃', 'Começa a chover e eles correm'], ['🏠☕', 'Em casa, tomam chocolate quente']] },
   { t: 'O dente mole', n: 'b', c: [['🦷😬', 'O dente da menina está mole'], ['🍎', 'Ela morde uma maçã'], ['🦷✋', 'O dente cai'], ['🛏️🧚', 'Ela põe o dente embaixo do travesseiro']] },
   { t: 'O gato sumiu', n: 'b', c: [['🐈🏠', 'O gato some de casa'], ['🔎😟', 'O menino procura pelo bairro'], ['📄', 'Ele cola cartazes'], ['👵🐈❤️', 'Uma vizinha encontra e devolve o gato']] },
   { t: 'O pneu furado', n: 'b', c: [['🚲😄', 'O menino anda de bicicleta'], ['📌', 'Ele passa por cima de um prego'], ['🛞💨', 'O pneu fura'], ['👨🔧', 'O pai ajuda a consertar o pneu']] },
-  { t: 'O castelo de areia', n: 'b', c: [['🏖️🪣', 'As crianças fazem um castelo de areia'], ['🏰', 'O castelo fica lindo'], ['🌊', 'Uma onda derruba o castelo'], ['🏰💪', 'Elas constroem um castelo maior, longe do mar']] },
+  { t: 'O castelo de areia', n: 'b', c: [['🏖️🪣', 'As crianças fazem um castelo de areia'], ['🏰', 'O castelo fica lindo'], ['🌊', 'Uma onda derruba o castelo'], ['🏰💪', 'Elas constroem outro, longe do mar']] },
   { t: 'A bola na janela', n: 'b', c: [['⚽', 'Os meninos jogam bola na rua'], ['🪟💥', 'A bola quebra a janela do vizinho'], ['🙇', 'Eles pedem desculpas'], ['🧹🤝', 'Ajudam a limpar e ficam amigos']] }
 ];
+const ROTULOS = { 3: ['Primeiro', 'Depois', 'No fim'], 4: ['Primeiro', 'Depois', 'Depois', 'No fim'] };
+
 // ---------- Dados para inventar histórias ----------
 const DADOS = {
   quem: [['🧙‍♀️', 'uma bruxa'], ['🦖', 'um dinossauro'], ['👸', 'uma princesa'], ['🤖', 'um robô'], ['🐶', 'um cachorro'], ['👨‍🚀', 'um astronauta'], ['🧜‍♀️', 'uma sereia'], ['🦸', 'um super-herói'], ['🐸', 'um sapo'], ['🧒', 'uma criança']],
@@ -129,7 +167,7 @@ const $ = id => document.getElementById(id);
 const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const JOGO = 'Conte a História (Narração)';
 
-let cfg = { modo: 'seq', nivel: 'todos', legenda: false, ordenar: true };
+let cfg = { modo: 'seq', nivel: 'f', cenas: '4', legenda: true, ordenar: true };
 try { Object.assign(cfg, JSON.parse(localStorage.getItem('fonotech_narrativa_pref')) || {}); } catch (e) { }
 const guardar = () => { try { localStorage.setItem('fonotech_narrativa_pref', JSON.stringify(cfg)); } catch (e) { } };
 function grupo(el, chave, lista) {
@@ -137,7 +175,8 @@ function grupo(el, chave, lista) {
   $(el).querySelectorAll('button').forEach(b => b.onclick = () => { cfg[chave] = b.dataset.v; guardar(); grupo(el, chave, lista); $('cfgSeq').classList.toggle('oculto', cfg.modo !== 'seq'); });
 }
 grupo('optModo', 'modo', [['seq', '🖼️ Sequência de cenas'], ['inventar', '🎲 Inventar uma história']]);
-grupo('optNivel', 'nivel', [['a', 'Ações do dia a dia (mais fácil)'], ['b', 'Com problema e solução'], ['todos', 'Todas']]);
+grupo('optNivel', 'nivel', [['f', '🍌 Fácil: um objeto que muda'], ['a', '🪥 Rotinas do dia a dia'], ['b', '🧩 Com problema e solução'], ['todos', 'Todas']]);
+grupo('optCenas', 'cenas', [['3', '3 cenas'], ['4', '4 cenas']]);
 $('cfgSeq').classList.toggle('oculto', cfg.modo !== 'seq');
 const alternar = (id, ch) => { const b = $(id); b.classList.toggle('on', cfg[ch]); b.onclick = () => { cfg[ch] = !cfg[ch]; b.classList.toggle('on', cfg[ch]); guardar(); }; };
 alternar('optLegenda', 'legenda'); alternar('optOrdenar', 'ordenar');
@@ -155,43 +194,73 @@ function proxima() {
   marcados = new Set(); tentativas = 0; ordem = [];
   $('pNum').textContent = feitas.length + 1; $('pFeitas').textContent = feitas.length;
   $('checklist').classList.add('oculto');
-  if (cfg.modo === 'inventar') return montarDados();
+  if (cfg.modo === 'inventar') { $('trilha').classList.add('oculto'); return montarDados(); }
   if (!fila.length) fila = embaralhar(SEQ.filter(s => cfg.nivel === 'todos' || s.n === cfg.nivel));
-  atual = fila.shift();
-  $('dados').classList.add('oculto'); $('seq').classList.remove('oculto');
-  const cenas = atual.c.map((c, i) => ({ e: c[0], leg: c[1], i }));
-  const mostrar = cfg.ordenar ? embaralhar(cenas) : cenas;
-  if (cfg.ordenar && mostrar.every((c, k) => c.i === k)) mostrar.push(mostrar.shift()); // nunca já na ordem
-  $('seq').classList.toggle('sem-legenda', !cfg.legenda); $('seq').classList.remove('ordenada');
-  $('seq').innerHTML = mostrar.map(c => `<div class="quadro" data-i="${c.i}"><span class="e">${c.e}</span><span class="leg">${c.leg}</span></div>`).join('');
-  if (cfg.ordenar) {
-    $('tagEtapa').textContent = '1. Organizar';
-    $('instrucao').textContent = 'Toque nas cenas na ordem em que acontecem: o que veio primeiro, depois…';
-    $('acoesOrdem').classList.remove('oculto');
-    $('seq').querySelectorAll('.quadro').forEach(q => q.onclick = () => marcarCena(q));
-  } else { $('acoesOrdem').classList.add('oculto'); pedirNarrativa(); }
-}
-function marcarCena(q) {
-  if ($('seq').classList.contains('ordenada') || q.classList.contains('marcado')) return;
-  ordem.push(+q.dataset.i); q.classList.add('marcado');
-  q.insertAdjacentHTML('beforeend', `<span class="num">${ordem.length}</span>`);
-}
-$('btnLimpar').onclick = () => { ordem = []; $('seq').querySelectorAll('.quadro').forEach(q => { q.classList.remove('marcado', 'certo', 'errado'); const n = q.querySelector('.num'); if (n) n.remove(); }); };
-$('btnConferir').onclick = () => {
-  if (ordem.length < atual.c.length) { $('instrucao').textContent = `Falta${atual.c.length - ordem.length > 1 ? 'm' : ''} ${atual.c.length - ordem.length} cena${atual.c.length - ordem.length > 1 ? 's' : ''}. Toque em todas, na ordem.`; return; }
-  tentativas++;
-  const certo = ordem.every((v, k) => v === k);
-  $('seq').querySelectorAll('.quadro').forEach(q => { const pos = ordem.indexOf(+q.dataset.i); q.classList.add(pos === +q.dataset.i ? 'certo' : 'errado'); });
-  if (certo) {
-    // reorganiza as cenas na ordem certa
-    $('seq').innerHTML = atual.c.map((c, i) => `<div class="quadro certo"><span class="num">${i + 1}</span><span class="e">${c[0]}</span><span class="leg">${c[1]}</span></div>`).join('');
-    $('seq').classList.add('ordenada'); $('acoesOrdem').classList.add('oculto');
-    pedirNarrativa();
-  } else {
-    $('instrucao').textContent = 'Algumas cenas estão fora do lugar (em vermelho). Vamos tentar de novo?';
-    setTimeout(() => $('btnLimpar').click(), 1600);
+  const base = fila.shift();
+  // 3 cenas: tira uma do meio (fica começo, meio e fim)
+  const cenas = cfg.cenas === '3' && base.c.length === 4 ? [base.c[0], base.c[2], base.c[3]] : base.c;
+  atual = { t: base.t, c: cenas };
+  const n = cenas.length;
+  $('dados').classList.add('oculto'); $('seq').classList.remove('oculto', 'ordenada');
+  ['trilha', 'seq'].forEach(id => { $(id).style.setProperty('--n', n); $(id).classList.toggle('sem-legenda', !cfg.legenda); });
+  if (!cfg.ordenar) {
+    $('trilha').classList.add('oculto'); $('acoesOrdem').classList.add('oculto');
+    $('seq').innerHTML = cenas.map((c, i) => `<div class="quadro certo"><span class="num">${i + 1}</span><span class="e">${c[0]}</span><span class="leg">${c[1]}</span></div>`).join('');
+    $('seq').classList.add('ordenada');
+    return pedirNarrativa();
   }
-};
+  $('trilha').classList.remove('oculto'); $('acoesOrdem').classList.remove('oculto');
+  $('tagEtapa').textContent = '1. Organizar';
+  $('instrucao').textContent = 'O que aconteceu primeiro? Toque nas cenas na ordem.';
+  ordem = new Array(n).fill(null);
+  $('trilha').innerHTML = ROTULOS[n].map((r, k) => `<div class="casa" data-k="${k}"><span class="rot">${k + 1}. ${r}</span><span class="vazio">?</span>${k < n - 1 ? '<span class="seta">➜</span>' : ''}</div>`).join('');
+  let mistura = embaralhar(cenas.map((c, i) => i));
+  if (mistura.every((v, k) => v === k)) mistura.push(mistura.shift()); // nunca já na ordem certa
+  $('seq').innerHTML = mistura.map(i => `<div class="quadro" data-i="${i}"><span class="e">${cenas[i][0]}</span><span class="leg">${cenas[i][1]}</span></div>`).join('');
+  $('seq').querySelectorAll('.quadro').forEach(q => q.onclick = () => colocar(+q.dataset.i));
+  $('trilha').querySelectorAll('.casa').forEach(c => c.onclick = () => tirar(+c.dataset.k));
+  desenharTrilha();
+}
+// toca numa cena → vai para a primeira casinha vazia
+function colocar(i) {
+  const k = ordem.indexOf(null);
+  if (k < 0 || ordem.includes(i)) return;
+  ordem[k] = i; desenharTrilha();
+  if (!ordem.includes(null)) setTimeout(conferir, 350);
+}
+// toca numa casinha cheia → a cena volta para baixo
+function tirar(k) {
+  const casa = $('trilha').children[k];
+  if (ordem[k] === null || casa.classList.contains('certa')) return;
+  ordem[k] = null; desenharTrilha();
+}
+function desenharTrilha() {
+  const prox = ordem.indexOf(null);
+  [...$('trilha').children].forEach((casa, k) => {
+    const i = ordem[k];
+    casa.classList.remove('errada');
+    casa.classList.toggle('cheia', i !== null);
+    casa.classList.toggle('proxima', k === prox);
+    const seta = k < atual.c.length - 1 ? '<span class="seta">➜</span>' : '';
+    casa.innerHTML = `<span class="rot">${k + 1}. ${ROTULOS[atual.c.length][k]}</span>` + (i === null ? '<span class="vazio">?</span>' : `<span class="e">${atual.c[i][0]}</span><span class="leg">${atual.c[i][1]}</span>`) + seta;
+  });
+  $('seq').querySelectorAll('.quadro').forEach(q => q.classList.toggle('usado', ordem.includes(+q.dataset.i)));
+}
+function conferir() {
+  tentativas++;
+  const casas = [...$('trilha').children];
+  let tudoCerto = true;
+  ordem.forEach((i, k) => { if (i === k) casas[k].classList.add('certa'); else { tudoCerto = false; casas[k].classList.add('errada'); } });
+  if (tudoCerto) {
+    $('seq').classList.add('oculto'); $('acoesOrdem').classList.add('oculto');
+    $('instrucao').innerHTML = '<div class="bravo">🎉 Isso mesmo!</div>';
+    setTimeout(pedirNarrativa, 700);
+  } else {
+    $('instrucao').textContent = 'Quase! As cenas em vermelho estão fora do lugar. Elas voltaram para baixo, tente de novo.';
+    setTimeout(() => { ordem = ordem.map((i, k) => i === k ? i : null); desenharTrilha(); [...$('trilha').children].forEach((c, k) => { if (ordem[k] === k) c.classList.add('certa'); }); }, 1100);
+  }
+}
+$('btnLimpar').onclick = () => { ordem = ordem.map(() => null); desenharTrilha(); };
 function pedirNarrativa() {
   $('tagEtapa').textContent = cfg.ordenar && cfg.modo === 'seq' ? '2. Contar' : 'Contar';
   $('instrucao').textContent = cfg.modo === 'seq' ? 'Agora conte a história! Comece com "Era uma vez…" ou "Um dia…".' : 'Invente uma história com o que saiu nos dados! Quem era? Onde estava? O que aconteceu? Como terminou?';
