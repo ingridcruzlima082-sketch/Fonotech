@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Protocolo MBGR - FonoTech</title>
+    <title>Protocolo MBGR – Exame Miofuncional Orofacial - FonoTech</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -31,42 +31,360 @@ const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(-
 ]});
 const AP = ['Adequado', 'Alterado'];
 const PRES = ['Presente', 'Restrito', 'Ausente'];
-const DOM = [['d1', '1. Postura corporal (cabeça e ombros)', 7], ['d2', '2. Exame extraoral (face, masseter, lábios, perfil)', 39], ['d3', '3. Exame intraoral (língua, bochechas, palato, oclusão)', 61], ['d4', '4. Mobilidade (lábios, língua, bochechas, mandíbula)', 118], ['d5', '5. Tônus e sensibilidade (dor à palpação)', 18], ['d6', '6. Funções orais (respiração, mastigação, deglutição, fala e voz)', 107]];
-const n = v => { const x = parseFloat(String(v || '').replace(',', '.')); return isFinite(x) ? x : null; };
-const soma = d => DOM.reduce((a, [id]) => a + (n(d[id]) || 0), 0);
+// Protocolo MBGR – Exame Miofuncional Orofacial (Genaro, Berretin-Felix, Rehder, Marchesan. Rev CEFAC 2009;11(2):237-55, Figura 1)
+const pt = (id, rot, ops, m, extra) => Object.assign({ id, rot, tipo: 'pts', ops, m: !!m }, extra || {});
+const N01 = (a, b) => [[0, a], [1, b]];
+const MOB = [[0, 'normal'], [1, 'aproximado'], [2, 'tenta realizar'], [3, 'não realiza']];
+const CONTR = l => [[0, l], [1, 'pouca'], [2, 'acentuada']];
+const SIST = [[0, 'ausente'], [1, 'assistemática'], [2, 'sistemática']];
+const DE = l => [l + ' – D', l + ' – E'];
+// Blocos com escore (como no Resumo do protocolo): [id, rótulo, pior escore, itens somados]
+const BLOCOS = [
+  ['cabeca', 'Postura – Cabeça', 4, ['cab_frontal', 'cab_lateral']],
+  ['ombros', 'Postura – Ombros', 3, ['omb_frontal', 'omb_lateral']],
+  ['nf_num', 'Extraoral – Norma frontal numérica', 3, ['nfn_tipo', 'nfn_prop', 'nfn_sim']],
+  ['nf_sub', 'Extraoral – Norma frontal subjetiva', 12, ['nfs']],
+  ['masseter', 'Extraoral – Masseter', 1, ['masseter']],
+  ['mand_ext', 'Extraoral – Mandíbula', 2, ['mand_postura']],
+  ['labios_ext', 'Extraoral – Lábios', 19, ['lab_pos', 'lab_saliva', 'lab_mucosa', 'lab_sup', 'lab_inf', 'lab_comp']],
+  ['nlateral', 'Extraoral – Norma lateral', 2, ['nl_perfil', 'nl_angulo']],
+  ['labios_int', 'Intraoral – Lábios', 3, ['li_mucosa', 'li_fren_fix', 'li_fren_esp']],
+  ['bochechas', 'Intraoral – Bochechas', 10, ['boch_mucosa']],
+  ['lingua', 'Intraoral – Língua', 29, ['lg_sulco', 'lg_pos', 'lg_sim', 'lg_larg', 'lg_alt', 'lg_tremor', 'lg_mucosa', 'lg_fr_ext', 'lg_fr_fixl', 'lg_fr_fixa', 'lg_fr_lat', 'lg_fr_prot', 'lg_fr_elev', 'lg_fr_outras']],
+  ['palato', 'Intraoral – Palato', 8, ['pal_prof', 'pal_larg', 'pal_sim', 'pal_ext', 'pal_uvula']],
+  ['tonsilas', 'Intraoral – Tonsilas palatinas', 4, ['ton_tam', 'ton_cor']],
+  ['dentes', 'Intraoral – Dentes e oclusão', 17, ['dt_falha', 'dt_cons', 'dt_geng', 'dt_linha', 'dt_angle_d', 'dt_angle_e', 'dt_guia', 'dt_horiz', 'dt_vert', 'dt_transv']],
+  ['mob_labios', 'Mobilidade – Lábios', 37, ['mob_lab', 'mob_lab_modelo']],
+  ['mob_lingua', 'Mobilidade – Língua', 52, ['mob_lg', 'mob_lg_modelo']],
+  ['mob_bochechas', 'Mobilidade – Bochechas', 12, ['mob_boch']],
+  ['mob_veu', 'Mobilidade – Véu palatino', 8, ['mob_veu']],
+  ['mob_mand', 'Mobilidade – Mandíbula', 9, ['md_abert', 'md_fech', 'md_lat_d', 'md_lat_e', 'md_desvio', 'md_dor']],
+  ['tonus', 'Tônus', 8, ['tonus']],
+  ['dor', 'Sensibilidade – Dor à palpação', 10, ['dor']],
+  ['respiracao', 'Funções – Respiração', 9, ['resp_tipo', 'resp_modo', 'resp_fluxo1', 'resp_fluxo2', 'resp_uso']],
+  ['mastigacao', 'Funções – Mastigação', 10, ['mh_incisao', 'mh_trit_local', 'mh_trit_efic', 'mh_padrao', 'mh_fech', 'mh_vel', 'mh_ruido', 'mh_contr']],
+  ['deg1', 'Funções – Deglutição 1ª prova (sólido)', 18, ['d1_fech', 'd1_lingua', 'd1_labinf', 'd1_cont', 'd1_orb', 'd1_ment', 'd1_cerv', 'd1_cab', 'd1_ruido', 'd1_coord', 'd1_res']],
+  ['deg2', 'Funções – Deglutição 2ª prova (líquido)', 16, ['d2_lingua', 'd2_labinf', 'd2_cont', 'd2_vol', 'd2_orb', 'd2_ment', 'd2_cerv', 'd2_cab', 'd2_ruido', 'd2_ritmo', 'd2_coord']],
+  ['deg3', 'Funções – Deglutição 3ª prova (líquido dirigida)', 16, ['d3_fech', 'd3_lingua', 'd3_labinf', 'd3_cont', 'd3_orb', 'd3_ment', 'd3_cerv', 'd3_cab', 'd3_ruido', 'd3_coord']],
+  ['fala1', 'Funções – Fala 1ª prova (automática)', 6, ['f1_om', 'f1_sub', 'f1_dist']],
+  ['fala2', 'Funções – Fala 2ª prova (nomeação)', 6, ['f2_om', 'f2_sub', 'f2_dist']],
+  ['fala3', 'Funções – Fala 3ª prova (coordenação)', 8, ['f3']],
+  ['fala4', 'Funções – Fala 4ª prova (espontânea)', 18, ['f4_saliva', 'f4_abert', 'f4_lingua', 'f4_labial', 'f4_mand', 'f4_resson', 'f4_imprec', 'f4_vel', 'f4_cpfa']],
+  ['voz', 'Funções – Voz', 9, ['vz_pitch', 'vz_loud', 'vz_tipo']]
+];
+const B = Object.fromEntries(BLOCOS.map(b => [b[0], b]));
+const escore = (d, P, b) => Math.min(b[2], P(d, b[3]));
+const blk = id => { const b = B[id]; return { id: 'esc_' + id, rot: 'Escore', curto: 'Escore ' + b[1], tipo: 'calc', f: (d, n, P) => P.algum(d, b[3]) ? `${escore(d, P, b)} (melhor = 0, pior = ${b[2]})` : '' }; };
+const MAXT = BLOCOS.reduce((a, b) => a + b[2], 0);
+
 FonoToque.montar({
-  base: 'ficha_mbgr_simplificado_v1', campoNome: 'mbgr_nome', voltar: 'avaliacoes.html',
-  titulo: 'Protocolo MBGR', subtitulo: 'Avaliação miofuncional orofacial · versão clínica simplificada · folha de escores',
-  conclusao: 'plano_texto',
-  historico: { titulo: 'Protocolo MBGR', resumo: d => DOM.some(([id]) => n(d[id]) !== null) ? `Escore total ${soma(d)}/350` + (d.hipotese ? ' · ' + d.hipotese.replace(/; /g, ', ') : '') : '' },
+  base: 'ficha_mbgr_simplificado_v1', campoNome: 'nome', voltar: 'avaliacoes.html',
+  // folhas anteriores (só escores por domínio) → quadro "Registro anterior"
   converter: d => {
-    if (!d || d._toque || d.input_0 === undefined) return null;
-    const out = { mbgr_nome: d.input_0 || '', mbgr_nasc: d.input_1 || '', mbgr_idade: d.input_2 || '', mbgr_data: d.input_3 || '' };
-    DOM.forEach(([id], i) => { if (d['input_' + (4 + i)]) out[id] = d['input_' + (4 + i)]; });
-    if (d.input_10) out.hipotese__outro = d.input_10;
-    if (d.input_11) out.plano_texto = d.input_11;
-    return { dados: out };
+    if (!d || !Object.keys(d).length) return null;
+    const dom = ['Postura corporal', 'Exame extraoral', 'Exame intraoral', 'Mobilidade', 'Tônus e sensibilidade', 'Funções orais'];
+    let esc = [], hip = '', plano = '', nome = '', data = '';
+    if (d.input_0 !== undefined) { nome = d.input_0; data = d.input_3; esc = dom.map((t, i) => d['input_' + (4 + i)]); hip = d.input_10 || ''; plano = d.input_11 || ''; }
+    else if (d.d1 !== undefined || d.mbgr_nome !== undefined) { nome = d.mbgr_nome; data = d.mbgr_data; esc = dom.map((t, i) => d['d' + (i + 1)]); hip = [d.hipotese, d.hipotese__outro].filter(Boolean).join('; '); plano = d.plano_texto || ''; }
+    else return null;
+    const linhas = dom.map((t, i) => esc[i] ? `${t}: ${esc[i]}` : '').filter(Boolean);
+    const leg = [linhas.length ? 'Escores da folha anterior' + (data ? ' (' + data + ')' : '') + '\n' + linhas.join('\n') : '', hip ? 'Hipótese: ' + hip : '', plano ? 'Plano: ' + plano : ''].filter(Boolean).join('\n\n');
+    return { dados: { nome: nome || '' }, legado: leg };
   },
+  titulo: 'Protocolo MBGR – Exame Miofuncional Orofacial', subtitulo: 'Marchesan IQ, Berretin-Felix G, Genaro KF, Rehder MI · Rev CEFAC 2009;11(2):237-55',
+  conclusao: 'plano',
+  historico: { titulo: 'Protocolo MBGR', resumo: d => { const P = window._mbgrP; if (!P) return ''; const feitos = BLOCOS.filter(b => P.algum(d, b[3])); if (!feitos.length) return ''; const tot = feitos.reduce((a, b) => a + escore(d, P, b), 0); return `Escore ${tot} (pior possível ${feitos.reduce((a, b) => a + b[2], 0)}) em ${feitos.length} de ${BLOCOS.length} blocos` + (d.hipotese ? ' · ' + d.hipotese.replace(/; /g, ', ') : ''); } },
+  depoisDeMontar: () => {},
   secoes: [
     { t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
-      { id: 'mbgr_nome', rot: 'Nome', auto: 'nome' },
-      { id: 'mbgr_nasc', rot: 'Data de nascimento', auto: 'nasc' },
-      { id: 'mbgr_idade', rot: 'Idade', auto: 'idade' },
-      { id: 'mbgr_data', rot: 'Data do exame', auto: 'hoje' },
-      { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+      { id: 'nome', rot: 'Nome', auto: 'nome' }, { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc' },
+      { id: 'idade', rot: 'Idade', auto: 'idade' }, { id: 'data', rot: 'Data do exame', auto: 'hoje' },
+      { id: 'avaliador', rot: 'Fonoaudióloga responsável', auto: 'aval' }
     ]},
-    { t: 'Escores por domínio', cor: 'var(--menta)', itens: [
-      { sub: 'Digite o escore obtido em cada domínio (quanto maior, mais alterado). O total é somado sozinho.' },
-      ...DOM.map(([id, rot, max]) => ({ id, rot, tipo: 'medida', un: 'de ' + max + ' pontos' })),
-      { id: 'total', rot: 'Escore geral (soma das alterações)', tipo: 'calc', f: d => DOM.some(([id]) => n(d[id]) !== null) ? soma(d) + ' de 350 pontos' : '' },
-      { id: 'mais_alterado', rot: 'Domínio mais alterado (proporção do máximo)', tipo: 'calc', f: d => { const r = DOM.filter(([id]) => n(d[id])).map(([id, rot, max]) => [rot.replace(/^\d+\.\s*/, ''), n(d[id]) / max]).sort((a, b) => b[1] - a[1]); return r.length ? `${r[0][0]} (${Math.round(r[0][1] * 100)}% do máximo)` : ''; } }
+    { t: '1. Postura corporal', cor: 'var(--azul)', itens: [
+      { sub: 'Observar o paciente em pé e sem calçado' },
+      pt('cab_frontal', 'Cabeça – frontal', [[0, 'normal'], [1, 'rotação D'], [1, 'rotação E'], [1, 'inclinação D'], [1, 'inclinação E']], true),
+      pt('cab_lateral', 'Cabeça – lateral', [[0, 'normal'], [1, 'anteriorizada'], [1, 'flexão'], [1, 'extensão']], true),
+      blk('cabeca'),
+      pt('omb_frontal', 'Ombros – frontal', [[0, 'normal'], [1, 'elevado D'], [1, 'elevado E']], true),
+      pt('omb_lateral', 'Ombros – lateral', [[0, 'normal'], [1, 'rotação anteriorizado']]),
+      blk('ombros'),
+      { id: 'postura_obs', rot: 'Observação', tipo: 'texto' }
     ]},
-    { t: 'Síntese diagnóstica e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
-      { id: 'hipotese', rot: 'Hipótese diagnóstica fonoaudiológica', tipo: 'multi', outro: true, ops: ['Sem alterações miofuncionais', 'Alteração miofuncional orofacial', 'Respiração oral', 'Deglutição atípica', 'Alteração da mastigação', 'Disfunção temporomandibular', 'Alteração do frênulo lingual', 'Alteração de fala de origem miofuncional'] },
-      { id: 'gravidade', rot: 'Grau', tipo: 'unica', ops: ['Leve', 'Moderado', 'Grave'] },
-      { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Terapia miofuncional', 'Orientação familiar', 'Otorrinolaringologista', 'Ortodontista', 'Dentista / DTM', 'Remoção de hábitos orais', 'Reavaliação'] },
-      { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', 'Quinzenal', 'Reavaliação em 3 meses'] },
-      { id: 'plano_texto', rot: 'Plano terapêutico (texto)', tipo: 'longo' }
+    { t: '2. Medidas da face, movimento mandibular e oclusão', cor: 'var(--menta)', itens: [
+      { sub: 'Tomar cada medida 3 vezes com paquímetro; a média é calculada sozinha' },
+      { id: 'm_tm', rot: 'Terço médio da face (glabela a subnasal)', tipo: 'medida3', un: 'mm' },
+      { id: 'm_ti', rot: 'Terço inferior da face (subnasal a gnátio)', tipo: 'medida3', un: 'mm' },
+      { id: 'm_altura', rot: 'Altura da face – A (terço médio + inferior)', tipo: 'calc', f: (d, n) => n(d.m_tm) && n(d.m_ti) ? String(Math.round((n(d.m_tm) + n(d.m_ti)) * 10) / 10).replace('.', ',') + ' mm' : '' },
+      { id: 'm_largura', rot: 'Largura da face – La (arcos zigomáticos)', tipo: 'medida3', un: 'mm' },
+      { id: 'm_tipo_sug', rot: 'Comparação A × La', tipo: 'calc', f: (d, n) => { const a = n(d.m_tm) + n(d.m_ti), l = n(d.m_largura); if (!n(d.m_tm) || !n(d.m_ti) || !l) return ''; return a > l ? 'A maior que La (sugere face longa)' : a < l ? 'La maior que A (sugere face curta)' : 'A semelhante à La'; } },
+      { id: 'm_olho_d', rot: 'Canto externo do olho D à comissura D', tipo: 'medida3', un: 'mm' },
+      { id: 'm_olho_e', rot: 'Canto externo do olho E à comissura E', tipo: 'medida3', un: 'mm' },
+      { id: 'm_lab_sup', rot: 'Lábio superior (subnasal ao ponto mais inferior do lábio superior)', tipo: 'medida3', un: 'mm' },
+      { id: 'm_lab_inf', rot: 'Lábio inferior (ponto mais superior do lábio inferior ao gnátio)', tipo: 'medida3', un: 'mm' },
+      { id: 'm_tv', rot: 'Trespasse vertical – TV (negativo na mordida aberta)', tipo: 'medida3', un: 'mm' },
+      { id: 'm_th', rot: 'Trespasse horizontal – TH', tipo: 'medida3', un: 'mm' },
+      { id: 'm_lat_d', rot: 'Lateralidade mandibular direita', tipo: 'medida3', un: 'mm' },
+      { id: 'm_lat_e', rot: 'Lateralidade mandibular esquerda', tipo: 'medida3', un: 'mm' },
+      { id: 'm_dima', rot: 'Distância interincisal máxima ativa – DIMA', tipo: 'medida3', un: 'mm' },
+      { id: 'm_abertura', rot: 'Abertura da boca (DIMA + TV)', tipo: 'calc', f: (d, n) => n(d.m_dima) !== null && n(d.m_tv) !== null ? String(Math.round((n(d.m_dima) + n(d.m_tv)) * 10) / 10).replace('.', ',') + ' mm' : '' },
+      { id: 'm_dimalp', rot: 'DIMA com o ápice da língua na papila – DIMALP', tipo: 'medida3', un: 'mm' },
+      { id: 'm_razao', rot: '(DIMALP × 100) / DIMA', tipo: 'calc', f: (d, n) => n(d.m_dimalp) && n(d.m_dima) ? Math.round(n(d.m_dimalp) * 100 / n(d.m_dima)) + '%' : '' }
+    ]},
+    { t: '3. Exame extraoral', cor: 'var(--amarelo)', itens: [
+      { sub: 'Análise facial numérica – norma frontal' },
+      pt('nfn_tipo', 'Tipo facial (altura A × largura La)', [[0, 'média (A semelhante à La)'], [1, 'longa (A > La)'], [1, 'curta (La > A)']]),
+      pt('nfn_prop', 'Proporção dos terços médio e inferior', [[0, 'equilibrada'], [1, 'terço inferior maior'], [1, 'terço inferior menor']]),
+      pt('nfn_sim', 'Canto do olho à comissura, D × E', [[0, 'semelhante'], [1, 'assimétrica']]),
+      blk('nf_num'),
+      { sub: 'Análise facial subjetiva – norma frontal' },
+      { id: 'nfs', rot: '', tipo: 'grade', pontuado: true, compacta: true, linhas: ['Plano infraorbitário', 'Região zigomática', 'Asas do nariz', 'Bochechas', 'Sulco nasolabial', 'Lábio superior', 'Comissura dos lábios', 'Lábio inferior', 'Mento', 'Mandíbula (corpo e ramo)', 'Masseter em repouso', 'Masseter em apertamento'], ops: [[0, 'simétrico'], [1, 'assimétrico']] },
+      blk('nf_sub'),
+      pt('masseter', 'Masseter – recrutamento na contração isométrica (palpação)', [[0, 'simultâneo'], [1, 'primeiro lado D'], [1, 'primeiro lado E']]),
+      blk('masseter'),
+      pt('mand_postura', 'Mandíbula – postura', [[0, 'normal'], [1, 'semiabaixada'], [2, 'abaixada'], [2, 'apertamento dentário']]),
+      blk('mand_ext'),
+      { sub: 'Lábios' },
+      pt('lab_pos', 'Posição habitual', [[0, 'fechados'], [1, 'fechados com tensão'], [2, 'entreabertos'], [2, 'ora abertos ora fechados'], [3, 'fechados em contato dentário'], [4, 'abertos']]),
+      pt('lab_saliva', 'Saliva', [[0, 'deglutida'], [1, 'acumulada na comissura D'], [1, 'acumulada na comissura E'], [1, 'acumulada no lábio inferior'], [2, 'baba']], true),
+      pt('lab_mucosa', 'Mucosa', [[0, 'normal'], [1, 'com marcas dentárias'], [1, 'ressecada'], [1, 'ferida']], true),
+      pt('lab_sup', 'Forma – superior', [[0, 'normal'], [1, 'em asa de gaivota']]),
+      pt('lab_inf', 'Forma – inferior', [[0, 'normal'], [1, 'com eversão discreta'], [2, 'com eversão acentuada']]),
+      pt('lab_comp', 'Comprimento do superior', [[0, 'cobre 2/3 dos incisivos'], [1, 'cobre mais que 2/3'], [2, 'cobre menos que 2/3']]),
+      blk('labios_ext'),
+      { sub: 'Norma lateral' },
+      pt('nl_perfil', 'Tipo facial (perfil)', [[0, 'Tipo I (reto)'], [1, 'Tipo II (convexo)'], [1, 'Tipo III (côncavo)']]),
+      pt('nl_angulo', 'Ângulo nasolabial', [[0, 'próximo a 90°'], [1, 'agudo (< 90°)'], [1, 'obtuso (> 90°)']]),
+      blk('nlateral')
+    ]},
+    { t: '4. Exame intraoral', cor: 'var(--rosa)', itens: [
+      { sub: 'Lábios' },
+      pt('li_mucosa', 'Mucosa', N01('normal', 'ferida')),
+      pt('li_fren_fix', 'Frênulo superior – fixação', N01('normal', 'baixa')),
+      pt('li_fren_esp', 'Frênulo superior – espessura', N01('normal', 'alterada'), false, { outro: 'Descrever…' }),
+      blk('labios_int'),
+      { sub: 'Bochechas' },
+      pt('boch_mucosa', 'Mucosa', [[0, 'normal'], [1, 'marcas dentárias D'], [1, 'marcas dentárias E'], [1, 'linha D'], [1, 'linha E'], [1, 'ressecada D'], [1, 'ressecada E'], [2, 'ferida D'], [2, 'ferida E']], true),
+      blk('bochechas'),
+      { sub: 'Língua' },
+      pt('lg_sulco', 'Sulco longitudinal', N01('adequado', 'profundo')),
+      pt('lg_pos', 'Posição habitual', [[null, 'não observável'], [1, 'no assoalho'], [1, 'dorso alto'], [1, 'interdental']], false, { outro: 'Local (interdental)…' }),
+      pt('lg_sim', 'Simetria', N01('sim', 'não'), false, { outro: 'Descrever…' }),
+      pt('lg_larg', 'Largura', [[0, 'adequada'], [1, 'diminuída'], [2, 'aumentada']]),
+      pt('lg_alt', 'Altura', [[0, 'adequada'], [1, 'diminuída'], [2, 'aumentada']]),
+      pt('lg_tremor', 'Tremor', [[0, 'ausente'], [1, 'na posição habitual'], [1, 'ao protrair'], [1, 'nos movimentos (quatro pontos cardeais)']], true),
+      pt('lg_mucosa', 'Mucosa', [[0, 'normal'], [1, 'geográfica'], [1, 'fissurada'], [1, 'marcada por dentes'], [1, 'marcada por aparelho'], [1, 'ferida']], true, { outro: 'Local…' }),
+      pt('lg_fr_ext', 'Frênulo – extensão', N01('normal', 'curto')),
+      pt('lg_fr_fixl', 'Frênulo – fixação na língua', [[0, 'parte média'], [1, 'anterior à parte média'], [2, 'no ápice']]),
+      pt('lg_fr_fixa', 'Frênulo – fixação no assoalho', [[0, 'entre as carúnculas'], [1, 'entre a crista alveolar e as carúnculas'], [2, 'crista alveolar']]),
+      pt('lg_fr_lat', 'Frênulo – ao lateralizar a língua', [[0, 'normal'], [1, 'abaixa o ápice D'], [1, 'abaixa o ápice E']], true),
+      pt('lg_fr_prot', 'Frênulo – ao protrair a língua', [[0, 'normal'], [1, 'abaixa o ápice'], [1, 'deprime a parte central da língua']], true),
+      pt('lg_fr_elev', 'Frênulo – ao elevar a língua (dentro da boca, sem tocar o arco superior)', [[0, 'normal'], [1, 'ápice quadrado/retangular'], [2, 'forma de coração']]),
+      pt('lg_fr_outras', 'Frênulo – outras características', [[0, 'ausente'], [1, 'fixação visível na crista alveolar (tenda)'], [1, 'submerso'], [1, 'fibroso']], true),
+      blk('lingua'),
+      { sub: 'Palato' },
+      pt('pal_prof', 'Duro – profundidade', [[0, 'normal'], [1, 'reduzida (baixo)'], [2, 'aumentada (alto)']]),
+      pt('pal_larg', 'Duro – largura', [[0, 'normal'], [1, 'aumentada (largo)'], [2, 'reduzida (estreito)']]),
+      pt('pal_sim', 'Mole – simetria', N01('presente', 'ausente')),
+      pt('pal_ext', 'Mole – extensão', [[0, 'adequada'], [1, 'regular'], [2, 'longo'], [2, 'curto']]),
+      pt('pal_uvula', 'Úvula', N01('normal', 'alterada'), false, { outro: 'Descrever…' }),
+      blk('palato'),
+      { sub: 'Tonsilas palatinas (amígdalas)' },
+      { id: 'ton_pres', rot: 'Presença', tipo: 'unica', ops: ['presentes', 'removidas', 'não observáveis'] },
+      pt('ton_tam', 'Tamanho', [[0, 'normal'], [1, 'hipertrofia D'], [1, 'hipertrofia E']], true),
+      pt('ton_cor', 'Coloração', [[0, 'normal'], [1, 'hiperemia D'], [1, 'hiperemia E']], true),
+      { id: 'ton_posicao', rot: 'Posição na loja amigdaliana', tipo: 'multi', ops: ['superior D', 'superior E', 'média D', 'média E', 'inferior D', 'inferior E'] },
+      blk('tonsilas'),
+      { sub: 'Dentes e oclusão' },
+      { id: 'dt_dentadura', rot: 'Dentadura', tipo: 'unica', ops: ['decídua', 'mista', 'permanente'] },
+      { id: 'dt_numero', rot: 'Nº de dentes (sup. D / sup. E / inf. D / inf. E)', tipo: 'texto', ph: 'Ex.: 7 / 7 / 7 / 7' },
+      pt('dt_falha', 'Falha dentária', N01('ausente', 'presente'), false, { outro: 'Elementos…' }),
+      pt('dt_cons', 'Conservação dentária', [[0, 'boa'], [1, 'regular'], [2, 'ruim']]),
+      pt('dt_geng', 'Conservação gengival', [[0, 'boa'], [1, 'regular'], [2, 'ruim']]),
+      pt('dt_linha', 'Linha média', [[0, 'adequada'], [1, 'desviada D'], [1, 'desviada E']]),
+      pt('dt_angle_d', 'Classificação de Angle – lado D', [[0, 'Classe I'], [1, 'Classe II div. 1'], [1, 'Classe II div. 2'], [1, 'Classe III']]),
+      pt('dt_angle_e', 'Classificação de Angle – lado E', [[0, 'Classe I'], [1, 'Classe II div. 1'], [1, 'Classe II div. 2'], [1, 'Classe III']]),
+      pt('dt_guia', 'Guia de desoclusão', [[0, 'presente'], [1, 'ausente D'], [1, 'ausente E']], true),
+      pt('dt_horiz', 'Alteração horizontal', [[0, 'ausente'], [1, 'mordida de topo (TH = 0 mm)'], [1, 'sobressaliência (TH > 3 mm)'], [1, 'mordida cruzada anterior (TH < 0 mm)']]),
+      pt('dt_vert', 'Alteração vertical', [[0, 'ausente'], [1, 'mordida de topo (TV = 0 mm)'], [1, 'sobremordida (TV > 3 mm)'], [1, 'mordida aberta anterior (TV < 0 mm)'], [1, 'mordida aberta posterior']], true),
+      pt('dt_transv', 'Alteração transversal', [[0, 'ausente'], [1, 'mordida cruzada posterior D'], [1, 'mordida cruzada posterior E']], true),
+      { id: 'dt_protese', rot: 'Uso de prótese', tipo: 'multi', ops: ['não', 'removível', 'fixa', 'parcial', 'total'] },
+      { id: 'dt_aparelho', rot: 'Uso de aparelho', tipo: 'unica', ops: ['não', 'móvel', 'fixo'], outro: 'Descrever aparelho e/ou prótese…' },
+      blk('dentes'),
+      { id: 'intra_outras', rot: 'Outras alterações', tipo: 'texto' }
+    ]},
+    { t: '5. Mobilidade', cor: 'var(--salvia)', itens: [
+      { sub: 'Lábios – com os dentes ocluídos (*); nos movimentos alternados, executar 3 vezes e com ritmo' },
+      { id: 'mob_lab', rot: '', tipo: 'grade', pontuado: true, linhas: ['Protrair fechados *', 'Retrair fechados *', 'Alternar protrair/retrair fechados *', 'Protrair abertos *', 'Retrair abertos *', 'Alternar protrair/retrair abertos *', 'Protrair fechados à D *', 'Protrair fechados à E *', 'Alternar protrair fechados à D e à E *', 'Estalar protraídos', 'Estalar retraídos', 'Alternar estalo protraídos/retraídos'], ops: MOB },
+      pt('mob_lab_modelo', 'Necessidade de modelo (em algum movimento)', N01('não', 'sim')),
+      blk('mob_labios'),
+      { sub: 'Língua – nos movimentos alternados, executar 3 vezes e com ritmo' },
+      { id: 'mob_lg', rot: '', tipo: 'grade', pontuado: true, linhas: ['Protrair', 'Alternar protrair/retrair', 'Elevar na papila incisiva', 'Alternar elevar na papila e abaixar', 'Elevar no lábio superior', 'Alternar elevar/abaixar tocando os lábios', 'Tocar a comissura labial D', 'Tocar a comissura labial E', 'Alternar tocar as comissuras D e E', 'Tocar o ápice sequencialmente nas comissuras D/E e nos lábios S/I', 'Tocar internamente a bochecha D', 'Tocar internamente a bochecha E', 'Alternar tocar as bochechas D e E', 'Estalar o ápice', 'Estalar o corpo', 'Sugar a língua no palato', 'Vibrar'], ops: MOB },
+      pt('mob_lg_modelo', 'Necessidade de modelo (em algum movimento)', N01('não', 'sim')),
+      blk('mob_lingua'),
+      { sub: 'Bochechas' },
+      { id: 'mob_boch', rot: '', tipo: 'grade', pontuado: true, linhas: ['Inflar', 'Inflar o lado direito', 'Inflar o lado esquerdo', 'Alternar inflar à direita e à esquerda'], ops: MOB },
+      blk('mob_bochechas'),
+      { sub: 'Véu palatino' },
+      { id: 'mob_veu', rot: '', tipo: 'grade', pontuado: true, linhas: [...DE('Falar [a] repetidamente'), ...DE('Eliciar o reflexo nauseante')], ops: [[0, 'normal'], [1, 'movimento reduzido'], [2, 'movimento ausente']] },
+      { id: 'veu_obs', rot: 'Observação', tipo: 'texto' },
+      blk('mob_veu'),
+      { sub: 'Mandíbula' },
+      pt('md_abert', 'Abertura da boca', [[0, 'normal'], [1, 'reduzida (< 40 mm)'], [1, 'aumentada (> 55 mm)'], [2, 'não realiza'], [1, 'com desvio D'], [1, 'com desvio E']]),
+      pt('md_fech', 'Fechamento da boca', [[0, 'normal'], [1, 'com desvio D'], [1, 'com desvio E']]),
+      pt('md_lat_d', 'Lateralidade à direita', [[0, 'normal'], [1, 'reduzida (< 6 mm)'], [1, 'aumentada (> 12 mm)'], [2, 'não realiza']]),
+      pt('md_lat_e', 'Lateralidade à esquerda', [[0, 'normal'], [1, 'reduzida (< 6 mm)'], [1, 'aumentada (> 12 mm)'], [2, 'não realiza']]),
+      pt('md_desvio', 'Presença de desvio (em algum movimento)', N01('não', 'sim')),
+      pt('md_dor', 'Presença de dor (em algum movimento)', N01('não', 'sim')),
+      blk('mob_mand')
+    ]},
+    { t: '6. Tônus e 7. Dor à palpação', cor: 'var(--pessego)', itens: [
+      { sub: 'Tônus – palpação e observação visual (o assoalho é apenas observado)' },
+      { id: 'tonus', rot: '', tipo: 'grade', pontuado: true, compacta: true, linhas: ['Lábio superior', 'Lábio inferior', 'Mento', 'Sulco mentolabial', 'Língua', 'Assoalho da boca', 'Bochecha direita', 'Bochecha esquerda'], ops: [[0, 'normal'], [1, 'diminuído'], [1, 'aumentado']] },
+      blk('tonus'),
+      { sub: 'Dor à palpação' },
+      { id: 'dor', rot: '', tipo: 'grade', pontuado: true, compacta: true, linhas: [...DE('Temporal anterior'), ...DE('Masseter superficial'), ...DE('Trapézio'), ...DE('Esternocleidomastóideo'), ...DE('ATM')], ops: [[0, 'ausente'], [1, 'presente']] },
+      blk('dor')
+    ]},
+    { t: '8. Funções orais – Respiração', cor: 'var(--azul)', itens: [
+      pt('resp_tipo', 'Tipo', [[0, 'médio/inferior'], [1, 'médio/superior'], [1, 'outro']], false, { outro: 'Descrever…' }),
+      pt('resp_modo', 'Modo', [[0, 'nasal'], [1, 'oronasal'], [2, 'oral']]),
+      pt('resp_fluxo1', 'Fluxo nasal (espelho) ao chegar', [[0, 'simétrico'], [1, 'reduzido à direita'], [1, 'reduzido à esquerda']], true),
+      pt('resp_fluxo2', 'Fluxo nasal após limpeza', [[0, 'simétrico'], [1, 'reduzido à direita'], [1, 'reduzido à esquerda']], true),
+      pt('resp_uso', 'Possibilidade de uso nasal', [[0, '2 minutos ou mais'], [1, 'entre 1 e 2 minutos'], [2, 'menos de 1 minuto']]),
+      blk('respiracao'),
+      { id: 'resp_obs', rot: 'Observações', tipo: 'texto' }
+    ]},
+    { t: '8. Funções orais – Mastigação', cor: 'var(--menta)', itens: [
+      { id: 'mast_geral', rot: 'Mastigação', tipo: 'unica', ops: ['adequada', 'alterada'] },
+      { id: 'mast_origem', rot: 'Origem da alteração', tipo: 'multi', ops: ['funcional', 'anatômica', 'articular'], outro: 'Outra…' },
+      { sub: 'Mastigação habitual (usar sempre o mesmo alimento)' },
+      pt('mh_incisao', 'Incisão', [[0, 'anterior'], [1, 'lateral'], [1, 'outra']]),
+      pt('mh_trit_local', 'Trituração – com', [[0, 'dentes posteriores'], [1, 'dentes anteriores'], [1, 'a língua']]),
+      pt('mh_trit_efic', 'Trituração – eficiência', N01('eficiente', 'ineficiente')),
+      { id: 'mh_ciclos', rot: 'Número de ciclos (filmagem): D / E / total por porção', tipo: 'texto', ph: 'Ex.: 1ª porção D 12, E 10, total 22…' },
+      pt('mh_padrao', 'Padrão mastigatório', [[0, 'bilateral alternado'], [0, 'unilateral preferencial'], [1, 'bilateral simultâneo'], [2, 'unilateral crônico']], false, { outro: 'Lado…' }),
+      pt('mh_fech', 'Fechamento labial', [[0, 'sistemático'], [1, 'assistemático'], [2, 'ausente']]),
+      pt('mh_vel', 'Velocidade', [[0, 'adequada'], [1, 'aumentada'], [1, 'diminuída']]),
+      pt('mh_ruido', 'Ruídos', N01('ausente', 'presente')),
+      pt('mh_contr', 'Contrações musculares atípicas', N01('ausentes', 'presentes'), false, { outro: 'Descrever…' }),
+      blk('mastigacao'),
+      { id: 'mh_tempo', rot: 'Tempo mastigatório (porções padronizadas do mesmo alimento)', tipo: 'medida3', un: 's' },
+      { sub: 'Perguntar ao paciente' },
+      pt('mp_lado', 'Lado preferencial de mastigação', [[0, 'direito e esquerdo'], [1, 'direito'], [1, 'esquerdo'], [0, 'não sabe']]),
+      pt('mp_dor', 'Dor ao mastigar', [[0, 'ausente'], [1, 'direito'], [1, 'esquerdo']], true),
+      pt('mp_ruido', 'Ruído na ATM', [[0, 'ausente'], [1, 'direita'], [1, 'esquerda']], true),
+      { id: 'mast_obs', rot: 'Observações', tipo: 'texto' }
+    ]},
+    { t: '8. Funções orais – Deglutição', cor: 'var(--amarelo)', itens: [
+      { id: 'deg_geral', rot: 'Deglutição', tipo: 'unica', ops: ['adequada', 'alterada'] },
+      { id: 'deg_origem', rot: 'Origem da alteração', tipo: 'multi', ops: ['funcional', 'anatômica', 'articular'], outro: 'Outra…' },
+      { sub: '1ª prova – habitual de sólidos' },
+      pt('d1_fech', 'Fechamento labial', [[0, 'adequado'], [1, 'parcial'], [2, 'ausente']]),
+      pt('d1_lingua', 'Postura da língua', [[null, 'não se vê'], [0, 'atrás dos dentes'], [1, 'contra os dentes'], [2, 'entre os dentes']]),
+      pt('d1_labinf', 'Postura do lábio inferior', [[0, 'contato com o superior'], [1, 'atrás dos incisivos superiores']]),
+      pt('d1_cont', 'Contenção do alimento', [[0, 'adequada'], [1, 'parcial'], [2, 'inadequada']]),
+      pt('d1_orb', 'Contração do orbicular', CONTR('adequada')),
+      pt('d1_ment', 'Contração do mentual', CONTR('ausente')),
+      pt('d1_cerv', 'Contração da musculatura cervical', CONTR('ausente')),
+      pt('d1_cab', 'Movimento de cabeça', N01('ausente', 'presente')),
+      pt('d1_ruido', 'Ruído', N01('ausente', 'presente')),
+      pt('d1_coord', 'Coordenação', [[0, 'adequada'], [1, 'engasgo'], [1, 'tosse']], true),
+      pt('d1_res', 'Resíduos após deglutir', N01('ausente', 'presente')),
+      blk('deg1'),
+      { sub: '2ª prova – habitual de líquido (água)' },
+      pt('d2_lingua', 'Postura da língua', [[null, 'não se vê'], [0, 'atrás dos dentes'], [1, 'contra os dentes'], [2, 'entre os dentes']]),
+      pt('d2_labinf', 'Postura do lábio inferior', [[0, 'contato com o superior'], [1, 'atrás dos incisivos superiores']]),
+      pt('d2_cont', 'Contenção do líquido', N01('adequada', 'inadequada')),
+      pt('d2_vol', 'Volume do líquido', [[0, 'satisfatório'], [1, 'aumentado'], [1, 'diminuído']]),
+      pt('d2_orb', 'Contração do orbicular', CONTR('adequada')),
+      pt('d2_ment', 'Contração do mentual', CONTR('ausente')),
+      pt('d2_cerv', 'Contração da musculatura cervical', CONTR('ausente')),
+      pt('d2_cab', 'Movimento de cabeça', N01('ausente', 'presente')),
+      pt('d2_ruido', 'Ruído', N01('ausente', 'presente')),
+      pt('d2_ritmo', 'Ritmo', N01('sequencial', 'gole por gole')),
+      pt('d2_coord', 'Coordenação', [[0, 'adequada'], [1, 'engasgo'], [1, 'tosse']], true),
+      blk('deg2'),
+      { sub: '3ª prova – líquido dirigida (deglutir só após a ordem do avaliador)' },
+      pt('d3_fech', 'Fechamento labial', [[0, 'adequado'], [1, 'parcial'], [2, 'ausente']]),
+      pt('d3_lingua', 'Postura da língua', [[0, 'atrás dos dentes'], [1, 'contra os dentes'], [2, 'entre os dentes']]),
+      pt('d3_labinf', 'Postura do lábio inferior', [[0, 'contato com o superior'], [1, 'atrás dos incisivos superiores']]),
+      pt('d3_cont', 'Contenção do líquido', [[0, 'adequada'], [1, 'parcial'], [1, 'inadequada']]),
+      pt('d3_orb', 'Contração do orbicular', CONTR('adequada')),
+      pt('d3_ment', 'Contração do mentual', CONTR('ausente')),
+      pt('d3_cerv', 'Contração da musculatura cervical', CONTR('ausente')),
+      pt('d3_cab', 'Movimento de cabeça', N01('ausente', 'presente')),
+      pt('d3_ruido', 'Ruído', N01('ausente', 'presente')),
+      pt('d3_coord', 'Coordenação', [[0, 'adequada'], [1, 'engasgo'], [1, 'tosse']], true),
+      blk('deg3'),
+      { sub: 'Perguntar ao paciente' },
+      pt('dp_dif', 'Dificuldade para deglutir', N01('não', 'sim'), false, { outro: 'Descrever…' }),
+      pt('dp_lingua', 'Posição da língua', [[0, 'atrás dos dentes superiores'], [1, 'atrás dos dentes inferiores'], [2, 'entre os dentes'], [0, 'não sabe']]),
+      { id: 'deg_obs', rot: 'Observações', tipo: 'texto' }
+    ]},
+    { t: '8. Funções orais – Fala', cor: 'var(--rosa)', itens: [
+      { id: 'fala_geral', rot: 'Fala', tipo: 'unica', ops: ['adequada', 'alterada'] },
+      { id: 'fala_tipo', rot: 'Tipo de alteração', tipo: 'unica', ops: ['distúrbio fonético', 'distúrbio fonético/fonológico', 'distúrbio fonológico'] },
+      { id: 'fala_origem', rot: 'Alteração fonética de origem', tipo: 'multi', ops: ['funcional', 'anatômica', 'articular (ATM)', 'sensorial', 'neuromuscular'] },
+      { sub: '1ª prova – contagem de 0 a 20, dias da semana, meses do ano' },
+      pt('f1_om', 'Omissão', SIST, false, { outro: 'Fone(s)…' }),
+      pt('f1_sub', 'Substituição', SIST, false, { outro: 'Fone(s)…' }),
+      pt('f1_dist', 'Distorção', SIST, false, { outro: 'Fone(s)…' }),
+      blk('fala1'),
+      { sub: '2ª prova – nomeação de figuras da prancha' },
+      pt('f2_om', 'Omissão', SIST, false, { outro: 'Fone(s)…' }),
+      pt('f2_sub', 'Substituição', SIST, false, { outro: 'Fone(s)…' }),
+      pt('f2_dist', 'Distorção', SIST, false, { outro: 'Fone(s)…' }),
+      { id: 'f2_dist_lingua', rot: 'Em caso de distorção, relaciona-se a', tipo: 'multi', ops: ['interdental anterior', 'interdental lateral', 'ausência ou pouca vibração do ápice', 'vibração múltipla do ápice', 'elevação do dorso', 'rebaixamento do dorso'], outro: 'Outras…' },
+      blk('fala2'),
+      { sub: '3ª prova – coordenação motora: emissão rápida e repetida, por 10 segundos' },
+      { id: 'f3', rot: '', tipo: 'grade', pontuado: true, compacta: true, linhas: ['[pa] – velocidade', '[pa] – ritmo', '[ta] – velocidade', '[ta] – ritmo', '[ka] – velocidade', '[ka] – ritmo', '[pataka] – velocidade', '[pataka] – ritmo'], ops: [[0, 'adequado'], [1, 'inadequado']] },
+      blk('fala3'),
+      { sub: '4ª prova – fala espontânea (nome e idade; o que faz; uma viagem ou passeio de que gostou)' },
+      pt('f4_saliva', 'Saliva', [[0, 'deglute'], [1, 'acumula na comissura D e/ou E'], [1, 'acumula no lábio inferior'], [2, 'espirra'], [3, 'baba']], true),
+      pt('f4_abert', 'Abertura da boca', [[0, 'normal'], [1, 'reduzida'], [1, 'exagerada']]),
+      pt('f4_lingua', 'Posição da língua', [[0, 'adequada'], [1, 'no assoalho'], [2, 'anteriorizada'], [2, 'posteriorizada'], [2, 'ponta baixa e laterais altas']], true),
+      pt('f4_labial', 'Movimento labial', [[0, 'adequado'], [1, 'reduzido'], [1, 'exagerado']]),
+      pt('f4_mand', 'Movimento mandibular', [[0, 'adequado'], [1, 'desviado à direita'], [1, 'desviado à esquerda'], [1, 'anteriorizado']], true),
+      pt('f4_resson', 'Ressonância', [[0, 'equilibrada'], [1, 'uso reduzido nasal'], [1, 'uso excessivo nasal'], [1, 'laringofaríngea']], true),
+      pt('f4_imprec', 'Imprecisão articulatória', SIST),
+      pt('f4_vel', 'Velocidade', [[0, 'normal'], [1, 'aumentada'], [1, 'reduzida']]),
+      pt('f4_cpfa', 'Coordenação pneumofonoarticulatória', N01('adequada', 'alterada')),
+      { id: 'f4_imprec_rel', rot: 'Em caso de imprecisão, relaciona-se a', tipo: 'multi', ops: ['tônus', 'respiração oronasal', 'má oclusão', 'uso de prótese', 'velocidade de fala', 'audição', 'uso de medicamento', 'quantidade de saliva', 'redução da abertura bucal', 'alteração neurológica', 'fadiga muscular', 'ansiedade/depressão'], outro: 'Outras…' },
+      blk('fala4'),
+      { sub: '5ª prova – repetição de sílabas com os fones alterados, usando a vogal "e"' },
+      ...[1, 2, 3, 4, 5].map(k => pt('f5_' + k, 'Fone testado ' + k, [[0, 'produção adequada'], [1, 'produção aproximada'], [2, 'tentativa de produção'], [3, 'não produziu']], false, { outro: 'Qual fone?' })),
+      { id: 'fala_obs', rot: 'Observações', tipo: 'texto' }
+    ]},
+    { t: '8. Funções orais – Voz', cor: 'var(--salvia)', itens: [
+      { sub: 'Emissão sustentada da vogal "a"' },
+      pt('vz_pitch', 'Pitch', [[0, 'adequado'], [1, 'grave'], [1, 'agudo']]),
+      pt('vz_loud', 'Loudness', [[0, 'adequada'], [1, 'forte'], [1, 'fraca']]),
+      pt('vz_tipo', 'Tipo de voz', [[0, 'adaptada'], [1, 'rouca'], [1, 'soprosa'], [1, 'áspera'], [1, 'tensa'], [1, 'trêmula'], [1, 'instável'], [1, 'outra']], true),
+      blk('voz'),
+      { id: 'tmf_a', rot: 'Tempo máximo de fonação [a]', tipo: 'medida3', un: 's' },
+      { id: 'tmf_s', rot: 'Tempo máximo de fonação [s]', tipo: 'medida3', un: 's' },
+      { id: 'tmf_z', rot: 'Tempo máximo de fonação [z]', tipo: 'medida3', un: 's' },
+      { id: 'sz', rot: 'Relação s/z', tipo: 'calc', f: (d, n) => n(d.tmf_s) && n(d.tmf_z) ? (n(d.tmf_s) / n(d.tmf_z)).toFixed(2).replace('.', ',') : '' }
+    ]},
+    { t: 'Documentação', cor: '#F3ECF8', semResumo: true, itens: [
+      { id: 'fotos', rot: 'Fotos feitas', tipo: 'multi', ops: ['Corpo – frente', 'Corpo – perfil D', 'Face – frente em repouso', 'Face – sorriso', 'Face – perfil D', 'Terço inferior – frente', 'Terço inferior – perfil D', 'Cavidade oral – superior', 'Cavidade oral – inferior', 'Oclusão – anterior', 'Oclusão – lado D', 'Oclusão – lado E', 'Língua', 'Lábios', 'Frênulo lingual'], outro: 'Outras…' },
+      { id: 'filmagem', rot: 'Filmagem', tipo: 'multi', ops: ['Mobilidade', 'Mastigação', 'Deglutição', 'Fala'] }
+    ]},
+    { t: 'Resumo do exame – escores', cor: 'var(--lilas)', semResumo: true, itens: [
+      { sub: 'Preenchido sozinho a partir do que foi marcado (melhor resultado = 0)' },
+      ...BLOCOS.map(b => ({ id: 'r_' + b[0], rot: b[1], tipo: 'calc', f: (d, n, P) => P.algum(d, b[3]) ? `${escore(d, P, b)} de ${b[2]}` : '—' })),
+      { id: 'r_total', rot: 'Soma dos blocos avaliados', tipo: 'calc', f: (d, n, P) => { window._mbgrP = P; const f = BLOCOS.filter(b => P.algum(d, b[3])); return f.length ? `${f.reduce((a, b) => a + escore(d, P, b), 0)} de ${f.reduce((a, b) => a + b[2], 0)} (${f.length} de ${BLOCOS.length} blocos avaliados)` : ''; } }
+    ]},
+    { t: 'Diagnóstico fonoaudiológico e condutas', cor: 'var(--pessego)', semResumo: true, itens: [
+      { id: 'outras', rot: 'Outras alterações', tipo: 'texto' },
+      { id: 'exames', rot: 'Exames solicitados', tipo: 'multi', ops: ['Audiometria', 'Nasofibroscopia', 'Polissonografia', 'Radiografia / tomografia', 'Documentação ortodôntica'], outro: 'Outros…' },
+      { id: 'exames_outros', rot: 'Dados de exames recebidos de outros profissionais', tipo: 'longo' },
+      { id: 'encaminhamentos', rot: 'Encaminhamentos', tipo: 'multi', ops: ['Otorrinolaringologista', 'Ortodontista', 'Dentista / DTM', 'Odontopediatra', 'Alergista', 'Fisioterapeuta', 'Neurologista', 'Psicólogo'], outro: 'Outros…' },
+      { id: 'hipotese', rot: 'Hipótese diagnóstica fonoaudiológica', tipo: 'multi', ops: ['Sem alterações miofuncionais', 'Distúrbio miofuncional orofacial', 'Respiração oral / oronasal', 'Alteração de mastigação', 'Alteração de deglutição', 'Disfunção temporomandibular', 'Alteração do frênulo lingual', 'Distúrbio fonético', 'Distúrbio fonológico'], outro: 'Outra…' },
+      { id: 'prognostico', rot: 'Prognóstico', tipo: 'unica', ops: ['Bom', 'Regular', 'Reservado'], outro: 'Justificativa…' },
+      { id: 'plano', rot: 'Plano terapêutico', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir dos achados.' },
+      { id: 'orientacoes', rot: 'Orientações', tipo: 'longo' }
     ]}
   ]
 });

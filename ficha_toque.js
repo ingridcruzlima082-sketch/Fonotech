@@ -17,6 +17,7 @@ window.FonoToque = (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lerJSON = t => { try { return JSON.parse(t); } catch (e) { return null; } };
   const SEP = '; ';
+  const NEGATIVO = /^(não|ausente|normal|adequad[oa]|simétrico|preservada|não avaliada)$/i;
   const AVALIADORA = 'Ingrid Cruz – CRFa 8-13571';
 
   const CSS = `
@@ -53,6 +54,9 @@ window.FonoToque = (function () {
   .ft-obs { margin-top: 7px; font-size: 14px; padding: 7px 11px; }
   .ft-med { display: flex; align-items: center; gap: 8px; }
   .ft-med input { width: 120px; }
+  .ft-med3 { flex-wrap: wrap; }
+  .ft-med3 input { width: 78px; }
+  .ft-bloco { margin-top: 6px; background: #F6F0FB; border-radius: 12px; padding: 8px 12px; font-weight: 700; }
   .ft-calc { display: inline-block; background: #F3ECF8; border-radius: 10px; padding: 7px 13px; font-weight: 700; min-width: 80px; }
   .ft-dados { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; }
   .ft-dados .ft-item { border-bottom: 0; padding: 6px 0; }
@@ -175,9 +179,13 @@ window.FonoToque = (function () {
       return `<section class="ft-sec" style="--cor:${sec.cor || 'var(--lilas)'}"><h2>${esc(sec.t)}</h2>${sec.dados ? `<div class="ft-dados">${itens}</div>` : itens}</section>`;
     }).join('');
 
-    function chips(id, ops, multi, valor) {
+    function chips(id, ops, multi, valor, pontuado) {
       const sel = multi ? String(valor || '').split(SEP).filter(Boolean) : [String(valor || '')];
       return ops.map(o => {
+        if (pontuado) {
+          const [pt, rotulo] = o; const v = String(rotulo);
+          return `<button type="button" class="ft-chip${sel.includes(v) ? ' on' : ''}" data-id="${esc(id)}" data-v="${esc(v)}" data-multi="${multi ? 1 : ''}">${pt === null || pt === undefined ? '' : `<span class="n">${esc(pt)}</span>`}${esc(v)}</button>`;
+        }
         const [v, leg] = Array.isArray(o) ? [String(o[0]), o[1]] : [String(o), ''];
         return `<button type="button" class="ft-chip${sel.includes(v) ? ' on' : ''}" data-id="${esc(id)}" data-v="${esc(v)}" data-multi="${multi ? 1 : ''}">${leg !== '' && leg !== undefined ? `<span class="n">${esc(v)}</span>${esc(leg)}` : esc(v)}</button>`;
       }).join('');
@@ -203,6 +211,13 @@ window.FonoToque = (function () {
           }
           return `<div class="ft-item">${rot}<div class="ft-ops">${chips(it.id, ops, multi, d[it.id])}</div>${it.outro || outro ? `<input class="ft-in ft-outro" data-id="${esc(it.id)}__outro" placeholder="${esc(it.outro && it.outro !== true ? it.outro : 'Outro / observação…')}" value="${esc(outro)}">` : ''}</div>`;
         }
+        case 'pts': {
+          const labels = it.ops.map(o => String(o[1]));
+          let outro = d[it.id + '__outro'] || '';
+          return `<div class="ft-item">${rot}<div class="ft-ops">${chips(it.id, it.ops, !!it.m, d[it.id], true)}</div>${it.outro || outro ? `<input class="ft-in ft-outro" data-id="${esc(it.id)}__outro" placeholder="${esc(it.outro && it.outro !== true ? it.outro : 'Descrever…')}" value="${esc(outro)}">` : ''}</div>`;
+        }
+        case 'medida3':
+          return `<div class="ft-item">${rot}<div class="ft-med ft-med3">${[1, 2, 3].map(k => `<input class="ft-in" inputmode="decimal" data-id="${esc(it.id)}_${k}" value="${esc(d[it.id + '_' + k] || '')}" placeholder="${k}ª">`).join('')}<span>${esc(it.un || '')}</span><span class="ft-calc" data-calc="${esc(it.id)}">média —</span></div></div>`;
         case 'sn':
           return `<div class="ft-item">${rot}<div class="ft-ops">${chips(it.id + '_sn', it.ops || ['Sim', 'Não', 'Às vezes'], false, d[it.id + '_sn'])}</div><input class="ft-in ft-obs" data-id="${esc(it.id)}_obs" placeholder="Observação (opcional)" value="${esc(d[it.id + '_obs'] || '')}"></div>`;
         case 'grade':
@@ -210,7 +225,7 @@ window.FonoToque = (function () {
           return `<div class="ft-item">${rot}<table class="ft-grade${it.compacta ? ' compacta' : ''}">${it.linhas.map((l, i) => {
             const rid = it.id + '_' + i;
             const ex = it.extra ? `<div class="ft-ops ft-extra" data-extra-de="${esc(rid)}" data-quando="${esc(it.extra.quando)}" style="margin-top:6px${String(d[rid]) === it.extra.quando ? '' : ';display:none'}">${chips(rid + '_tipo', it.extra.ops, !!it.extra.multi, d[rid + '_tipo'])}</div>` : '';
-            return `<tr><td>${esc(l)}</td><td><div class="ft-ops">${chips(rid, it.ops, false, d[rid])}</div>${ex}</td></tr>`;
+            return `<tr><td>${esc(l)}</td><td><div class="ft-ops">${chips(rid, it.ops, false, d[rid], !!it.pontuado)}</div>${ex}</td></tr>`;
           }).join('')}</table></div>`;
         case 'longo':
           return `<div class="ft-item">${rot}<textarea class="ft-in" data-id="${esc(it.id)}" placeholder="${esc(it.ph || '')}">${esc(v || '')}</textarea></div>`;
@@ -262,9 +277,31 @@ window.FonoToque = (function () {
       });
       return out;
     }
+    function pontos(dados, id) {
+      const it = ITENS.find(x => x.id === id);
+      if (!it) return 0;
+      const pt = (ops, v) => { const o = ops.find(o => String(o[1]) === v); return o && typeof o[0] === 'number' ? o[0] : 0; };
+      if (it.tipo === 'pts') return String(dados[id] || '').split(SEP).filter(Boolean).reduce((a, v) => a + pt(it.ops, v), 0);
+      if (it.tipo === 'grade' && it.pontuado) return it.linhas.reduce((a, _, i) => a + pt(it.ops, String(dados[id + '_' + i] || '')), 0);
+      return 0;
+    }
+    function respondido(dados, id) {
+      const it = ITENS.find(x => x.id === id);
+      if (!it) return false;
+      if (it.tipo === 'grade') return it.linhas.some((_, i) => dados[id + '_' + i]);
+      return !!String(dados[id] || '').trim();
+    }
+    const P = (dados, ids) => ids.reduce((a, id) => a + pontos(dados, id), 0);
+    P.algum = (dados, ids) => ids.some(id => respondido(dados, id));
     function calcular(dados) {
+      ITENS.filter(it => it.tipo === 'medida3').forEach(it => {
+        const vs = [1, 2, 3].map(k => num(dados[it.id + '_' + k])).filter(v => v !== null);
+        const m = vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
+        dados[it.id] = m === null ? '' : String(Math.round(m * 10) / 10);
+        const el = corpo.querySelector(`[data-calc="${CSS_ESC(it.id)}"]`); if (el) el.textContent = m === null ? 'média —' : 'média ' + String(Math.round(m * 10) / 10).replace('.', ',') + ' ' + (it.un || '');
+      });
       ITENS.filter(it => it.tipo === 'calc').forEach(it => {
-        let r = ''; try { r = it.f(dados, num) || ''; } catch (e) { }
+        let r = ''; try { r = it.f(dados, num, P) || ''; } catch (e) { }
         dados[it.id] = r;
         const el = corpo.querySelector(`[data-calc="${CSS_ESC(it.id)}"]`); if (el) el.textContent = r || '—';
       });
@@ -344,7 +381,8 @@ window.FonoToque = (function () {
           if (it.sub || it.auto || it.id === cfg.conclusao) return;
           let v = '';
           if (it.tipo === 'sn') { v = dados[it.id + '_sn'] || ''; if (dados[it.id + '_obs']) v += (v ? ' (' : '') + dados[it.id + '_obs'] + (v ? ')' : ''); }
-          else if (it.tipo === 'grade') v = it.linhas.map((l, i) => dados[it.id + '_' + i] ? `${l}: ${dados[it.id + '_' + i]}` : '').filter(Boolean).join(', ');
+          else if (it.tipo === 'grade') v = it.linhas.map((l, i) => { const r = dados[it.id + '_' + i]; return r && !NEGATIVO.test(r) ? `${l}: ${r}` : ''; }).filter(Boolean).join(', ');
+          else if (it.tipo === 'medida3') { v = dados[it.id] ? dados[it.id] + ' ' + (it.un || '') + ' (média)' : ''; }
           else if (it.tipo === 'escala') { const o = it.ops.find(o => String(o[0]) === String(dados[it.id])); v = o ? `${o[0]} (${o[1]})` : ''; }
           else { v = dados[it.id] || ''; if (it.tipo === 'medida' && v) v += ' ' + (it.un || ''); }
           const outro = dados[it.id + '__outro'];

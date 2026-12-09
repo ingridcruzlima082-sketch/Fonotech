@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Protocolo MBGR – História Clínica - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="fichas.js"></script>
+    <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
+</head>
+<body>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+// Protocolo MBGR – História Clínica (Rev CEFAC 2009;11(2):237-55, Figura 1)
+const NAS = ['não', 'às vezes', 'sim'];
+const NS = ['não', 'sim'];
+const s3 = (id, rot, extra) => Object.assign({ id, rot, tipo: 'unica', ops: NAS }, extra || {});
+const s2 = (id, rot, extra) => Object.assign({ id, rot, tipo: 'unica', ops: NS }, extra || {});
+const LADO = ['não', 'às vezes – D', 'às vezes – E', 'sim – D', 'sim – E'];
+const TRAT = ['não', 'realizado', 'atual'];
+const LOCAL = ['à mesa', 'no sofá', 'no chão', 'na cama'];
+FonoToque.montar({
+  base: 'ficha_mbgr_historia', campoNome: 'nome', voltar: 'avaliacoes.html',
+  titulo: 'Protocolo MBGR – História Clínica', subtitulo: 'Marchesan IQ, Berretin-Felix G, Genaro KF, Rehder MI · Rev CEFAC 2009;11(2):237-55',
+  conclusao: 'resumo',
+  historico: { titulo: 'MBGR – História clínica', resumo: d => d.queixa ? 'Queixa: ' + d.queixa.slice(0, 160) : '' },
+  secoes: [
+    { t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+      { id: 'nome', rot: 'Nome', auto: 'nome' }, { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc' },
+      { id: 'idade', rot: 'Idade', auto: 'idade' }, { id: 'data', rot: 'Data do exame', auto: 'hoje' },
+      { id: 'estado_civil', rot: 'Estado civil', tipo: 'unica', ops: ['solteiro(a)', 'casado(a) / união estável', 'divorciado(a)', 'viúvo(a)'] },
+      { id: 'informante', rot: 'Informante / grau de parentesco', tipo: 'unica', ops: ['o próprio paciente', 'mãe', 'pai', 'avó / avô', 'cônjuge'], outro: 'Outro…' },
+      { id: 'estuda', rot: 'Estuda', tipo: 'unica', ops: NS, outro: 'Em qual ano / até que série estudou…' },
+      { id: 'trabalha', rot: 'Trabalha', tipo: 'unica', ops: NS, outro: 'Em quê…' },
+      { id: 'ja_trabalhou', rot: 'Já trabalhou', tipo: 'unica', ops: NS, outro: 'Em quê…' },
+      { id: 'atividade', rot: 'Atividade física', tipo: 'unica', ops: NS, outro: 'Qual…' },
+      { id: 'telefone', rot: 'Telefone', auto: 'contato' }, { id: 'email', rot: 'E-mail' },
+      { id: 'endereco', rot: 'Endereço (rua, nº, bairro, cidade, CEP)' },
+      { id: 'pai', rot: 'Nome do pai' }, { id: 'mae', rot: 'Nome da mãe' },
+      { id: 'irmaos', rot: 'Irmãos', tipo: 'unica', ops: ['não', '1', '2', '3 ou mais'] },
+      { id: 'indicou', rot: 'Quem indicou para Fonoaudiologia (nome, especialidade, telefone)' }
+    ]},
+    { t: 'Queixas', cor: 'var(--azul)', itens: [
+      { id: 'queixa', rot: 'Queixa principal', tipo: 'longo', auto: 'queixa' },
+      { id: 'outras_q', rot: 'Outras queixas relacionadas a', tipo: 'grade', compacta: true, linhas: ['lábios', 'língua', 'sucção', 'mastigação', 'deglutição', 'respiração', 'fala', 'frênulo lingual', 'voz', 'audição', 'aprendizagem', 'estética facial', 'postura', 'oclusão', 'cefaleia', 'ruído na ATM', 'dor na ATM', 'dor no pescoço', 'dor nos ombros', 'dificuldade ao abrir a boca', 'dificuldade ao movimentar a mandíbula para os lados'], ops: NAS },
+      { id: 'outras_q_outro', rot: 'Outra queixa', tipo: 'texto' }
+    ]},
+    { t: 'Antecedentes, intercorrências e desenvolvimento motor', cor: 'var(--menta)', itens: [
+      s2('antecedentes', 'Antecedentes familiares', { outro: 'Qual…' }),
+      s2('interc_gest', 'Intercorrências na gestação', { outro: 'Qual…' }),
+      s2('interc_nasc', 'Intercorrências no nascimento', { outro: 'Qual…' }),
+      { id: 'sentar', rot: 'Sentar', tipo: 'unica', ops: ['normal', 'alterado'], outro: 'Em que época…' },
+      { id: 'andar', rot: 'Andar', tipo: 'unica', ops: ['normal', 'alterado'], outro: 'Em que época…' },
+      { id: 'dif_motora', rot: 'Tem dificuldade motora para', tipo: 'grade', compacta: true, linhas: ['andar de bicicleta', 'correr', 'amarrar sapato', 'vestir-se', 'abotoar'], ops: NAS },
+      { id: 'dif_motora_outras', rot: 'Outras dificuldades motoras', tipo: 'texto' }
+    ]},
+    { t: 'Problemas de saúde e respiratórios', cor: 'var(--amarelo)', itens: [
+      ...[['saude_neuro', 'Neurológico'], ['saude_orto', 'Ortopédico'], ['saude_metab', 'Metabólico'], ['saude_dig', 'Digestivo'], ['saude_horm', 'Hormonal']].map(([id, r]) => s2(id, r, { outro: 'Qual, tratamento, medicamento…' })),
+      { id: 'saude_outros', rot: 'Outros problemas de saúde', tipo: 'texto' },
+      { id: 'resp', rot: 'Problemas respiratórios', dica: 'resfriado frequente: até 5 anos, mais de 12 por ano; de 6 a 12 anos, mais de 6 por ano', tipo: 'grade', compacta: true, linhas: ['Resfriados frequentes', 'Problemas de garganta', 'Amigdalite', 'Halitose', 'Asma', 'Bronquite', 'Pneumonia', 'Rinite', 'Sinusite', 'Obstrução nasal', 'Prurido nasal', 'Coriza', 'Espirros em salva'], ops: NS },
+      { id: 'resp_detalhes', rot: 'Frequência anual, tratamento e medicamentos', tipo: 'longo' }
+    ]},
+    { t: 'Sono e tratamentos', cor: 'var(--rosa)', itens: [
+      { id: 'sono', rot: 'Sono', tipo: 'grade', compacta: true, linhas: ['Agitado', 'Fragmentado', 'Ronco', 'Ressona', 'Sialorreia', 'Apneia', 'Ingestão de água à noite', 'Boca aberta ao dormir', 'Boca seca ao acordar', 'Dores na face ao acordar'], ops: NAS },
+      { id: 'sono_postura', rot: 'Postura ao dormir', tipo: 'multi', ops: ['decúbito lateral', 'decúbito dorsal', 'decúbito ventral'] },
+      { id: 'sono_mao', rot: 'Mão apoiada sob o rosto', tipo: 'multi', ops: LADO },
+      { id: 'trat', rot: 'Tratamentos', tipo: 'grade', compacta: true, linhas: ['Fonoaudiológico', 'Médico', 'Psicológico', 'Fisioterápico', 'Odontológico'], ops: TRAT },
+      { id: 'trat_proc', rot: 'Procedimento odontológico', tipo: 'multi', ops: ['exodontia', 'prótese', 'implante', 'aparelho fixo', 'aparelho removível'] },
+      s2('cirurgia', 'Cirúrgico', { outro: 'Qual e quando…' }),
+      { id: 'trat_outros', rot: 'Motivo, profissional e outros tratamentos', tipo: 'longo' }
+    ]},
+    { t: 'Amamentação e alimentação', cor: 'var(--salvia)', itens: [
+      { id: 'peito', rot: 'Peito', tipo: 'unica', ops: NS, outro: 'Até quando…' },
+      { id: 'mamadeira', rot: 'Mamadeira', tipo: 'unica', ops: NS, outro: 'Até quando…' },
+      { id: 'introd', rot: 'Dificuldade em introduzir', tipo: 'grade', compacta: true, linhas: ['Copo', 'Sabores', 'Consistências'], ops: NS },
+      { id: 'introd_desc', rot: 'Descrever as dificuldades', tipo: 'texto' },
+      { id: 'alim', rot: 'Alimentação atual', tipo: 'grade', compacta: true, linhas: ['Frutas', 'Verduras', 'Legumes', 'Cereais (arroz, macarrão, trigo)', 'Grãos (feijão, lentilha, ervilha)', 'Carnes', 'Leite e derivados', 'Açúcares'], ops: NAS },
+      { id: 'alim_quais', rot: 'Quais alimentos', tipo: 'texto' },
+      { id: 'alim_pred', rot: 'Ingere predominantemente alimentos', tipo: 'multi', ops: ['líquidos', 'pastosos', 'sólidos'] },
+      { id: 'refeicoes', rot: 'Onde faz as refeições na maioria das vezes', tipo: 'grade', linhas: ['Sem outra atividade', 'Lendo', 'Vendo TV', 'Fazendo lição', 'Ao computador'], ops: LOCAL }
+    ]},
+    { t: 'Mastigação e deglutição', cor: 'var(--azul)', itens: [
+      { id: 'm_lado', rot: 'Lado', tipo: 'unica', ops: ['bilateral', 'unilateral – D', 'unilateral – E'] },
+      { id: 'm_labios', rot: 'Lábios', tipo: 'unica', ops: ['fechados', 'entreabertos', 'abertos'] },
+      s3('m_ruido', 'Ruído'),
+      { id: 'm_liquido', rot: 'Ingestão de líquido durante as refeições', tipo: 'unica', ops: NAS },
+      { id: 'm_liquido_motivo', rot: 'Motivo da ingestão de líquido', tipo: 'multi', ops: ['hábito', 'auxiliar a formação do bolo'] },
+      { id: 'm_dor', rot: 'Dor ou desconforto durante a mastigação', tipo: 'multi', ops: LADO },
+      { id: 'm_ruido_art', rot: 'Ruído articular', tipo: 'multi', ops: LADO },
+      s2('m_dific', 'Dificuldade mastigatória', { outro: 'Qual…' }),
+      s2('m_escape', 'Escape de alimentos durante a mastigação'),
+      { id: 'm_quanto', rot: 'Mastiga os alimentos', tipo: 'unica', ops: ['adequadamente', 'pouco', 'muito'] },
+      { id: 'm_vel', rot: 'Velocidade em relação à família / aos amigos', tipo: 'grade', compacta: true, linhas: ['Com relação à família', 'Com relação aos amigos'], ops: ['semelhante', 'rápido', 'devagar'] },
+      { id: 'm_capac', rot: 'Capacidade mastigatória (satisfação do paciente)', tipo: 'unica', ops: ['ótima', 'boa', 'regular', 'ruim', 'péssima'] },
+      { id: 'm_outros', rot: 'Outros problemas de mastigação', tipo: 'texto' },
+      { id: 'deg', rot: 'Deglutição', tipo: 'grade', compacta: true, linhas: ['Dificuldade', 'Ruído', 'Engasgos', 'Odinofagia (dor ao deglutir)', 'Refluxo nasal', 'Escape anterior', 'Pigarro', 'Tosse', 'Resíduos após a deglutição'], ops: NAS },
+      { id: 'deg_quando', rot: 'Pigarro / tosse', tipo: 'multi', ops: ['durante', 'após'] },
+      { id: 'deg_outros', rot: 'Detalhes e outros problemas de deglutição', tipo: 'texto' }
+    ]},
+    { t: 'Hábitos orais e de postura', cor: 'var(--menta)', itens: [
+      { id: 'hab', rot: 'Hábitos orais', tipo: 'grade', compacta: true, linhas: ['Chupeta', 'Dedo', 'Sucção de língua', 'Umidificar os lábios', 'Cigarro', 'Cachimbo', 'Bruxismo (ranger os dentes)', 'Apertamento dentário', 'Onicofagia (roer unhas)', 'Morder mucosa oral', 'Morder objetos'], ops: NS },
+      { id: 'hab_detalhes', rot: 'Até quando / quando / quantos / tipo (comum, ortodôntica; diurno, noturno)', tipo: 'longo' },
+      { id: 'hpost', rot: 'Hábitos de postura', tipo: 'grade', compacta: true, linhas: ['Interpor lábio inferior', 'Protrair a mandíbula', 'Apoiar a mão na mandíbula', 'Apoiar a mão na cabeça', 'Usar muito computador', 'Usar muito telefone'], ops: NS },
+      { id: 'hpost_detalhes', rot: 'Lado (D/E) e postura', tipo: 'texto' }
+    ]},
+    { t: 'Comunicação, fala e audição', cor: 'var(--amarelo)', itens: [
+      { id: 'com', rot: 'Comunicação', tipo: 'grade', compacta: true, linhas: ['Intencionalidade prejudicada', 'Ausência de produção de sons quando bebê', 'Demorou a falar', 'Demorou a elaborar frases', 'Dificuldade de compreensão'], ops: NS },
+      { id: 'fala', rot: 'Fala', tipo: 'grade', compacta: true, linhas: ['Omissão', 'Substituição', 'Inteligibilidade prejudicada', 'Inteligibilidade prejudicada ao telefone', 'Salivação excessiva', 'Diminuição da amplitude do movimento mandibular'], ops: NAS },
+      { id: 'fala_interp', rot: 'Interposição de língua', tipo: 'multi', ops: ['não', 'anterior', 'lateral'], outro: 'Quais fones…' },
+      { id: 'aud', rot: 'Audição', tipo: 'grade', compacta: true, linhas: ['Hipoacusia', 'Otite', 'Zumbido', 'Otalgia (dor de ouvido)'], ops: LADO },
+      s3('tontura', 'Tontura / vertigem'),
+      s2('aval_aud', 'Avaliação audiológica prévia', { outro: 'Quando…' }),
+      { id: 'com_outros', rot: 'Outros problemas', tipo: 'texto' }
+    ]},
+    { t: 'Voz e escolaridade', cor: 'var(--rosa)', itens: [
+      { id: 'voz', rot: 'Voz', tipo: 'grade', compacta: true, linhas: ['Rouquidão', 'Fraqueza', 'Hipernasalidade', 'Hiponasalidade', 'Afonia', 'Grita', 'Dor', 'Ardor'], ops: NAS },
+      s2('esc_dif', 'Dificuldade escolar', { outro: 'Qual…' }),
+      s3('esc_atencao', 'Falta de atenção / concentração'),
+      s2('esc_memoria', 'Dificuldade de memória'),
+      s2('esc_reprov', 'Reprovações', { outro: 'Quantas…' }),
+      s2('esc_relac', 'Dificuldade de relacionamento'),
+      { id: 'dominancia', rot: 'Dominância lateral', tipo: 'unica', ops: ['destro', 'sinistro', 'ambidestro'] },
+      { id: 'esc_outros', rot: 'Outros problemas', tipo: 'texto' }
+    ]},
+    { t: 'Resumo', cor: 'var(--pessego)', semResumo: true, itens: [
+      { id: 'resumo', rot: 'Resumo da história clínica', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir das respostas.' }
+    ]}
+  ]
+});
+</script>
+</body>
+</html>
