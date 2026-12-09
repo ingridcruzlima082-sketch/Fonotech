@@ -5,7 +5,7 @@ window.FonoJogos = (function () {
   const CATEGORIAS = [
     { id: 'oral', nome: '🗣️ Linguagem oral', desc: 'Vocabulário, compreensão, expressão, narrativa e pragmática', jogos: [
       ['intencao.html', '💬', 'Intenção Comunicativa'],
-      ['lince.html', '👁️', 'Lince da Nomeação'],
+      ['lince.html', '👁️', 'Lince da Nomeação (fonemas)'],
       ['associacao_visual.html', '🧩', 'Associação e Categorização Visual'],
       ['frase_correta.html', '✔️', 'Qual a Frase Correta?'],
       ['construtor_frases.html', '📈', 'Construtor de Frases Longas'],

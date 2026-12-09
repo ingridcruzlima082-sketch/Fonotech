@@ -1,62 +1,64 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Lince da Nomeação - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <style>
-        .grid-lince {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            max-width: 600px;
-            margin: 20px auto;
-        }
-
-        .card-figura {
-            background-color: #FFFFFF;
-            border: 3px solid #D6D1E0;
-            border-radius: 12px;
-            padding: 20px;
-            font-size: 50px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s, border-color 0.2s;
-            user-select: none;
-        }
-
-        .card-figura:hover {
-            transform: scale(1.05);
-            border-color: #E9B3A5;
-        }
-
-        .painel-alvo {
-            background-color: #FFFFFF;
-            border: 3px dashed #E9B3A5;
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
-            max-width: 300px;
-            margin: 0 auto 20px auto;
-        }
-
-        .tempo-destaque {
-            font-size: 22px;
-            font-weight: bold;
-            color: #7A2937;
-        }
-
-        .painel-sessao-destaque {
-            background-color: #F7F1D4;
-            border: 1px solid #E9DBA5;
-            border-radius: 8px;
-            padding: 10px 15px;
-            display: inline-block;
-            margin-top: 10px;
-            color: #7A6629;
-            font-weight: bold;
-        }
+        :root { --fundo: #F7F1FA; --texto: #4A4063; --suave: #6E6884; --lilas: #E8D5F5; --rosa: #F8D7E3; --azul: #CFE0F7; --amarelo: #FDF1C3; --menta: #CDEFE0; --pessego: #FBD3C1; --roxo: #7B5EA7; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; background: var(--fundo); color: var(--texto); font-family: 'Lora', Georgia, serif; text-align: center; -webkit-text-size-adjust: 100%; }
+        .container { max-width: 960px; margin: 0 auto; }
+        .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .topo a { background: #fff; padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--texto); font-size: 14px; box-shadow: 0 3px 12px rgba(74,64,99,.07); }
+        h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; margin: 10px 0 2px; }
+        p.sub { color: var(--suave); margin: 0 0 14px; font-size: 15px; }
+        #pacienteJogo { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid #E2D6EC; min-width: 230px; color: var(--texto); margin-bottom: 12px; }
+        .painel { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); margin-bottom: 16px; text-align: left; }
+        .painel h3 { margin: 10px 0 6px; font-size: 13.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+        .painel h3:first-child { margin-top: 0; }
+        .grupo > small { display: block; font-weight: 700; color: var(--roxo); margin: 6px 0 5px; font-size: 13px; }
+        .chip { font: inherit; font-size: 14.5px; border: 1.5px solid #E2D6EC; background: #fff; color: var(--texto); padding: 7px 13px; border-radius: 999px; cursor: pointer; margin: 0 4px 6px 0; -webkit-tap-highlight-color: transparent; }
+        .chip.on { background: #DCC6F0; border-color: #9F82C6; font-weight: 700; }
+        .chip.mini { font-size: 13px; padding: 4px 10px; background: #F6F0FB; }
+        .linha { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+        .linha span.r { font-size: 14px; color: var(--suave); margin-right: 4px; min-width: 120px; }
+        .btn-grande { font: inherit; font-weight: 700; font-size: 17px; border: 0; border-radius: 14px; padding: 13px 26px; cursor: pointer; background: #D9C2EE; color: var(--texto); margin-top: 6px; box-shadow: 0 4px 14px rgba(123,94,167,.18); }
+        .aviso { font-size: 14px; color: var(--suave); margin-top: 8px; }
+        /* jogo */
+        #jogo { display: none; }
+        .placar { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .placar div { background: #fff; border-radius: 14px; padding: 7px 14px; font-size: 14px; color: var(--suave); box-shadow: 0 3px 12px rgba(74,64,99,.06); }
+        .placar b { color: var(--texto); font-size: 18px; }
+        .alvo { background: #fff; border-radius: 22px; padding: 12px 16px 14px; max-width: 420px; margin: 0 auto 12px; box-shadow: 0 6px 24px rgba(74,64,99,.08); position: relative; overflow: hidden; }
+        .alvo .rot { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); font-weight: 700; }
+        .alvo .fig { font-size: 64px; line-height: 1.15; }
+        .alvo .pal { font-size: 24px; font-weight: 700; }
+        .alvo .pal b, .card .pal b, .prod .pal b { color: #C2417A; text-decoration: underline; text-underline-offset: 3px; }
+        .barra { position: absolute; left: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #B79BE0, #F0A7C4); width: 100%; transform-origin: left; }
+        .tabuleiro { display: grid; gap: 10px; grid-template-columns: repeat(var(--cd, 4), 1fr); max-width: calc(var(--cd, 4) * 150px); margin: 0 auto; }
+        @media (max-width: 560px) { .tabuleiro { grid-template-columns: repeat(var(--cm, 4), 1fr); gap: 7px; } }
+        .card { aspect-ratio: 1; background: #fff; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(74,64,99,.09); border: 2px solid transparent; transition: transform .12s; -webkit-tap-highlight-color: transparent; padding: 3px; }
+        .card:active { transform: scale(.96); }
+        .card .fig { font-size: clamp(28px, 8vw, 46px); line-height: 1.1; }
+        .card .pal { font-size: clamp(10px, 2.8vw, 13.5px); margin-top: 3px; }
+        .sem-palavra .card .pal { display: none; }
+        .card.certa { border-color: #6CC79A; background: #E9F8F0; }
+        .card.errada { border-color: #EC9A9A; background: #FDECEC; animation: treme .35s; }
+        .card.revela { border-color: #F0C35A; background: #FFF7DE; }
+        @keyframes treme { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .prod { max-width: 560px; margin: 14px auto 0; background: #fff; border-radius: 18px; padding: 12px 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); display: none; }
+        .prod.ativa { display: block; animation: sobe .25s ease-out; }
+        @keyframes sobe { from { transform: translateY(10px); opacity: 0; } }
+        .prod .pal { font-size: 22px; font-weight: 700; margin: 4px 0 10px; }
+        .prod button, .acoes button { font: inherit; font-weight: 700; font-size: 15px; border: 0; border-radius: 12px; padding: 10px 18px; margin: 3px; cursor: pointer; }
+        .b-ok { background: var(--menta); color: #22543d; } .b-err { background: #FAE0E0; color: #7A2929; } .b-cinza { background: #F3ECF8; color: var(--texto); }
+        .acoes { margin-top: 14px; }
+        .resultado { max-width: 620px; margin: 0 auto; background: #fff; border-radius: 20px; padding: 18px; box-shadow: 0 6px 24px rgba(74,64,99,.08); }
+        .resultado h2 { font-family: 'Playfair Display', serif; margin: 0 0 8px; }
+        .lista span { display: inline-block; margin: 3px; padding: 4px 10px; border-radius: 999px; font-size: 14px; }
+        .lista .ok { background: #E3F6EC; } .lista .err { background: #FBE4E4; } .lista .meio { background: #FFF3D6; }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -69,205 +71,241 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
     <script src="historico_jogos.js"></script>
+    <script src="banco_palavras.js"></script>
 </head>
-
 <body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>👁️ Lince da Nomeação</h1>
+    <p class="sub">Ache a figura no tabuleiro o mais rápido que puder e fale o nome dela</p>
+    <input type="text" id="pacienteJogo" placeholder="Escolha ou digite o paciente">
 
-    <div class="no-print" style="display: flex; justify-content: space-between; align-items: center;">
-        <a href="jogos.html">
-            <button type="button">⬅️ Voltar aos Jogos</button>
-        </a>
-    </div>
-
-    <h1 style="text-align: center; color: #7A3929;">👁️ Lince da Nomeação Rápida</h1>
-    <p style="text-align: center;">Ache a figura destacada no tabuleiro e faça a nomeação antes que o tempo se esgote!</p>
-
-    <!-- IDENTIFICAÇÃO DO PACIENTE -->
-    <div style="text-align: center; margin-bottom: 20px;" class="no-print">
-        <label for="pacienteJogo"><strong>Paciente:</strong></label>
-        <input type="text" id="pacienteJogo" placeholder="Digite o nome do paciente" style="width: 250px; display: inline-block;" oninput="verificarSessoesAnteriores()">
-        <button onclick="iniciarPartida()" style="background-color: #F6D4CB;">🚀 Iniciar Partida (10 Rodadas)</button>
-
-        <br>
-        <div id="painelInfoSessao" class="painel-sessao-destaque" style="display: none;"></div>
-    </div>
-
-    <!-- ÁREA DO JOGO -->
-    <div id="areaJogo" style="display: none;">
-
-        <div style="display: flex; justify-content: space-around; align-items: center; max-width: 600px; margin: 0 auto;">
-            <div>
-                <h3>🎯 Rodada: <span id="numeroRodada" style="color: #7A3929;">1</span>/10</h3>
-            </div>
-            <div>
-                <h3>🏆 Acertos: <span id="contadorAcertos" style="color: #297A70;">0</span></h3>
-            </div>
-            <div>
-                <h3>⏳ Tempo: <span id="cronometro" class="tempo-destaque">10</span>s</h3>
+    <!-- CONFIGURAÇÃO -->
+    <div id="config">
+        <div class="painel">
+            <h3>Sons trabalhados <span style="text-transform:none;letter-spacing:0;font-weight:400">(pode escolher vários)</span></h3>
+            <div id="alvos"></div>
+            <div class="linha" style="margin-top:4px"><button class="chip mini" id="todos">Marcar todos</button><button class="chip mini" id="nenhum">Limpar</button></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Figuras no tabuleiro</span><span id="optCartas"></span></div>
+            <div class="linha"><span class="r">Rodadas</span><span id="optRodadas"></span></div>
+            <div class="linha"><span class="r">Tempo por figura</span><span id="optTempo"></span></div>
+            <div class="linha"><span class="r">Distratores</span><span id="optDistr"></span></div>
+            <h3>Ajudas</h3>
+            <div class="linha">
+                <button class="chip on" id="optPalavra">🔤 Palavra nas figuras</button>
+                <button class="chip on" id="optFalar">🔊 Falar o alvo</button>
+                <button class="chip on" id="optProducao">✍️ Registrar a produção</button>
             </div>
         </div>
-
-        <div class="painel-alvo">
-            <p style="margin: 0; font-size: 14px; font-weight: bold; color: #6E6884;">ENCONTRE E NOMEIE:</p>
-            <div id="figuraAlvo" style="font-size: 70px; margin-top: 5px;">❓</div>
-            <p id="nomeFiguraAlvo" style="font-size: 18px; font-weight: bold; color: #7A3929; margin-bottom: 0;"></p>
-        </div>
-
-        <div class="grid-lince" id="tabuleiro"></div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+        <div class="aviso" id="avisoCfg"></div>
     </div>
 
-    <script>
-        const nomeDoJogoAtual = "Lince da Nomeação Rápida";
+    <!-- JOGO -->
+    <div id="jogo">
+        <div class="placar">
+            <div>Rodada <b id="pRodada">1 / 10</b></div>
+            <div>Encontrou <b id="pAcertos">0</b></div>
+            <div id="pProdBox">Produção <b id="pProd">0 / 0</b></div>
+        </div>
+        <div class="alvo">
+            <div class="rot">Encontre e fale</div>
+            <div class="fig" id="alvoFig"></div>
+            <div class="pal" id="alvoPal"></div>
+            <div class="barra" id="barra"></div>
+        </div>
+        <div class="tabuleiro" id="tabuleiro"></div>
+        <div class="prod" id="prod">
+            <div style="font-size:14px;color:#6E6884" id="prodTxt">Achou! Agora fale:</div>
+            <div class="pal" id="prodPal"></div>
+            <button class="b-ok" id="prodOk">✅ Falou certo</button>
+            <button class="b-err" id="prodErr">❌ Com erro</button>
+            <button class="b-cinza" id="prodOuvir">🔊 Ouvir</button>
+        </div>
+        <div class="acoes"><button class="b-cinza" id="btnPular">⏭️ Pular</button><button class="b-cinza" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
 
-        const bancoFiguras = [
-            { emoji: "🐶", nome: "CACHORRO" },
-            { emoji: "🐱", nome: "GATO" },
-            { emoji: "🍎", nome: "MAÇÃ" },
-            { emoji: "🚗", nome: "CARRO" },
-            { emoji: "⚽", nome: "BOLA" },
-            { emoji: "🍌", nome: "BANANA" },
-            { emoji: "✈️", nome: "AVIÃO" },
-            { emoji: "🦁", nome: "LEÃO" },
-            { emoji: "☀️", nome: "SOL" },
-            { emoji: "🐟", nome: "PEIXE" },
-            { emoji: "🔑", nome: "CHAVE" },
-            { emoji: "🐸", nome: "SAPO" }
-        ];
+    <!-- RESULTADO -->
+    <div id="fim" style="display:none">
+        <div class="resultado" id="resultado"></div>
+        <div class="acoes"><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="b-cinza" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
 
-        let acertos = 0;
-        let rodadaAtual = 0;
-        const totalRodadas = 10;
-        let figuraAtual = null;
-        let tempoRestante = 10;
-        let timer = null;
-        let numeroProximaSessao = 1;
+<script>
+const { ALVOS } = window.FonoPalavras;
+const $ = id => document.getElementById(id);
+const JOGO = 'Lince da Nomeação Rápida';
+const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-        // FILTRA AS SESSÕES ESPECÍFICAS DESTE JOGO (LINCE)
-        function verificarSessoesAnteriores() {
-            let nome = document.getElementById("pacienteJogo").value.trim();
-            let painel = document.getElementById("painelInfoSessao");
+// ---------- Preferências (lembradas neste aparelho) ----------
+let cfg = { alvos: ['pr'], cartas: 12, rodadas: 10, tempo: 10, distr: 'mesmo', palavra: true, falar: true, producao: true };
+try { Object.assign(cfg, JSON.parse(localStorage.getItem('fonotech_lince_pref')) || {}); } catch (e) { }
+const guardar = () => { try { localStorage.setItem('fonotech_lince_pref', JSON.stringify(cfg)); } catch (e) { } };
 
-            if (nome === "") {
-                painel.style.display = "none";
-                return;
-            }
+function montarAlvos() {
+  const grupos = [...new Set(ALVOS.map(a => a.grupo))];
+  $('alvos').innerHTML = grupos.map(g => `<div class="grupo"><small>${g}</small>${ALVOS.filter(a => a.grupo === g).map(a => `<button class="chip${cfg.alvos.includes(a.id) ? ' on' : ''}" data-alvo="${a.id}">${a.nome}</button>`).join('')}</div>`).join('');
+  $('alvos').querySelectorAll('[data-alvo]').forEach(b => b.onclick = () => {
+    const id = b.dataset.alvo;
+    cfg.alvos = cfg.alvos.includes(id) ? cfg.alvos.filter(x => x !== id) : [...cfg.alvos, id];
+    b.classList.toggle('on'); guardar(); avisar();
+  });
+}
+$('todos').onclick = () => { cfg.alvos = ALVOS.map(a => a.id); guardar(); montarAlvos(); avisar(); };
+$('nenhum').onclick = () => { cfg.alvos = []; guardar(); montarAlvos(); avisar(); };
+function opcoes(el, chave, lista, fmt) {
+  $(el).innerHTML = lista.map(v => `<button class="chip${cfg[chave] === v ? ' on' : ''}" data-v="${v}">${fmt ? fmt(v) : v}</button>`).join('');
+  $(el).querySelectorAll('button').forEach(b => b.onclick = () => { cfg[chave] = isNaN(+b.dataset.v) ? b.dataset.v : +b.dataset.v; guardar(); opcoes(el, chave, lista, fmt); avisar(); });
+}
+opcoes('optCartas', 'cartas', [6, 9, 12, 16, 20, 24]);
+opcoes('optRodadas', 'rodadas', [5, 10, 15, 20]);
+opcoes('optTempo', 'tempo', [5, 10, 15, 20, 0], v => v ? v + ' s' : 'sem tempo');
+opcoes('optDistr', 'distr', ['mesmo', 'outros'], v => v === 'mesmo' ? 'do mesmo som (mais difícil)' : 'de outros sons (mais fácil)');
+const alternar = (id, chave) => { const b = $(id); b.classList.toggle('on', cfg[chave]); b.onclick = () => { cfg[chave] = !cfg[chave]; b.classList.toggle('on', cfg[chave]); guardar(); }; };
+alternar('optPalavra', 'palavra'); alternar('optFalar', 'falar'); alternar('optProducao', 'producao');
 
-            let chave = "historico_" + nome.toLowerCase();
-            let historicoGeral = JSON.parse(localStorage.getItem(chave)) || [];
-            
-            // Filtra só os registros de "Lince da Nomeação Rápida"
-            let historicoDoJogo = historicoGeral.filter(r => r.jogo === nomeDoJogoAtual);
-            
-            numeroProximaSessao = historicoDoJogo.length + 1;
+// palavras disponíveis (sem repetir a mesma palavra de alvos diferentes)
+function poolDe(ids) {
+  const vistos = new Set(), out = [];
+  ALVOS.filter(a => ids.includes(a.id)).forEach(a => a.p.forEach(([pal, fig]) => { if (!vistos.has(pal)) { vistos.add(pal); out.push({ pal, fig, a }); } }));
+  return out;
+}
+function avisar() {
+  const n = poolDe(cfg.alvos).length;
+  $('avisoCfg').textContent = !cfg.alvos.length ? 'Escolha pelo menos um som.' : `${n} palavras nos sons escolhidos.` + (cfg.distr === 'mesmo' && n < cfg.cartas ? ` O tabuleiro tem ${cfg.cartas} figuras, então ${cfg.cartas - n} virão de outros sons.` : '');
+}
 
-            painel.style.display = "inline-block";
-            if (historicoDoJogo.length === 0) {
-                painel.innerHTML = "📌 Primeira sessão de <strong>" + nomeDoJogoAtual + "</strong> para " + nome + "!";
-            } else {
-                painel.innerHTML = "📊 <strong>" + nome + "</strong> já realizou " + historicoDoJogo.length + " sessão(ões) de <strong>" + nomeDoJogoAtual + "</strong>. Iniciando a <strong>Sessão Nº " + numeroProximaSessao + "</strong>!";
-            }
-        }
+// ---------- Voz ----------
+let voz = null;
+const acharVoz = () => { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); voz = vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; };
+if ('speechSynthesis' in window) { acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; }
+function dizer(t) { if (!('speechSynthesis' in window) || !t) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; if (voz) u.voice = voz; u.rate = .85; speechSynthesis.speak(u); } catch (e) { } }
 
-        function iniciarPartida() {
-            let nome = document.getElementById("pacienteJogo").value.trim();
-            if (nome === "") {
-                alert("Por favor, digite o nome do paciente antes de iniciar.");
-                return;
-            }
+// ---------- Partida ----------
+let fila = [], rodada = 0, atual = null, inicioRodada = 0, timer = null, travado = false, resultados = [], esperandoProd = false;
+function iniciar() {
+  if (!cfg.alvos.length) { avisar(); return; }
+  const pool = embaralhar(poolDe(cfg.alvos));
+  // alvos das rodadas: sem repetir enquanto houver palavras
+  fila = []; while (fila.length < cfg.rodadas) fila.push(...embaralhar(pool));
+  fila = fila.slice(0, cfg.rodadas);
+  rodada = 0; resultados = [];
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').style.display = 'none'; $('fim').style.display = 'none'; $('jogo').style.display = 'block';
+  $('pProdBox').style.display = cfg.producao ? '' : 'none';
+  $('tabuleiro').classList.toggle('sem-palavra', !cfg.palavra);
+  proxima();
+}
+function montarTabuleiro(alvo) {
+  const n = cfg.cartas;
+  const mesmo = poolDe(cfg.alvos).filter(x => x.pal !== alvo.pal);
+  const outros = poolDe(ALVOS.map(a => a.id).filter(id => !cfg.alvos.includes(id))).filter(x => x.pal !== alvo.pal && !mesmo.some(m => m.pal === x.pal));
+  let distr = cfg.distr === 'mesmo' ? [...embaralhar(mesmo), ...embaralhar(outros)] : [...embaralhar(outros), ...embaralhar(mesmo)];
+  // evita figuras repetidas (mesmo emoji) no tabuleiro
+  const figs = new Set([alvo.fig]); const escolhidos = [];
+  for (const d of distr) { if (escolhidos.length >= n - 1) break; if (figs.has(d.fig)) continue; figs.add(d.fig); escolhidos.push(d); }
+  const cartas = embaralhar([alvo, ...escolhidos]);
+  const t = $('tabuleiro'); t.innerHTML = '';
+  t.style.setProperty('--cd', n <= 9 ? 3 : n <= 16 ? 4 : n === 20 ? 5 : 6);
+  t.style.setProperty('--cm', n <= 9 ? 3 : 4);
+  cartas.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card'; el.dataset.pal = c.pal;
+    el.innerHTML = `<span class="fig">${c.fig}</span><span class="pal">${c.a.m(c.pal)}</span>`;
+    el.onclick = () => escolher(el);
+    t.appendChild(el);
+  });
+}
+function proxima() {
+  clearInterval(timer); esperandoProd = false; $('prod').classList.remove('ativa');
+  if (rodada >= fila.length) return terminar();
+  atual = fila[rodada]; rodada++;
+  atual.erros = 0;
+  $('pRodada').textContent = `${rodada} / ${fila.length}`;
+  $('alvoFig').textContent = atual.fig;
+  $('alvoPal').innerHTML = atual.a.m(atual.pal);
+  montarTabuleiro(atual);
+  travado = false; inicioRodada = Date.now();
+  if (cfg.falar) dizer(atual.pal);
+  const barra = $('barra');
+  barra.style.transition = 'none'; barra.style.transform = 'scaleX(1)';
+  if (cfg.tempo) {
+    requestAnimationFrame(() => requestAnimationFrame(() => { barra.style.transition = `transform ${cfg.tempo}s linear`; barra.style.transform = 'scaleX(0)'; }));
+    timer = setTimeout(tempoEsgotado, cfg.tempo * 1000);
+  } else barra.style.transform = 'scaleX(0)';
+}
+function escolher(el) {
+  if (travado) return;
+  if (el.dataset.pal === atual.pal) {
+    travado = true; clearTimeout(timer);
+    el.classList.add('certa');
+    const seg = (Date.now() - inicioRodada) / 1000;
+    registrar({ achou: true, seg, erros: atual.erros });
+    FonoHist.tentar(atual.pal, atual.erros === 0);
+    if (cfg.producao) pedirProducao(); else setTimeout(proxima, 900);
+  } else {
+    atual.erros++;
+    el.classList.remove('errada'); void el.offsetWidth; el.classList.add('errada');
+  }
+}
+function tempoEsgotado() {
+  travado = true;
+  const certa = [...document.querySelectorAll('.card')].find(c => c.dataset.pal === atual.pal);
+  if (certa) certa.classList.add('revela');
+  registrar({ achou: false, seg: cfg.tempo, erros: atual.erros });
+  FonoHist.tentar(atual.pal, false);
+  if (cfg.producao) pedirProducao('O tempo acabou. Mostre a figura e peça para falar:'); else setTimeout(proxima, 1400);
+}
+$('btnPular').onclick = () => { if (esperandoProd) return proxima(); clearTimeout(timer); travado = true; registrar({ achou: false, seg: null, erros: atual.erros, pulou: true }); FonoHist.tentar(atual.pal, false); proxima(); };
+$('btnParar').onclick = () => { clearTimeout(timer); terminar(); };
+function registrar(r) { resultados.push(Object.assign({ pal: atual.pal, prod: null }, r)); placar(); }
+function placar() {
+  $('pAcertos').textContent = resultados.filter(r => r.achou).length;
+  const p = resultados.filter(r => r.prod !== null);
+  $('pProd').textContent = `${p.filter(r => r.prod).length} / ${p.length}`;
+}
+function pedirProducao(txt) {
+  esperandoProd = true;
+  $('prodTxt').textContent = txt || 'Achou! Agora fale:';
+  $('prodPal').innerHTML = atual.a.m(atual.pal);
+  $('prod').classList.add('ativa');
+  $('prod').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function marcarProd(ok) { if (!esperandoProd) return; resultados[resultados.length - 1].prod = ok; placar(); proxima(); }
+$('prodOk').onclick = () => marcarProd(true);
+$('prodErr').onclick = () => marcarProd(false);
+$('prodOuvir').onclick = () => dizer(atual && atual.pal);
 
-            verificarSessoesAnteriores();
+// ---------- Fim ----------
+function texto() {
+  const n = resultados.length, ach = resultados.filter(r => r.achou), p = resultados.filter(r => r.prod !== null);
+  const pOk = p.filter(r => r.prod).length;
+  const media = ach.length ? (ach.reduce((a, r) => a + r.seg, 0) / ach.length) : null;
+  const sons = ALVOS.filter(a => cfg.alvos.includes(a.id)).map(a => a.nome).join(', ');
+  const partes = [];
+  if (p.length) partes.push(`Produção: ${pOk}/${p.length} palavras corretas (${Math.round(pOk / p.length * 100)}%)` + (p.some(r => !r.prod) ? ` · Com erro: ${p.filter(r => !r.prod).map(r => r.pal).join(', ')}` : ''));
+  partes.push(`Encontrou ${ach.length}/${n} figuras` + (media !== null ? ` · tempo médio ${media.toFixed(1).replace('.', ',')} s` : ''));
+  partes.push(`${cfg.cartas} figuras no tabuleiro` + (cfg.tempo ? `, ${cfg.tempo} s por figura` : ', sem tempo'));
+  partes.push('Sons: ' + sons);
+  return partes.join(' · ');
+}
+function terminar() {
+  clearTimeout(timer);
+  $('jogo').style.display = 'none'; $('fim').style.display = 'block';
+  if (!resultados.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p>Nenhuma figura foi jogada.</p>'; return; }
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto());
+  $('resultado').innerHTML = `<h2>🎉 Fim da partida!</h2><div class="lista">${resultados.map(r => `<span class="${r.prod === false ? 'err' : r.achou ? (r.erros ? 'meio' : 'ok') : 'err'}">${r.achou ? (r.erros ? '🟡' : '✅') : '⏰'} ${r.pal}${r.achou ? ' · ' + r.seg.toFixed(1).replace('.', ',') + ' s' : ''}${r.prod === true ? ' · 🗣️✓' : r.prod === false ? ' · 🗣️✗' : ''}</span>`).join('')}</div>
+    <p style="font-size:13px;color:#6E6884;margin:8px 0 0">✅ achou de primeira · 🟡 achou depois de errar · ⏰ não achou · 🗣️ produção</p>${salvo}`;
+  dizer('Muito bem!');
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').style.display = 'none'; $('config').style.display = 'block'; };
+$('btnIniciar').onclick = iniciar;
 
-            acertos = 0;
-            rodadaAtual = 0;
-            document.getElementById("contadorAcertos").innerText = acertos;
-            document.getElementById("areaJogo").style.display = "block";
-
-            proximaRodada();
-        }
-
-        function proximaRodada() {
-            clearInterval(timer);
-            rodadaAtual++;
-
-            if (rodadaAtual > totalRodadas) {
-                finalizarSessao();
-                return;
-            }
-
-            document.getElementById("numeroRodada").innerText = rodadaAtual;
-            tempoRestante = 10;
-            document.getElementById("cronometro").innerText = tempoRestante;
-
-            figuraAtual = bancoFiguras[Math.floor(Math.random() * bancoFiguras.length)];
-            document.getElementById("figuraAlvo").innerText = figuraAtual.emoji;
-            document.getElementById("nomeFiguraAlvo").innerText = figuraAtual.nome;
-
-            let opcoes = [...bancoFiguras].sort(() => 0.5 - Math.random()).slice(0, 7);
-            if (!opcoes.some(item => item.nome === figuraAtual.nome)) {
-                opcoes[0] = figuraAtual;
-            }
-            opcoes.sort(() => 0.5 - Math.random());
-
-            let tabuleiro = document.getElementById("tabuleiro");
-            tabuleiro.innerHTML = "";
-
-            opcoes.forEach(item => {
-                let card = document.createElement("div");
-                card.className = "card-figura";
-                card.innerText = item.emoji;
-                card.onclick = () => verificarEscolha(item);
-                tabuleiro.appendChild(card);
-            });
-
-            timer = setInterval(() => {
-                tempoRestante--;
-                document.getElementById("cronometro").innerText = tempoRestante;
-
-                if (tempoRestante <= 0) {
-                    clearInterval(timer);
-                    alert("⏰ O tempo acabou para essa figura!");
-                    proximaRodada();
-                }
-            }, 1000);
-        }
-
-        function verificarEscolha(itemSelecionado) {
-            clearInterval(timer);
-
-            if (itemSelecionado.nome === figuraAtual.nome) {
-                acertos++;
-                document.getElementById("contadorAcertos").innerText = acertos;
-                alert("✨ Muito bem! Você nomeou: " + figuraAtual.nome);
-            } else {
-                alert("❌ Ops! Essa não era a figura certa.");
-            }
-
-            proximaRodada();
-        }
-
-        function finalizarSessao() {
-            clearInterval(timer);
-            let nome = document.getElementById("pacienteJogo").value.trim();
-            let chave = "historico_" + nome.toLowerCase();
-
-            let historicoGeral = JSON.parse(localStorage.getItem(chave)) || [];
-
-            historicoGeral.push({
-                sessao: numeroProximaSessao,
-                jogo: nomeDoJogoAtual,
-                pontuacao: acertos + " de " + totalRodadas,
-                data: new Date().toLocaleDateString("pt-BR")
-            });
-
-            localStorage.setItem(chave, JSON.stringify(historicoGeral));
-
-            alert("🎉 Fim de jogo!\n\nPaciente: " + nome + "\nHabilidade: " + nomeDoJogoAtual + "\nSessão: Nº " + numeroProximaSessao + "\nPontuação Final: " + acertos + " acertos em 10 rodadas.");
-            
-            verificarSessoesAnteriores();
-            document.getElementById("areaJogo").style.display = "none";
-        }
-    </script>
-
+montarAlvos(); avisar();
+</script>
 </body>
-
 </html>
