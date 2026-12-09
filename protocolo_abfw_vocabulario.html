@@ -2,133 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>ABFW Vocabulário - Protocolo de Respostas - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { 
-            max-width: 1000px; 
-            margin: 30px auto; 
-            background: #FFFFFF; 
-            padding: 40px; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
-            font-family: 'Helvetica Neue', Arial, sans-serif; 
-            color: #4A4063; 
-        }
-        .cabecalho-doc { 
-            border-bottom: 1.5px solid #B0C1DD; 
-            padding-bottom: 12px; 
-            margin-bottom: 15px; 
-            text-align: center;
-        }
-        .legenda-siglas {
-            background-color: #FAF6FB;
-            border: 1px solid #B0C5DD;
-            padding: 10px 15px;
-            border-radius: 6px;
-            margin-bottom: 15px;
-            font-size: 11.5px;
-            color: #3D4E66;
-            line-height: 1.5;
-        }
-        .legenda-siglas strong {
-            color: #4A4063;
-        }
-        .tabela-info { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-bottom: 15px; 
-            font-size: 13px; 
-        }
-        .tabela-info th, .tabela-info td { 
-            border: 1px solid #B0C1DD; 
-            padding: 6px 10px; 
-            text-align: left; 
-        }
-        .tabela-info th { 
-            background-color: #FAF6FB; 
-            color: #4A4063; 
-        }
-        .tabela-info input { 
-            width: 100%; 
-            border: none; 
-            background: transparent; 
-            font-family: inherit; 
-            font-size: 13px; 
-            outline: none; 
-        }
-        .painel-resumo {
-            background-color: #F6F1CB;
-            border: 1px solid #E9D3A5;
-            padding: 10px 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-size: 13.5px;
-            font-weight: bold;
-            color: #7A6450;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .secao-titulo { 
-            background-color: #DFE8F3; 
-            color: #4A4063; 
-            padding: 6px 10px; 
-            font-size: 13px; 
-            font-weight: bold; 
-            text-transform: uppercase; 
-            border: 1px solid #B0C1DD; 
-            margin-top: 20px; 
-            margin-bottom: -1px; 
-        }
-        .tabela-vocab { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-bottom: 15px; 
-            font-size: 12px; 
-        }
-        .tabela-vocab th, .tabela-vocab td { 
-            border: 1px solid #B0C5DD; 
-            padding: 5px 8px; 
-            text-align: left; 
-        }
-        .tabela-vocab th { 
-            background-color: #FAF6FB; 
-            color: #3D4E66; 
-            text-align: center; 
-        }
-        .tabela-vocab input { 
-            width: 100%; 
-            border: none; 
-            background: transparent; 
-            font-family: inherit; 
-            font-size: 12px; 
-            outline: none; 
-            text-align: center;
-        }
-        .grid-duplo {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        @media (max-width: 800px) {
-            .grid-duplo { grid-template-columns: 1fr; }
-        }
-        .status-salvamento {
-            font-size: 12px;
-            color: #297A47;
-            font-weight: 600;
-            background: #DFF9E8;
-            padding: 4px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        @media print { 
-            .no-print { display: none !important; } 
-            body { background: #FFFFFF !important; padding: 0 !important; } 
-            .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 10px !important; } 
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ABFW – Vocabulário - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -138,306 +14,77 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
-    <script src="paciente_atual.js"></script>
     <script src="fichas.js"></script>
+    <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 1000px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
-        <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
-    </div>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+const CATS = [["Vestuário", ["bota", "casaco", "vestido", "boné", "calça", "pijama", "camisa", "tênis", "sapato", "bolsa"]], ["Animais", ["passarinho", "coruja", "gato", "pintinho", "vaca", "cachorro", "pato", "galinha", "cavalo", "porco", "galo", "urso", "elefante", "leão", "coelho"]], ["Móveis e Utensílios", ["cama", "cadeira", "cômoda", "ferro de passar", "tábua de passar", "abajur", "geladeira", "sofá", "fogão", "mesa", "telefone", "privada", "pia", "xícara", "garfo", "copo", "faca", "frigideira", "panela", "prato", "colher", "pente", "pasta de dente", "toalha"]], ["Profissões", ["barbeiro", "dentista", "médico", "fazendeiro", "bombeiro", "carteiro", "enfermeira", "guarda", "professora", "palhaço"]], ["Alimentos", ["queijo", "ovo", "carne", "salada", "sanduíche", "sopa", "macarrão", "verdura", "pipoca", "maçã", "banana", "cenoura", "cebola", "abacaxi", "melancia"]], ["Meios de Transporte", ["barco", "navio", "viatura", "carro", "helicóptero", "avião", "foguete", "caminhão", "bicicleta", "ônibus", "trem"]], ["Locais", ["montanha", "igreja", "sala de aula", "rua", "prédio", "cidade", "estátua", "estádio", "loja", "jardim", "floresta", "rio"]], ["Formas e Cores", ["preto", "azul", "vermelho", "verde", "amarelo", "marrom", "quadrado", "círculo", "triângulo", "rectângulo"]], ["Brinquedos e Instrumentos Musicais", ["casinha", "tambor", "violão", "corda", "piano", "robô", "gangorra", "patins", "escorregador", "balança", "apito"]]];
 
-    <div class="pagina-doc">
-        <div class="cabecalho-doc">
-            <div style="font-size: 11px; font-weight: bold; color: #6E6884;">ABFW – TESTE DE LINGUAGEM INFANTIL (NAS ÁREAS DE FONOLOGIA, VOCABULÁRIO, FLUÊNCIA E PRAGMÁTICA)</div>
-            <div style="font-size: 16px; font-weight: bold; color: #4A4063; margin-top: 4px;">CAPÍTULO 2 - VOCABULÁRIO (Débora Maria Befi-Lopes)</div>
-            <div style="font-size: 13px; font-weight: bold; color: #293E7A; margin-top: 2px;">ANEXO 1 — Protocolo de Registro de Respostas</div>
-        </div>
-
-        <!-- LEGENDA DE ORIENTAÇÃO DAS SIGLAS -->
-        <div class="legenda-siglas no-print">
-            <strong>💡 Guia de Orientação para Aplicação:</strong><br>
-            • <strong>DVU:</strong> Designação Verbal Usual &nbsp;|&nbsp; 
-            • <strong>ND:</strong> Não Designação &nbsp;|&nbsp; 
-            • <strong>PS:</strong> Processo de Substituição &nbsp;|&nbsp; 
-            • <strong>Tipologia:</strong> Classificação do tipo de substituição.
-        </div>
-
-        <!-- IDENTIFICAÇÃO -->
-        <table class="tabela-info">
-            <tr>
-                <td style="width: 45%;"><strong>Nome:</strong> <input type="text" id="abfw_nome" class="salvavel" placeholder="Nome completo..."></td>
-                <td style="width: 25%;"><strong>Data de Nasc.:</strong> <input type="text" id="abfw_nasc" class="salvavel" placeholder="DD/MM/AAAA"></td>
-                <td style="width: 12%;"><strong>Idade:</strong> <input type="text" id="abfw_idade" class="salvavel" placeholder="Anos/Meses"></td>
-                <td style="width: 18%;"><strong>Data Avaliação:</strong> <input type="text" id="abfw_data" class="salvavel"></td>
-            </tr>
-        </table>
-
-        <!-- PAINEL DE SOMA AUTOMÁTICA (EXCLUINDO ND) -->
-        <div class="painel-resumo">
-            <span>📊 Total de Figuras Nomeadas / Respondidas (Excluindo ND):</span>
-            <span id="contadorFiguras" style="font-size: 16px; background: #F6E8CB; color: #4A4063; padding: 2px 10px; border-radius: 4px;">0 / 105</span>
-        </div>
-
-        <!-- DUAS COLUNAS DE CATEGORIAS -->
-        <div class="grid-duplo">
-            <div>
-                <!-- VESTUÁRIO -->
-                <div class="secao-titulo">Vestuário</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>bota</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>casaco</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>vestido</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>boné</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>calça</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pijama</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>camisa</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>tênis</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>sapato</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>bolsa</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- ANIMAIS -->
-                <div class="secao-titulo">Animais</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>passarinho</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>coruja</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>gato</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pintinho</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>vaca</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cachorro</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pato</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>galinha</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cavalo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>porco</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>galo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>urso</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>elefante</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>leão</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>coelho</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- MÓVEIS E UTENSÍLIOS -->
-                <div class="secao-titulo">Móveis e Utensílios</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>cama</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cadeira</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cômoda</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>ferro de passar</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>tábua de passar</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>abajur</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>geladeira</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>sofá</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>fogão</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>mesa</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>telefone</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>privada</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pia</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>xícara</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>garfo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>copo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>faca</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>frigideira</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>panela</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>prato</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>colher</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pente</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pasta de dente</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>toalha</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- PROFISSÕES -->
-                <div class="secao-titulo">Profissões</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>barbeiro</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>dentista</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>médico</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>fazendeiro</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>bombeiro</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>carteiro</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>enfermeira</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>guarda</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>professora</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>palhaço</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-            </div>
-
-            <div>
-                <!-- ALIMENTOS -->
-                <div class="secao-titulo">Alimentos</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>queijo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>ovo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>carne</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>salada</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>sanduíche</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>sopa</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>macarrão</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>verdura</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>pipoca</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>maçã</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>banana</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cenoura</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cebola</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>abacaxi</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>melancia</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- MEIOS DE TRANSPORTE -->
-                <div class="secao-titulo">Meios de Transporte</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>barco</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>navio</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>viatura</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>carro</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>helicóptero</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>avião</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>foguete</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>caminhão</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>bicicleta</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>ônibus</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>trem</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- LOCAIS -->
-                <div class="secao-titulo">Locais</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>montanha</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>igreja</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>sala de aula</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>rua</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>prédio</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>cidade</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>estátua</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>estádio</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>loja</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>jardim</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>floresta</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>rio</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- FORMAS E CORES -->
-                <div class="secao-titulo">Formas e Cores</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>preto</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>azul</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>vermelho</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>verde</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>amarelo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>marrom</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>quadrado</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>círculo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>triângulo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>rectângulo</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-
-                <!-- BRINQUEDOS E INSTRUMENTOS MUSICAIS -->
-                <div class="secao-titulo">Brinquedos e Instrumentos Musicais</div>
-                <table class="tabela-vocab">
-                    <tr><th>Item</th><th style="width: 45px;" title="Designação Verbal Usual">DVU</th><th style="width: 45px;" title="Não Designação">ND</th><th style="width: 45px;" title="Processo de Substituição">PS</th><th title="Classificação do tipo de substituição">Tipologia</th></tr>
-                    <tr><td>casinha</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>tambor</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>violão</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>corda</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>piano</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>robô</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>gangorra</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>patins</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>escorregador</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>balança</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                    <tr><td>apito</td><td><input type="text" class="salvavel calc-dvu"></td><td><input type="text" class="salvavel calc-nd"></td><td><input type="text" class="salvavel calc-ps"></td><td><input type="text" class="salvavel"></td></tr>
-                </table>
-            </div>
-        </div>
-
-        <!-- BOTÕES DE AÇÃO -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button onclick="limparFormulario()" style="background:#FAE6E6; color:#7A2929; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar Ficha</button>
-            <button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
-        </div>
-    </div>
-
-    <script>
-        if(!document.getElementById('abfw_data').value) {
-            document.getElementById('abfw_data').value = new Date().toLocaleDateString('pt-BR');
-        }
-
-        const CHAVE_STORAGE = FonoFicha.chave({ base: "ficha_abfw_vocabulario_dados_v4", campoNome: "abfw_nome" });
-
-        function calcularTotalFiguras() {
-            const tabelas = document.querySelectorAll('.tabela-vocab');
-            let totalValidas = 0;
-            let totalLinhas = 0;
-
-            tabelas.forEach(tabela => {
-                const linhas = tabela.querySelectorAll('tr');
-                for (let i = 1; i < linhas.length; i++) {
-                    totalLinhas++;
-                    const inputDvu = linhas[i].querySelector('.calc-dvu');
-                    const inputPs = linhas[i].querySelector('.calc-ps');
-                    
-                    // Conta como acerto/nomeação apenas se preencheu DVU ou PS (excluindo ND)
-                    const temDvu = inputDvu && inputDvu.value.trim() !== '';
-                    const temPs = inputPs && inputPs.value.trim() !== '';
-
-                    if (temDvu || temPs) {
-                        totalValidas++;
-                    }
-                }
-            });
-
-            document.getElementById('contadorFiguras').innerText = `${totalValidas} / ${totalLinhas}`;
-        }
-
-        document.querySelectorAll('.salvavel').forEach(el => {
-            el.addEventListener('input', () => { 
-                salvarDados(); 
-                calcularTotalFiguras();
-            });
-        });
-
-        function salvarDados() {
-            const inputs = document.querySelectorAll('.salvavel');
-            const dados = {};
-            inputs.forEach((el, index) => {
-                dados['input_' + index] = el.value;
-            });
-            localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
-            
-            const status = document.getElementById('statusAutoSave');
-            status.innerText = "💾 Salvo automaticamente";
-            setTimeout(() => { status.innerText = "💾 Salvamento automático ativo"; }, 2000);
-        }
-
-        function carregarDados() {
-            const salvos = localStorage.getItem(CHAVE_STORAGE);
-            if (!salvos) return;
-            const dados = JSON.parse(salvos);
-            const inputs = document.querySelectorAll('.salvavel');
-            inputs.forEach((el, index) => {
-                if (dados['input_' + index] !== undefined) {
-                    el.value = dados['input_' + index];
-                }
-            });
-            calcularTotalFiguras();
-        }
-
-        function limparFormulario() {
-            if (confirm("Deseja realmente limpar todos os dados preenchidos deste protocolo ABFW?")) {
-                localStorage.removeItem(CHAVE_STORAGE);
-                location.reload();
-            }
-        }
-
-        window.onload = carregarDados;
-    </script>
+// Tipos de processo de substituição (ABFW – Vocabulário, Befi-Lopes)
+const TIPOS = ['Hiperônimo', 'Co-hipônimo', 'Hipônimo', 'Parassinônimo', 'Atributo semântico', 'Designação de função', 'Atributo de co-hipônimo', 'Valorização do estímulo visual', 'Onomatopeia', 'Paráfrase cultural', 'Paráfrase afetiva', 'Mudança de categoria gramatical', 'Neologismo', 'Vocábulo foneticamente expressivo', 'Gesto / não verbal'];
+const pct = (a, t) => t ? Math.round(a / t * 100) + '%' : '–';
+function contar(d, ci) {
+  const r = { DVU: 0, ND: 0, PS: 0, t: CATS[ci][1].length, resp: 0 };
+  CATS[ci][1].forEach((_, i) => { const v = d['c' + ci + '_' + i]; if (r[v] !== undefined) { r[v]++; r.resp++; } });
+  return r;
+}
+const fmt = r => r.resp ? `DVU ${r.DVU} (${pct(r.DVU, r.t)}) · ND ${r.ND} (${pct(r.ND, r.t)}) · PS ${r.PS} (${pct(r.PS, r.t)}) · ${r.resp}/${r.t} respondidas` : '';
+function total(d) { const r = { DVU: 0, ND: 0, PS: 0, t: 0, resp: 0 }; CATS.forEach((_, ci) => { const x = contar(d, ci); for (const k in r) r[k] += x[k]; }); return r; }
+const CORES = ['var(--azul)', 'var(--menta)', 'var(--amarelo)', 'var(--rosa)', 'var(--salvia)', 'var(--pessego)'];
+FonoToque.montar({
+  base: 'ficha_abfw_vocabulario_dados_v4', campoNome: 'abfw_nome', voltar: 'avaliacoes.html',
+  titulo: 'ABFW – Vocabulário', subtitulo: 'Teste de Linguagem Infantil ABFW · Capítulo 2 – Vocabulário (Befi-Lopes) · Protocolo de registro',
+  historico: { titulo: 'ABFW Vocabulário', resumo: d => { const r = total(d); return r.resp ? `DVU ${pct(r.DVU, r.t)} · ND ${pct(r.ND, r.t)} · PS ${pct(r.PS, r.t)} (${r.resp}/${r.t} figuras)` : ''; } },
+  // ficha antiga: inputs em ordem (4 de identificação + DVU, ND, PS, tipologia por figura)
+  converter: d => {
+    if (!d || d._toque || d.input_0 === undefined) return null;
+    const out = { abfw_nome: d.input_0 || '', abfw_nasc: d.input_1 || '', abfw_idade: d.input_2 || '', abfw_data: d.input_3 || '' };
+    const leg = []; let n = 4;
+    CATS.forEach(([cat, palavras], ci) => palavras.forEach((p, i) => {
+      const dvu = (d['input_' + n] || '').trim(), nd = (d['input_' + (n + 1)] || '').trim(), ps = (d['input_' + (n + 2)] || '').trim(), tip = (d['input_' + (n + 3)] || '').trim();
+      n += 4;
+      const id = 'c' + ci + '_' + i;
+      if (dvu) out[id] = 'DVU'; else if (nd) out[id] = 'ND'; else if (ps) out[id] = 'PS';
+      const anot = [dvu && dvu.length > 1 ? 'DVU: ' + dvu : '', ps && ps.length > 1 ? 'PS: ' + ps : '', tip].filter(Boolean).join(' · ');
+      if (tip) { const t = TIPOS.find(x => x.toLowerCase().startsWith(tip.toLowerCase().slice(0, 5))); if (t) out[id + '_tipo'] = t; }
+      if (anot) leg.push(`${p}: ${anot}`);
+    }));
+    return { dados: out, legado: leg.length ? 'Anotações por figura\n' + leg.join('\n') : '' };
+  },
+  secoes: [
+    { t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+      { id: 'abfw_nome', rot: 'Nome', auto: 'nome' },
+      { id: 'abfw_nasc', rot: 'Data de nascimento', auto: 'nasc' },
+      { id: 'abfw_idade', rot: 'Idade', auto: 'idade' },
+      { id: 'abfw_data', rot: 'Data da avaliação', auto: 'hoje' }
+    ]},
+    { t: 'Como marcar', semResumo: true, cor: '#F3ECF8', itens: [
+      { sub: 'DVU = Designação Verbal Usual · ND = Não Designação · PS = Processo de Substituição. Ao marcar PS, aparece a lista para escolher o tipo de substituição.' }
+    ]},
+    ...CATS.map(([cat, palavras], ci) => ({ t: cat, cor: CORES[ci % CORES.length], itens: [
+      { id: 'c' + ci, rot: '', tipo: 'grade', linhas: palavras, ops: ['DVU', 'ND', 'PS'], compacta: true, extra: { quando: 'PS', ops: TIPOS } },
+      { id: 'res' + ci, rot: 'Resultado da categoria', tipo: 'calc', f: d => fmt(contar(d, ci)) }
+    ]})),
+    { t: 'Resultado geral', cor: 'var(--lilas)', itens: [
+      { id: 'res_total', rot: 'Todas as categorias', tipo: 'calc', f: d => fmt(total(d)) },
+      { id: 'tipos_usados', rot: 'Processos de substituição usados', tipo: 'calc', f: d => { const c = {}; Object.keys(d).filter(k => /_tipo$/.test(k) && d[k] && d[k.replace(/_tipo$/, '')] === 'PS').forEach(k => d[k].split('; ').forEach(t => c[t] = (c[t] || 0) + 1)); return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} (${n})`).join(', '); } },
+      { id: 'observacoes', rot: 'Observações', tipo: 'longo' }
+    ]}
+  ]
+});
+</script>
 </body>
 </html>

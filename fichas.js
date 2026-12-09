@@ -70,7 +70,7 @@ window.FonoFicha = (function () {
         ? `<div style="margin-top:8px;font-size:14px">Existe uma <strong>ficha avulsa</strong> (preenchida sem paciente). <button type="button" id="fichaVincular" style="padding:5px 10px;border:1px solid #CBB3E6;border-radius:8px;background:#FFFFFF;color:#4A4063;cursor:pointer;font-weight:700">Trazer a ficha avulsa para ${esc(paciente)}</button></div>`
         : ''}
       ${salvas.length
-        ? `<div style="margin-top:8px;font-size:13px">Fichas salvas: ${salvas.map(n => `<a href="${esc(ir(n))}" style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;background:${n.toLowerCase() === paciente.toLowerCase() ? '#581C23;color:#4A4063' : '#CDD98D;color:#4A4063'};text-decoration:none">${esc(n)}</a>`).join('')}</div>`
+        ? `<div style="margin-top:8px;font-size:13px">Fichas salvas: ${salvas.map(n => `<a href="${esc(ir(n))}" style="display:inline-block;margin:2px 4px 2px 0;padding:3px 10px;border-radius:999px;background:${n.toLowerCase() === paciente.toLowerCase() ? '#C9AEE6;color:#4A4063;font-weight:700' : '#E8D5F5;color:#4A4063'};text-decoration:none">${esc(n)}</a>`).join('')}</div>`
         : ''}`;
     document.body.insertBefore(barra, document.body.firstChild);
 

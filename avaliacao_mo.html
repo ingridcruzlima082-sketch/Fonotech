@@ -2,20 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Motricidade Orofacial - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { max-width: 850px; margin: 30px auto; background: #FFFFFF; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #4A4063; }
-        .cabecalho { border-bottom: 1.5px solid #B0C1DD; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; }
-        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
-        .tabela-info th, .tabela-info td { border: 1px solid #B0C5DD; padding: 8px 12px; text-align: left; }
-        .tabela-info th { background-color: #FAF6FB; color: #3D4E66; width: 28%; }
-        .tabela-info input { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; }
-        .secao-titulo { background-color: #FAF6FB; color: #293E7A; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border-left: 4px solid #A5B7E9; border: 1px solid #B0C4DD; margin-top: 20px; margin-bottom: 8px; }
-        .secao-texto { border: none; padding: 8px 4px; min-height: 80px; font-size: 13.5px; line-height: 1.6; outline: none; color: #4A4063; }
-        .secao-texto:focus { background-color: #FAF6FB; }
-        @media print { .no-print { display: none !important; } body { background: #FFFFFF !important; padding: 0 !important; } .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avaliação de Motricidade Orofacial - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -27,30 +16,67 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="fichas.js"></script>
     <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto;"><a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar</button></a></div>
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>PROTOCOLO CLÍNICO</strong><br><span style="font-size:12px; color:#6E6884;">Avaliação de Motricidade Orofacial e Funções Estomatognáticas</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-        <table class="tabela-info">
-            <tr><th>PACIENTE:</th><td><input type="text" placeholder="Nome completo..."></td></tr>
-            <tr><th>DATA:</th><td><input type="text" id="dataAtual"></td></tr>
-            <tr><th>POSTURA:</th><td><input type="text" value="Habitual de lábios, língua e mandíbula"></td></tr>
-        </table>
-        <div class="secao-titulo">1. Análise de Estruturas Estomatognáticas (Lábios, Língua, Bochechas e Oclusão)</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Simetria facial, tônus muscular, tipo de oclusão dentária e frênulo lingual/labial...</div>
-        <div class="secao-titulo">2. Avaliação das Funções Orofaciais (Respiração, Deglutição e Mastigação)</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Modo respiratório predominante, padrão mastigatório (lateral/bilateral) e deglutição (participação de musculatura acessória)...</div>
-        <div class="secao-titulo">3. Mobilidade e Tonicidade</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Amplitude de movimento dos órgãos fonoarticulatórios...</div>
-        <div class="secao-titulo">4. Conclusão e Conduta Miofuncional</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Diretrizes de intervenção miofuncional orofacial...</div>
-        <div style="text-align: right; margin-top: 35px;" class="no-print"><button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button></div>
-    </div>
-    <script>document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');</script>
-    <script src="avaliacao_salvar.js"></script>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+FonoToque.montar({
+    base: 'ficha_avaliacao_mo', campoNome: 'nome', voltar: 'avaliacoes.html',
+    titulo: 'Avaliação de Motricidade Orofacial', subtitulo: 'Estruturas, funções e hábitos orofaciais',
+    converter: FonoToque.converterAvaliacao(['1. Avaliação Estrutural', '2. Avaliação das Funções', '3. Hábitos', '4. Conclusão e Conduta'], '', 'Postura'),
+    conclusao: 'conclusao',
+    historico: { titulo: 'Avaliação de Motricidade Orofacial', resumo: d => [d.hipotese && 'Hipótese: ' + d.hipotese.replace(/; /g, ', '), d.gravidade && 'Grau: ' + d.gravidade, d.conduta && 'Conduta: ' + d.conduta.replace(/; /g, ', ')].filter(Boolean).join(' · ') },
+    secoes: [
+      IDENT([{ id: 'queixa', rot: 'Queixa', auto: 'queixa' }]),
+      { t: '1. Postura habitual', cor: 'var(--azul)', itens: [
+        { id: 'pos_labios', rot: 'Lábios', tipo: 'unica', ops: ['Fechados', 'Entreabertos', 'Abertos'] },
+        { id: 'pos_lingua', rot: 'Língua', tipo: 'unica', ops: ['Na papila', 'No assoalho da boca', 'Entre os dentes', 'Não visível'] },
+        { id: 'pos_mandibula', rot: 'Mandíbula', tipo: 'unica', ops: ['Adequada', 'Abaixada', 'Desviada'] },
+        { id: 'face', rot: 'Face', tipo: 'multi', ops: ['Simétrica', 'Assimétrica', 'Terço inferior aumentado', 'Olheiras', 'Lábio inferior evertido'] }
+      ]},
+      { t: '2. Tônus e mobilidade', cor: 'var(--menta)', itens: [
+        { id: 'tonus', rot: 'Tônus', tipo: 'grade', linhas: ['Lábios', 'Língua', 'Bochechas', 'Mentual'], ops: ['Adequado', 'Diminuído', 'Aumentado'] },
+        { id: 'mobilidade', rot: 'Mobilidade', tipo: 'grade', linhas: ['Lábios', 'Língua', 'Bochechas', 'Mandíbula', 'Palato mole'], ops: ['Adequada', 'Reduzida', 'Imprecisa'] },
+        { id: 'frenulo', rot: 'Frênulo da língua', tipo: 'unica', outro: 'Detalhes (protocolo, escore)…', ops: ['Adequado', 'Alterado', 'Duvidoso'] }
+      ]},
+      { t: '3. Oclusão e dentição', cor: 'var(--amarelo)', itens: [
+        { id: 'denticao', rot: 'Dentição', tipo: 'unica', ops: ['Decídua', 'Mista', 'Permanente', 'Usa prótese'] },
+        { id: 'angle', rot: 'Classificação de Angle', tipo: 'unica', ops: ['Classe I', 'Classe II', 'Classe III'] },
+        { id: 'mordida', rot: 'Alterações de mordida', tipo: 'multi', ops: ['Nenhuma', 'Mordida aberta anterior', 'Mordida aberta lateral', 'Mordida cruzada', 'Sobremordida', 'Sobressaliência'] },
+        { id: 'palato', rot: 'Palato duro', tipo: 'unica', ops: ['Adequado', 'Estreito / profundo'] },
+        { id: 'aparelho', rot: 'Aparelho ortodôntico', tipo: 'unica', ops: ['Não usa', 'Fixo', 'Móvel'] }
+      ]},
+      { t: '4. Funções', cor: 'var(--rosa)', itens: [
+        { id: 'respiracao', rot: 'Respiração', tipo: 'unica', ops: ['Nasal', 'Oral', 'Mista'] },
+        { id: 'mastigacao', rot: 'Mastigação', tipo: 'multi', outro: true, ops: ['Bilateral alternada', 'Unilateral preferencial', 'Unilateral crônica', 'Lábios abertos', 'Ruído', 'Movimentos verticais', 'Lenta', 'Rápida'] },
+        { id: 'degluticao', rot: 'Deglutição', tipo: 'multi', outro: true, ops: ['Adequada', 'Interposição de língua', 'Contração do mentual', 'Movimento de cabeça', 'Ruído', 'Resíduos', 'Escape de alimento'] },
+        { id: 'fala', rot: 'Fala', tipo: 'multi', outro: true, ops: ['Adequada', 'Ceceio anterior', 'Ceceio lateral', 'Imprecisão articulatória', 'Excesso de saliva', 'Abertura de boca reduzida'] }
+      ]},
+      { t: '5. Hábitos orais', cor: 'var(--salvia)', itens: [
+        { id: 'habitos', rot: 'Hábitos', tipo: 'multi', outro: true, ops: ['Nenhum', 'Chupeta', 'Mamadeira', 'Sucção digital', 'Onicofagia', 'Morder objetos', 'Morder lábios ou bochechas', 'Bruxismo', 'Apoio de mão no rosto'] }
+      ]},
+      { t: 'Hipótese diagnóstica', cor: 'var(--azul)', itens: [
+        { id: 'hipotese', rot: 'Hipótese diagnóstica', tipo: 'multi', outro: true, ops: ['Motricidade orofacial adequada', 'Alteração miofuncional orofacial', 'Respiração oral', 'Deglutição atípica', 'Alteração da mastigação', 'Alteração do frênulo lingual', 'Distorção na fala de origem miofuncional'] },
+        { id: 'gravidade', rot: 'Grau', tipo: 'unica', ops: ['Leve', 'Moderado', 'Grave'] }
+      ]},
+      { t: 'Conclusão e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
+        { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Terapia miofuncional', 'Orientação familiar', 'Otorrinolaringologista', 'Ortodontista', 'Odontopediatra', 'Avaliação do frênulo (protocolo)', 'Remoção de hábitos orais'] },
+        { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', '3x por semana', 'Quinzenal', 'Reavaliação em 3 meses', 'Reavaliação em 6 meses'] },
+        { id: 'conclusao', rot: 'Conclusão (texto)', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir do que foi marcado, e ajuste se quiser.' }
+      ]}
+    ]
+});
+</script>
 </body>
 </html>

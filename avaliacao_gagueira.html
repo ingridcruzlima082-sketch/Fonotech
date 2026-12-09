@@ -2,20 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Avaliação de Fluência e Gagueira - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { max-width: 850px; margin: 30px auto; background: #FFFFFF; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #4A4063; }
-        .cabecalho { border-bottom: 1.5px solid #B0C1DD; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; }
-        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
-        .tabela-info th, .tabela-info td { border: 1px solid #B0C5DD; padding: 8px 12px; text-align: left; }
-        .tabela-info th { background-color: #FAF6FB; color: #3D4E66; width: 28%; }
-        .tabela-info input { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; }
-        .secao-titulo { background-color: #FAF6FB; color: #293E7A; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border-left: 4px solid #A5B7E9; border: 1px solid #B0C4DD; margin-top: 20px; margin-bottom: 8px; }
-        .secao-texto { border: none; padding: 8px 4px; min-height: 80px; font-size: 13.5px; line-height: 1.6; outline: none; color: #4A4063; }
-        .secao-texto:focus { background-color: #FAF6FB; }
-        @media print { .no-print { display: none !important; } body { background: #FFFFFF !important; padding: 0 !important; } .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -27,30 +16,66 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="fichas.js"></script>
     <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto;"><a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar</button></a></div>
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>PROTOCOLO CLÍNICO</strong><br><span style="font-size:12px; color:#6E6884;">Avaliação de Fluência e Disfluências de Fala</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-        <table class="tabela-info">
-            <tr><th>PACIENTE:</th><td><input type="text" placeholder="Nome completo..."></td></tr>
-            <tr><th>DATA:</th><td><input type="text" id="dataAtual"></td></tr>
-            <tr><th>MÉTODO:</th><td><input type="text" value="Análise de amostra de fala gravada (SSI-4 / ABrate)"></td></tr>
-        </table>
-        <div class="secao-titulo">1. Caracterização das Disfluências Típicas e Atípicas</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Registro de repetições de sílabas/sons, prolongamentos, bloqueios, pausas e revisões...</div>
-        <div class="secao-titulo">2. Grau de Severidade e Comportamentos Associados</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Tensão muscular facial, movimentos associados, evitação de palavras e situações comunicativas...</div>
-        <div class="secao-titulo">3. Impacto Comunicativo e Emocional</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Conscientização do sujeito, reações de familiares e repercussão psicossocial...</div>
-        <div class="secao-titulo">4. Conclusão e Conduta Terapêutica em Fluência</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Diretrizes de reabilitação e treino de controle de fluxo aéreo e prolongamento...</div>
-        <div style="text-align: right; margin-top: 35px;" class="no-print"><button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button></div>
-    </div>
-    <script>document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');</script>
-    <script src="avaliacao_salvar.js"></script>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+FonoToque.montar({
+    base: 'ficha_avaliacao_gagueira', campoNome: 'nome', voltar: 'avaliacoes.html',
+    titulo: 'Avaliação de Fluência e Gagueira', subtitulo: 'Análise da fluência da fala',
+    converter: FonoToque.converterAvaliacao(['1. Anamnese e Histórico', '2. Análise da Fluência', '3. Aspectos Físicos e Emocionais', '4. Conclusão e Conduta'], '', 'Método'),
+    conclusao: 'conclusao',
+    historico: { titulo: 'Avaliação de Fluência e Gagueira', resumo: d => [d.hipotese && 'Hipótese: ' + d.hipotese.replace(/; /g, ', '), d.gravidade && 'Grau: ' + d.gravidade, d.conduta && 'Conduta: ' + d.conduta.replace(/; /g, ', ')].filter(Boolean).join(' · ') },
+    secoes: [
+      IDENT([{ id: 'amostras', rot: 'Amostras de fala', tipo: 'multi', ops: ['Fala espontânea', 'Conversa', 'Descrição de figura', 'Narrativa', 'Leitura', 'Monólogo'] }]),
+      { t: '1. Tipologia das disfluências', cor: 'var(--azul)', itens: [
+        { id: 'comuns', rot: 'Disfluências comuns', tipo: 'multi', ops: ['Hesitação', 'Interjeição', 'Revisão', 'Palavra não terminada', 'Repetição de palavra', 'Repetição de segmento', 'Repetição de frase'] },
+        { id: 'gagas', rot: 'Disfluências típicas da gagueira', tipo: 'multi', ops: ['Repetição de parte da palavra', 'Repetição de som', 'Repetição de palavra monossilábica', 'Prolongamento', 'Bloqueio', 'Pausa', 'Intrusão de som ou segmento'] }
+      ]},
+      { t: '2. Frequência e velocidade', cor: 'var(--menta)', itens: [
+        { id: 'silabas_total', rot: 'Sílabas da amostra', tipo: 'medida', un: 'sílabas', dica: 'o ideal é 200' },
+        { id: 'silabas_gag', rot: 'Sílabas com disfluências típicas da gagueira', tipo: 'medida', un: 'sílabas' },
+        { id: 'disfl_total', rot: 'Total de disfluências (comuns + gagueira)', tipo: 'medida', un: 'disfluências' },
+        { id: 'pct_gag', rot: '% de sílabas gaguejadas', tipo: 'calc', f: (d, n) => { const t = n(d.silabas_total), g = n(d.silabas_gag); if (!t || g == null) return ''; const p = g / t * 100; return p.toFixed(1).replace('.', ',') + '%' + (p >= 3 ? ' – acima de 3% (compatível com gagueira)' : ' – abaixo de 3%'); } },
+        { id: 'pct_total', rot: '% de descontinuidade de fala', tipo: 'calc', f: (d, n) => { const t = n(d.silabas_total), g = n(d.disfl_total); if (!t || g == null) return ''; const p = g / t * 100; return p.toFixed(1).replace('.', ',') + '%' + (p >= 10 ? ' – acima de 10%' : ' – abaixo de 10%'); } },
+        { id: 'tempo', rot: 'Tempo da amostra', tipo: 'medida', un: 'segundos' },
+        { id: 'velocidade', rot: 'Velocidade de fala', tipo: 'calc', f: (d, n) => { const t = n(d.silabas_total), s = n(d.tempo); if (!t || !s) return ''; return Math.round(t / s * 60) + ' sílabas por minuto'; } }
+      ]},
+      { t: '3. Gravidade', cor: 'var(--amarelo)', itens: [
+        { id: 'ssi', rot: 'Pontuação SSI-4', tipo: 'medida', un: 'pontos', dica: 'se aplicado' },
+        { id: 'gravidade', rot: 'Gravidade', tipo: 'unica', ops: ['Muito leve', 'Leve', 'Moderada', 'Grave', 'Muito grave'] }
+      ]},
+      { t: '4. Concomitantes físicos', cor: 'var(--rosa)', itens: [
+        { id: 'concomitantes', rot: 'Observados', tipo: 'multi', outro: true, ops: ['Nenhum', 'Piscar de olhos', 'Tensão facial', 'Tremor labial ou de mandíbula', 'Movimento de cabeça', 'Movimento de braços ou pernas', 'Perda do contato visual', 'Alteração respiratória', 'Ruído na fala'] }
+      ]},
+      { t: '5. Aspectos emocionais e história', cor: 'var(--salvia)', itens: [
+        { id: 'emocionais', rot: 'Reações à gagueira', tipo: 'multi', ops: ['Consciência da gagueira', 'Evita palavras', 'Troca palavras', 'Evita situações de fala', 'Ansiedade ao falar', 'Frustração', 'Fala pouco'] },
+        { id: 'situacoes', rot: 'Situações que pioram', tipo: 'multi', outro: true, ops: ['Telefone', 'Falar em público', 'Apresentar-se', 'Falar com autoridades', 'Pressa', 'Cansaço', 'Ansiedade'] },
+        { id: 'inicio', rot: 'Início', tipo: 'unica', ops: ['Antes dos 3 anos', 'Entre 3 e 6 anos', 'Após os 6 anos', 'Na vida adulta', 'Após evento neurológico'] },
+        { id: 'familia', rot: 'Gagueira na família', tipo: 'unica', ops: ['Sim', 'Não', 'Não sabe'] },
+        { id: 'evolucao', rot: 'Evolução desde o início', tipo: 'unica', ops: ['Melhorou', 'Estável', 'Piorou', 'Oscila'] }
+      ]},
+      { t: 'Hipótese diagnóstica', cor: 'var(--azul)', itens: [
+        { id: 'hipotese', rot: 'Hipótese diagnóstica', tipo: 'unica', outro: true, ops: ['Fluência dentro do esperado', 'Disfluência comum do desenvolvimento', 'Gagueira do desenvolvimento', 'Gagueira neurogênica', 'Taquifemia', 'Gagueira com taquifemia'] }
+      ]},
+      { t: 'Conclusão e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
+        { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Fonoterapia para fluência', 'Orientação familiar', 'Orientação escolar', 'Acompanhamento / monitoramento', 'Psicologia', 'Neurologista'] },
+        { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', '3x por semana', 'Quinzenal', 'Reavaliação em 3 meses', 'Reavaliação em 6 meses'] },
+        { id: 'conclusao', rot: 'Conclusão (texto)', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir do que foi marcado, e ajuste se quiser.' }
+      ]}
+    ]
+});
+</script>
 </body>
 </html>

@@ -2,20 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Avaliação de Afasias - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { max-width: 850px; margin: 30px auto; background: #FFFFFF; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #4A4063; }
-        .cabecalho { border-bottom: 1.5px solid #B0C1DD; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; }
-        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
-        .tabela-info th, .tabela-info td { border: 1px solid #B0C5DD; padding: 8px 12px; text-align: left; }
-        .tabela-info th { background-color: #FAF6FB; color: #3D4E66; width: 28%; }
-        .tabela-info input { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; }
-        .secao-titulo { background-color: #FAF6FB; color: #293E7A; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border-left: 4px solid #A5B7E9; border: 1px solid #B0C4DD; margin-top: 20px; margin-bottom: 8px; }
-        .secao-texto { border: none; padding: 8px 4px; min-height: 80px; font-size: 13.5px; line-height: 1.6; outline: none; color: #4A4063; }
-        .secao-texto:focus { background-color: #FAF6FB; }
-        @media print { .no-print { display: none !important; } body { background: #FFFFFF !important; padding: 0 !important; } .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avaliação de Afasia - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -27,30 +16,59 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="fichas.js"></script>
     <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto;"><a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar</button></a></div>
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>PROTOCOLO CLÍNICO</strong><br><span style="font-size:12px; color:#6E6884;">Avaliação Neurofisiológica e Linguística das Afasias</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-        <table class="tabela-info">
-            <tr><th>PACIENTE:</th><td><input type="text" placeholder="Nome completo..."></td></tr>
-            <tr><th>DATA:</th><td><input type="text" id="dataAtual"></td></tr>
-            <tr><th>ETIOLOGIA:</th><td><input type="text" placeholder="Ex: AVE isquêmico / TCE..."></td></tr>
-        </table>
-        <div class="secao-titulo">1. Expressão Oral e Fluência Verbal</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Presença de anomias, parafasias (verbais/fonêmicas), agramatismo e esforço articulatório...</div>
-        <div class="secao-titulo">2. Compreensão Auditiva</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Capacidade de processamento de ordens verbais simples e complexas...</div>
-        <div class="secao-titulo">3. Leitura e Escrita (Alexia e Agrafia)</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Desempenho em leitura em voz alta, compreensão de texto escrito e escrita sob ditado...</div>
-        <div class="secao-titulo">4. Conclusão e Hipótese Sindrômica</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Classificação do quadro afásico e planejamento de reabilitação neurocognitiva...</div>
-        <div style="text-align: right; margin-top: 35px;" class="no-print"><button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button></div>
-    </div>
-    <script>document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');</script>
-    <script src="avaliacao_salvar.js"></script>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+FonoToque.montar({
+    base: 'ficha_avaliacao_afasia', campoNome: 'nome', voltar: 'avaliacoes.html',
+    titulo: 'Avaliação de Afasia', subtitulo: 'Linguagem no adulto após lesão neurológica',
+    converter: FonoToque.converterAvaliacao(['1. Linguagem Oral Expressiva', '2. Compreensão', '3. Leitura e Escrita', '4. Conclusão e Conduta'], 'etiologia__outro', ''),
+    conclusao: 'conclusao',
+    historico: { titulo: 'Avaliação de Afasia', resumo: d => [d.hipotese && 'Hipótese: ' + d.hipotese.replace(/; /g, ', '), d.gravidade && 'Grau: ' + d.gravidade, d.conduta && 'Conduta: ' + d.conduta.replace(/; /g, ', ')].filter(Boolean).join(' · ') },
+    secoes: [
+      IDENT([{ id: 'etiologia', rot: 'Etiologia', tipo: 'unica', outro: true, ops: ['AVC isquêmico', 'AVC hemorrágico', 'Traumatismo craniano', 'Tumor', 'Doença neurodegenerativa'] }, { id: 'tempo_lesao', rot: 'Tempo desde a lesão', tipo: 'unica', ops: ['Menos de 1 mês', '1 a 6 meses', '6 a 12 meses', 'Mais de 1 ano'] }, { id: 'hemisferio', rot: 'Hemisfério', tipo: 'unica', ops: ['Esquerdo', 'Direito', 'Bilateral', 'Não informado'] }, { id: 'escolaridade', rot: 'Escolaridade', tipo: 'unica', ops: ['Não alfabetizado', 'Fundamental incompleto', 'Fundamental', 'Médio', 'Superior'] }]),
+      { t: '1. Fala espontânea', cor: 'var(--azul)', itens: [
+        { id: 'fluencia', rot: 'Fluência', tipo: 'unica', ops: ['Fluente', 'Não fluente'] },
+        { id: 'esforco', rot: 'Esforço articulatório', tipo: 'unica', ops: ['Ausente', 'Presente'] },
+        { id: 'conteudo', rot: 'Conteúdo', tipo: 'unica', ops: ['Informativo', 'Reduzido', 'Vazio'] },
+        { id: 'anomia', rot: 'Anomia', tipo: 'unica', ops: ['Ausente', 'Leve', 'Moderada', 'Grave'] },
+        { id: 'parafasias', rot: 'Parafasias', tipo: 'multi', ops: ['Ausentes', 'Fonêmicas', 'Semânticas', 'Neologismos', 'Jargão'] },
+        { id: 'outros_fala', rot: 'Outros', tipo: 'multi', ops: ['Estereotipias', 'Perseverações', 'Agramatismo', 'Circunlóquios', 'Automatismos preservados'] }
+      ]},
+      { t: '2. Habilidades', cor: 'var(--menta)', itens: [
+        { id: 'hab', rot: 'Desempenho', tipo: 'grade', linhas: ['Compreensão de palavras', 'Compreensão de frases simples', 'Compreensão de frases complexas', 'Ordens de 1 etapa', 'Ordens de 2 ou mais etapas', 'Repetição de palavras', 'Repetição de frases', 'Nomeação por confrontação', 'Fala automática (contar, dias da semana)', 'Leitura em voz alta', 'Compreensão de leitura', 'Escrita espontânea', 'Escrita sob ditado', 'Cópia'], ops: ['Preservada', 'Alterada', 'Não avaliada'] },
+        { id: 'pistas', rot: 'Pistas que ajudam na nomeação', tipo: 'multi', ops: ['Fonêmica', 'Semântica', 'Completar frase', 'Nenhuma'] }
+      ]},
+      { t: '3. Fala motora e comunicação', cor: 'var(--amarelo)', itens: [
+        { id: 'apraxia', rot: 'Apraxia de fala', tipo: 'unica', ops: ['Ausente', 'Presente', 'A investigar'] },
+        { id: 'disartria', rot: 'Disartria', tipo: 'unica', ops: ['Ausente', 'Presente', 'A investigar'] },
+        { id: 'apraxia_buco', rot: 'Apraxia bucofacial', tipo: 'unica', ops: ['Ausente', 'Presente'] },
+        { id: 'comunicacao', rot: 'Como se comunica', tipo: 'multi', outro: true, ops: ['Fala', 'Gestos', 'Expressões faciais', 'Escrita', 'Prancha de comunicação', 'Aponta'] },
+        { id: 'associados', rot: 'Achados associados', tipo: 'multi', ops: ['Hemiparesia', 'Disfagia', 'Alteração visual', 'Negligência', 'Alteração de memória', 'Alteração de atenção'] }
+      ]},
+      { t: 'Hipótese diagnóstica', cor: 'var(--azul)', itens: [
+        { id: 'hipotese', rot: 'Tipo de afasia', tipo: 'unica', outro: true, ops: ['Afasia de Broca', 'Afasia de Wernicke', 'Afasia de condução', 'Afasia global', 'Afasia anômica', 'Transcortical motora', 'Transcortical sensorial', 'Transcortical mista', 'Afasia progressiva primária', 'Sem afasia'] },
+        { id: 'gravidade', rot: 'Grau', tipo: 'unica', ops: ['Leve', 'Moderado', 'Grave'] }
+      ]},
+      { t: 'Conclusão e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
+        { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Fonoterapia', 'Comunicação alternativa', 'Orientação familiar', 'Neurologista', 'Neuropsicologia', 'Fisioterapia', 'Terapia ocupacional', 'Avaliação da deglutição'] },
+        { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', '3x por semana', 'Quinzenal', 'Reavaliação em 3 meses', 'Reavaliação em 6 meses'] },
+        { id: 'conclusao', rot: 'Conclusão (texto)', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir do que foi marcado, e ajuste se quiser.' }
+      ]}
+    ]
+});
+</script>
 </body>
 </html>

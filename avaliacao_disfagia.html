@@ -2,20 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Avaliação de Disfagia - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { max-width: 850px; margin: 30px auto; background: #FFFFFF; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #4A4063; }
-        .cabecalho { border-bottom: 1.5px solid #B0C1DD; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; }
-        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
-        .tabela-info th, .tabela-info td { border: 1px solid #B0C5DD; padding: 8px 12px; text-align: left; }
-        .tabela-info th { background-color: #FAF6FB; color: #3D4E66; width: 28%; }
-        .tabela-info input { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; }
-        .secao-titulo { background-color: #FAF6FB; color: #293E7A; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border-left: 4px solid #A5B7E9; border: 1px solid #B0C4DD; margin-top: 20px; margin-bottom: 8px; }
-        .secao-texto { border: none; padding: 8px 4px; min-height: 80px; font-size: 13.5px; line-height: 1.6; outline: none; color: #4A4063; }
-        .secao-texto:focus { background-color: #FAF6FB; }
-        @media print { .no-print { display: none !important; } body { background: #FFFFFF !important; padding: 0 !important; } .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -27,30 +16,67 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="fichas.js"></script>
     <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto;"><a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar</button></a></div>
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>PROTOCOLO CLÍNICO</strong><br><span style="font-size:12px; color:#6E6884;">Avaliação Funcional da Deglutição e Diagnóstico de Disfagia</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-        <table class="tabela-info">
-            <tr><th>PACIENTE:</th><td><input type="text" placeholder="Nome completo..."></td></tr>
-            <tr><th>DATA:</th><td><input type="text" id="dataAtual"></td></tr>
-            <tr><th>VIA DE ALIMENTAÇÃO:</th><td><input type="text" value="Via oral exclusiva / SNE / GTT"></td></tr>
-        </table>
-        <div class="secao-titulo">1. Avaliação Clínica Estrutural e Sensorial</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Integridade de pares cranianos, reflexos de proteção, sensibilidade laríngea e higiene oral...</div>
-        <div class="secao-titulo">2. Prova de Oferta de Consistências (Líquida, Pastosa e Sólida)</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Sinais clínicos de penetração laríngea e/ou aspiração traqueal (tosse, engasgo, alteração vocal pós-deglutição)...</div>
-        <div class="secao-titulo">3. Eficiência e Dinâmica da Deglutição</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Elevação laríngea, tempo de trânsito faríngeo e resíduos pós-deglutição...</div>
-        <div class="secao-titulo">4. Conduta, Nível de Dieta e Reabilitação</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Definição de consistência segura e manobras facilitadoras...</div>
-        <div style="text-align: right; margin-top: 35px;" class="no-print"><button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button></div>
-    </div>
-    <script>document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');</script>
-    <script src="avaliacao_salvar.js"></script>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+FonoToque.montar({
+    base: 'ficha_avaliacao_disfagia', campoNome: 'nome', voltar: 'avaliacoes.html',
+    titulo: 'Avaliação de Disfagia', subtitulo: 'Avaliação clínica da deglutição',
+    converter: FonoToque.converterAvaliacao(['1. Avaliação Estrutural', '2. Avaliação Funcional', '3. Escalas e Classificação', '4. Conclusão e Conduta'], '', 'Via de alimentação'),
+    conclusao: 'conclusao',
+    historico: { titulo: 'Avaliação de Disfagia', resumo: d => [d.hipotese && 'Hipótese: ' + d.hipotese.replace(/; /g, ', '), d.gravidade && 'Grau: ' + d.gravidade, d.conduta && 'Conduta: ' + d.conduta.replace(/; /g, ', ')].filter(Boolean).join(' · ') },
+    secoes: [
+      IDENT([{ id: 'diagnostico', rot: 'Diagnóstico médico', tipo: 'texto' }, { id: 'local', rot: 'Local', tipo: 'unica', ops: ['Ambulatório', 'Domicílio', 'Enfermaria', 'UTI'] }]),
+      { t: '1. Condições gerais', cor: 'var(--azul)', itens: [
+        { id: 'alerta', rot: 'Nível de consciência', tipo: 'unica', ops: ['Alerta', 'Sonolento', 'Torporoso', 'Não responsivo'] },
+        { id: 'via_atual', rot: 'Via de alimentação atual', tipo: 'unica', ops: ['Oral total', 'Oral com restrição', 'Sonda nasoenteral', 'Gastrostomia', 'Mista (oral + sonda)', 'Jejum'] },
+        { id: 'respiracao', rot: 'Respiração', tipo: 'unica', ops: ['Ar ambiente', 'Oxigênio', 'Traqueostomia', 'Ventilação mecânica'] },
+        { id: 'cuff', rot: 'Cuff da traqueostomia', tipo: 'unica', ops: ['Não se aplica', 'Insuflado', 'Desinsuflado', 'Sem cuff'] },
+        { id: 'alertas', rot: 'Sinais de alerta na história', tipo: 'multi', ops: ['Pneumonias de repetição', 'Perda de peso', 'Febre sem causa', 'Desidratação', 'Tosse ao comer', 'Refeições demoradas'] }
+      ]},
+      { t: '2. Avaliação estrutural', cor: 'var(--menta)', itens: [
+        { id: 'vedamento', rot: 'Vedamento labial', tipo: 'unica', ops: ['Adequado', 'Reduzido', 'Ausente'] },
+        { id: 'lingua', rot: 'Mobilidade e força da língua', tipo: 'unica', ops: ['Adequada', 'Reduzida', 'Ausente'] },
+        { id: 'tosse', rot: 'Tosse voluntária', tipo: 'unica', ops: ['Eficaz', 'Fraca', 'Ausente'] },
+        { id: 'voz', rot: 'Voz', tipo: 'unica', ops: ['Normal', 'Molhada', 'Rouca', 'Soprosa', 'Ausente'] },
+        { id: 'saliva', rot: 'Saliva', tipo: 'unica', ops: ['Deglute bem', 'Estase em cavidade oral', 'Sialorreia'] },
+        { id: 'elevacao', rot: 'Elevação laríngea', tipo: 'unica', ops: ['Adequada', 'Reduzida'] },
+        { id: 'denticao', rot: 'Dentição', tipo: 'unica', ops: ['Completa', 'Parcial', 'Prótese', 'Ausente'] }
+      ]},
+      { t: '3. Oferta de consistências', cor: 'var(--amarelo)', itens: [
+        { id: 'oferta', rot: 'Resultado por consistência', tipo: 'grade', linhas: ['Saliva', 'Líquido fino', 'Levemente espessado (néctar)', 'Moderadamente espessado (mel)', 'Pastoso (pudim)', 'Sólido macio', 'Sólido'], ops: ['Seguro', 'Com sinais de risco', 'Não testado'] },
+        { id: 'sinais', rot: 'Sinais clínicos observados', tipo: 'multi', outro: true, ops: ['Nenhum', 'Escape oral anterior', 'Resíduo em cavidade oral', 'Deglutições múltiplas', 'Tosse', 'Engasgo', 'Voz molhada', 'Pigarro', 'Queda de saturação', 'Desconforto respiratório', 'Ausculta cervical alterada'] },
+        { id: 'utensilio', rot: 'Utensílio', tipo: 'multi', ops: ['Colher', 'Copo', 'Canudo', 'Seringa'] }
+      ]},
+      { t: '4. Escalas', cor: 'var(--rosa)', itens: [
+        { id: 'fois', rot: 'FOIS – Ingestão oral', tipo: 'escala', ops: [[1, 'nada por via oral'], [2, 'via alternativa e mínima oral'], [3, 'via alternativa e oral consistente'], [4, 'oral total de uma consistência'], [5, 'oral total, várias consistências com preparo especial'], [6, 'oral total sem preparo, com restrições'], [7, 'oral total sem restrições']] },
+        { id: 'gravidade', rot: 'Classificação', tipo: 'unica', ops: ['Deglutição normal', 'Disfagia leve', 'Disfagia moderada', 'Disfagia grave'] },
+        { id: 'tipo_disfagia', rot: 'Fase alterada', tipo: 'multi', ops: ['Oral', 'Faríngea', 'Orofaríngea'] }
+      ]},
+      { t: 'Hipótese diagnóstica', cor: 'var(--azul)', itens: [
+        { id: 'hipotese', rot: 'Hipótese diagnóstica', tipo: 'unica', outro: true, ops: ['Deglutição funcional', 'Disfagia orofaríngea neurogênica', 'Disfagia orofaríngea mecânica', 'Disfagia associada a traqueostomia', 'Disfagia por fragilidade (presbifagia)'] },
+        { id: 'dieta', rot: 'Dieta indicada (IDDSI)', tipo: 'multi', ops: ['Manter via alternativa', 'Líquido fino (0)', 'Levemente espessado (1–2)', 'Moderadamente espessado (3)', 'Pastoso (4)', 'Picado e úmido (5)', 'Macio (6)', 'Normal (7)'] },
+        { id: 'manobras', rot: 'Manobras e estratégias', tipo: 'multi', ops: ['Queixo para baixo', 'Rotação de cabeça', 'Deglutição com esforço', 'Deglutições múltiplas', 'Deglutição supraglótica', 'Pequenos volumes', 'Alternar consistências', 'Postura sentada a 90°', 'Supervisão nas refeições'] }
+      ]},
+      { t: 'Conclusão e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
+        { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Fonoterapia para deglutição', 'Videofluoroscopia', 'Videoendoscopia da deglutição (FEES)', 'Nutricionista', 'Equipe médica', 'Orientação ao cuidador', 'Reavaliação à beira-leito'] },
+        { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', '3x por semana', 'Quinzenal', 'Reavaliação em 3 meses', 'Reavaliação em 6 meses'] },
+        { id: 'conclusao', rot: 'Conclusão (texto)', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir do que foi marcado, e ajuste se quiser.' }
+      ]}
+    ]
+});
+</script>
 </body>
 </html>

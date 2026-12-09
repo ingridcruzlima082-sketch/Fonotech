@@ -2,20 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Avaliação de Linguagem - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { max-width: 850px; margin: 30px auto; background: #FFFFFF; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #4A4063; }
-        .cabecalho { border-bottom: 1.5px solid #B0C1DD; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; }
-        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 13px; }
-        .tabela-info th, .tabela-info td { border: 1px solid #B0C5DD; padding: 8px 12px; text-align: left; }
-        .tabela-info th { background-color: #FAF6FB; color: #3D4E66; width: 28%; }
-        .tabela-info input { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; }
-        .secao-titulo { background-color: #FAF6FB; color: #293E7A; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border-left: 4px solid #A5B7E9; border: 1px solid #B0C4DD; margin-top: 20px; margin-bottom: 8px; }
-        .secao-texto { border: none; padding: 8px 4px; min-height: 80px; font-size: 13.5px; line-height: 1.6; outline: none; color: #4A4063; }
-        .secao-texto:focus { background-color: #FAF6FB; }
-        @media print { .no-print { display: none !important; } body { background: #FFFFFF !important; padding: 0 !important; } .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -27,30 +16,75 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="fichas.js"></script>
     <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto;"><a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Voltar</button></a></div>
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>PROTOCOLO CLÍNICO</strong><br><span style="font-size:12px; color:#6E6884;">Avaliação de Linguagem Oral e Escrita</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-        <table class="tabela-info">
-            <tr><th>PACIENTE:</th><td><input type="text" placeholder="Nome completo..."></td></tr>
-            <tr><th>DATA:</th><td><input type="text" id="dataAtual"></td></tr>
-            <tr><th>INSTRUMENTOS:</th><td><input type="text" value="ABFW / PROC / Prova Fonológica"></td></tr>
-        </table>
-        <div class="secao-titulo">1. Anamnese e Histórico de Desenvolvimento</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Descrever marcos do desenvolvimento neuropsicomotor, aquisição da linguagem e queixa principal...</div>
-        <div class="secao-titulo">2. Avaliação de Linguagem Receptiva e Expressiva</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Análise do vocabulário, compreensão de ordens, extensão de frases e estruturação sintática...</div>
-        <div class="secao-titulo">3. Aspectos Fonológicos e Articulatórios</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Processos fonológicos observados, inteligibilidade de fala e fonemas alterados...</div>
-        <div class="secao-titulo">4. Conclusão e Diagnóstico Fonoaudiológico</div>
-        <div class="secao-conteudo secao-texto" contenteditable="true">Hipótese diagnóstica e diretrizes para conduta terapêutica...</div>
-        <div style="text-align: right; margin-top: 35px;" class="no-print"><button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button></div>
-    </div>
-    <script>document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');</script>
-    <script src="avaliacao_salvar.js"></script>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+FonoToque.montar({
+    base: 'ficha_avaliacao_linguagem', campoNome: 'nome', voltar: 'avaliacoes.html',
+    titulo: 'Avaliação de Linguagem', subtitulo: 'Linguagem oral e escrita',
+    converter: FonoToque.converterAvaliacao(['1. Anamnese e Histórico de Desenvolvimento', '2. Avaliação de Linguagem Receptiva e Expressiva', '3. Aspectos Fonológicos e Articulatórios', '4. Conclusão e Diagnóstico Fonoaudiológico'], 'instrumentos__outro', ''),
+    conclusao: 'conclusao',
+    historico: { titulo: 'Avaliação de Linguagem', resumo: d => [d.hipotese && 'Hipótese: ' + d.hipotese.replace(/; /g, ', '), d.gravidade && 'Grau: ' + d.gravidade, d.conduta && 'Conduta: ' + d.conduta.replace(/; /g, ', ')].filter(Boolean).join(' · ') },
+    secoes: [
+      IDENT([{ id: 'instrumentos', rot: 'Instrumentos utilizados', tipo: 'multi', outro: 'Outro instrumento…', ops: ['Observação lúdica', 'ABFW', 'PROC', 'CONFIAS', 'Prova de consciência fonológica', 'Avaliação de leitura e escrita'] }, { id: 'queixa', rot: 'Queixa', auto: 'queixa' }]),
+      { t: '1. Comunicação e interação', cor: 'var(--azul)', itens: [
+        { id: 'contato_visual', rot: 'Contato visual', tipo: 'unica', ops: PRES },
+        { id: 'intencao', rot: 'Intenção comunicativa', tipo: 'unica', ops: PRES },
+        { id: 'atencao_comp', rot: 'Atenção compartilhada', tipo: 'unica', ops: PRES },
+        { id: 'turnos', rot: 'Troca de turnos', tipo: 'unica', ops: ['Adequada', 'Restrita', 'Ausente'] },
+        { id: 'brincar', rot: 'Brincadeira', tipo: 'unica', ops: ['Simbólica', 'Funcional', 'Exploratória', 'Restrita / repetitiva'] },
+        { id: 'meios', rot: 'Meios de comunicação usados', tipo: 'multi', ops: ['Gestos', 'Vocalizações', 'Palavras isoladas', 'Frases simples', 'Frases complexas', 'Discurso / narrativa'] }
+      ]},
+      { t: '2. Compreensão', cor: 'var(--menta)', itens: [
+        { id: 'ordens_simples', rot: 'Ordens simples', tipo: 'unica', ops: ['Compreende', 'Compreende com apoio de gestos', 'Não compreende'] },
+        { id: 'ordens_complexas', rot: 'Ordens com 2 ou mais ações', tipo: 'unica', ops: ['Compreende', 'Compreende parcialmente', 'Não compreende'] },
+        { id: 'perguntas', rot: 'Perguntas que compreende', tipo: 'multi', ops: ['O quê?', 'Quem?', 'Onde?', 'Quando?', 'Por quê?', 'Como?'] },
+        { id: 'conceitos', rot: 'Conceitos que compreende', tipo: 'multi', ops: ['Cores', 'Formas', 'Tamanho', 'Quantidade', 'Espaciais', 'Temporais'] }
+      ]},
+      { t: '3. Expressão', cor: 'var(--amarelo)', itens: [
+        { id: 'vocabulario', rot: 'Vocabulário', tipo: 'unica', ops: ['Adequado para a idade', 'Reduzido para a idade', 'Muito reduzido'] },
+        { id: 'extensao', rot: 'Extensão das frases', tipo: 'unica', ops: ['Palavras isoladas', '2 palavras', '3 a 4 palavras', 'Frases completas'] },
+        { id: 'estrutura', rot: 'Estrutura das frases', tipo: 'multi', ops: ['Adequada', 'Omite artigos / preposições', 'Verbos no infinitivo', 'Concordância alterada', 'Ordem das palavras alterada', 'Frases telegráficas'] },
+        { id: 'narrativa', rot: 'Narrativa', tipo: 'unica', ops: ['Narra com sequência lógica', 'Narra com apoio', 'Narra de forma desorganizada', 'Não narra'] },
+        { id: 'ecolalia', rot: 'Ecolalia', tipo: 'unica', ops: ['Ausente', 'Imediata', 'Tardia'] },
+        { id: 'pragmatica', rot: 'Uso social da linguagem', tipo: 'unica', ops: ['Adequado', 'Parcialmente adequado', 'Alterado'] }
+      ]},
+      { t: '4. Fonologia e articulação', cor: 'var(--rosa)', itens: [
+        { id: 'inteligibilidade', rot: 'Inteligibilidade da fala', tipo: 'unica', ops: ['Boa', 'Regular', 'Ruim'] },
+        { id: 'processos', rot: 'Processos fonológicos', tipo: 'multi', outro: true, ops: ['Nenhum', 'Redução de encontro consonantal', 'Apagamento de sílaba átona', 'Apagamento de consoante final', 'Simplificação de líquidas', 'Frontalização', 'Posteriorização', 'Plosivação', 'Ensurdecimento', 'Sonorização', 'Metátese'] },
+        { id: 'fonemas', rot: 'Fonemas alterados', tipo: 'multi', outro: 'Encontros ou outros sons…', ops: ['/p/', '/b/', '/t/', '/d/', '/k/', '/g/', '/f/', '/v/', '/s/', '/z/', '/ʃ/ (x, ch)', '/ʒ/ (j)', '/m/', '/n/', '/ɲ/ (nh)', '/l/', '/ʎ/ (lh)', '/ɾ/ (r fraco)', '/R/ (r forte)', 'Arquifonema /S/', 'Arquifonema /R/'] },
+        { id: 'ceceio', rot: 'Ceceio', tipo: 'unica', ops: ['Ausente', 'Anterior', 'Lateral'] }
+      ]},
+      { t: '5. Leitura e escrita', cor: 'var(--salvia)', itens: [
+        { id: 'escrita_nivel', rot: 'Nível de escrita', tipo: 'unica', ops: ['Não se aplica', 'Pré-silábico', 'Silábico sem valor sonoro', 'Silábico com valor sonoro', 'Silábico-alfabético', 'Alfabético', 'Ortográfico'] },
+        { id: 'leitura', rot: 'Leitura', tipo: 'unica', ops: ['Não lê', 'Silabada', 'Fluente com erros', 'Fluente'] },
+        { id: 'compreensao_leitora', rot: 'Compreensão do que lê', tipo: 'unica', ops: ['Adequada', 'Parcial', 'Não compreende'] },
+        { id: 'erros_escrita', rot: 'Erros na escrita', tipo: 'multi', ops: ['Trocas surdas/sonoras', 'Omissões', 'Inversões', 'Aglutinação / segmentação', 'Erros ortográficos', 'Transcrição da fala'] },
+        { id: 'consciencia', rot: 'Consciência fonológica (habilidades que realiza)', tipo: 'multi', ops: ['Rima', 'Aliteração', 'Segmentação silábica', 'Síntese silábica', 'Segmentação fonêmica', 'Síntese fonêmica', 'Manipulação'] }
+      ]},
+      { t: 'Hipótese diagnóstica', cor: 'var(--azul)', itens: [
+        { id: 'hipotese', rot: 'Hipótese diagnóstica', tipo: 'multi', outro: true, ops: ['Linguagem dentro do esperado', 'Atraso de linguagem', 'Transtorno do desenvolvimento da linguagem (TDL)', 'Transtorno fonológico', 'Alteração articulatória / fonética', 'Alteração de linguagem associada ao TEA', 'Dificuldade de leitura e escrita', 'Transtorno de aprendizagem (a investigar)'] },
+        { id: 'gravidade', rot: 'Grau', tipo: 'unica', ops: ['Leve', 'Moderado', 'Grave'] }
+      ]},
+      { t: 'Conclusão e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
+        { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Fonoterapia', 'Orientação familiar', 'Orientação escolar', 'Avaliação audiológica', 'Neuropediatra', 'Psicologia', 'Psicopedagogia', 'Terapia ocupacional', 'Otorrinolaringologista'] },
+        { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', '3x por semana', 'Quinzenal', 'Reavaliação em 3 meses', 'Reavaliação em 6 meses'] },
+        { id: 'conclusao', rot: 'Conclusão (texto)', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir do que foi marcado, e ajuste se quiser.' }
+      ]}
+    ]
+});
+</script>
 </body>
 </html>

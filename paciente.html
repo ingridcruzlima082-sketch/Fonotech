@@ -95,17 +95,17 @@
 
         // Fichas com uma ficha por paciente (anamnese e protocolos)
         const FICHAS = [
-            { nome: 'Anamnese de Linguagem Infantil', pag: 'anamnese_linguagem_infantil.html', base: 'anamnese_linguagem_infantil_dados', icone: '👶' },
-            { nome: 'Anamnese – Adulto', pag: 'anamnese_adulto.html', base: 'anamnese_adulto_dados', icone: '🧑' },
-            { nome: 'Protocolo MBGR', pag: 'protocolo_mbgr.html', base: 'ficha_mbgr_simplificado_v1', icone: '📐' },
-            { nome: 'ABFW Vocabulário', pag: 'protocolo_abfw_vocabulario.html', base: 'ficha_abfw_vocabulario_dados_v4', icone: '📖' },
-            { nome: 'Protocolo PROC Detalhado', pag: 'protocolo_proc.html', base: 'ficha_proc_hage_zorzi', icone: '📑' },
-            { nome: 'Avaliação de Linguagem', pag: 'avaliacao_linguagem.html', base: 'ficha_avaliacao_linguagem', icone: '💬' },
-            { nome: 'Avaliação Vocal', pag: 'avaliacao_voz.html', base: 'ficha_avaliacao_voz', icone: '🎶' },
-            { nome: 'Fluência e Gagueira', pag: 'avaliacao_gagueira.html', base: 'ficha_avaliacao_gagueira', icone: '🗣️' },
-            { nome: 'Motricidade Orofacial', pag: 'avaliacao_mo.html', base: 'ficha_avaliacao_mo', icone: '💪' },
-            { nome: 'Disfagia', pag: 'avaliacao_disfagia.html', base: 'ficha_avaliacao_disfagia', icone: '🥣' },
-            { nome: 'Afasias', pag: 'avaliacao_afasia.html', base: 'ficha_avaliacao_afasia', icone: '🧠' }
+            { nome: 'Anamnese de Linguagem Infantil', hist: 'Anamnese de Linguagem Infantil', pag: 'anamnese_linguagem_infantil.html', base: 'anamnese_linguagem_infantil_dados', icone: '👶' },
+            { nome: 'Anamnese – Adulto', hist: 'Anamnese Fonoaudiológica – Adulto', pag: 'anamnese_adulto.html', base: 'anamnese_adulto_dados', icone: '🧑' },
+            { nome: 'Protocolo MBGR', hist: 'Protocolo MBGR', pag: 'protocolo_mbgr.html', base: 'ficha_mbgr_simplificado_v1', icone: '📐' },
+            { nome: 'ABFW Vocabulário', hist: 'ABFW Vocabulário', pag: 'protocolo_abfw_vocabulario.html', base: 'ficha_abfw_vocabulario_dados_v4', icone: '📖' },
+            { nome: 'Protocolo PROC Detalhado', hist: 'Protocolo PROC Detalhado (Zorzi e Hage)', pag: 'protocolo_proc.html', base: 'ficha_proc_hage_zorzi', icone: '📑' },
+            { nome: 'Avaliação de Linguagem', hist: 'Avaliação de Linguagem', pag: 'avaliacao_linguagem.html', base: 'ficha_avaliacao_linguagem', icone: '💬' },
+            { nome: 'Avaliação Vocal', hist: 'Avaliação Vocal', pag: 'avaliacao_voz.html', base: 'ficha_avaliacao_voz', icone: '🎶' },
+            { nome: 'Fluência e Gagueira', hist: 'Avaliação de Fluência e Gagueira', pag: 'avaliacao_gagueira.html', base: 'ficha_avaliacao_gagueira', icone: '🗣️' },
+            { nome: 'Motricidade Orofacial', hist: 'Avaliação de Motricidade Orofacial', pag: 'avaliacao_mo.html', base: 'ficha_avaliacao_mo', icone: '💪' },
+            { nome: 'Disfagia', hist: 'Avaliação de Disfagia', pag: 'avaliacao_disfagia.html', base: 'ficha_avaliacao_disfagia', icone: '🥣' },
+            { nome: 'Afasias', hist: 'Avaliação de Afasia', pag: 'avaliacao_afasia.html', base: 'ficha_avaliacao_afasia', icone: '🧠' }
         ];
         // Testes que registram no histórico
         const TESTES = [
@@ -117,7 +117,7 @@
             ['avaliacao_linguagem.html', '💬 Linguagem'], ['avaliacao_voz.html', '🎶 Voz'], ['avaliacao_gagueira.html', '🗣️ Gagueira'],
             ['avaliacao_mo.html', '💪 Motricidade Orofacial'], ['avaliacao_disfagia.html', '🥣 Disfagia'], ['avaliacao_afasia.html', '🧠 Afasia']
         ];
-        const ehAvaliacao = j => /ABFW|PROC|CONFIAS|MBGR|protocolo|avalia/i.test(j || '');
+        const ehAvaliacao = j => /ABFW|PROC|CONFIAS|MBGR|protocolo|avalia|anamnese/i.test(j || '');
 
         function escolher() {
             const nomes = todosOsNomes();
@@ -189,7 +189,7 @@
                 const d = ler(f.base + '__' + k);
                 if (!d) return;
                 const pal = f.nome.replace(/^Protocolo /, '').toLowerCase().split(/[\s–-]+/).filter(Boolean);
-                const casa = a => { const t = (a.n || '').toLowerCase(); return t.includes(pal[0]) && t.includes(pal[pal.length - 1]); };
+                const casa = a => { const t = (a.n || '').toLowerCase(); return (f.hist && t === f.hist.toLowerCase()) || (t.includes(pal[0]) && t.includes(pal[pal.length - 1])); };
                 if (avals.some(casa)) { avals.filter(casa).forEach(a => a.pag = f.pag); return; }
                 const dataF = d.p_data || d.data_avaliacao || d.data || '';
                 const res = f.base === 'ficha_proc_hage_zorzi' ? resumoPROC(d) : null;

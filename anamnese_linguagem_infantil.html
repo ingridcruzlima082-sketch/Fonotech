@@ -2,96 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Anamnese de Linguagem Infantil - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { 
-            max-width: 850px; 
-            margin: 30px auto; 
-            background: #FFFFFF; 
-            padding: 50px; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
-            font-family: 'Helvetica Neue', Arial, sans-serif; 
-            color: #4A4063; 
-        }
-        .cabecalho { 
-            border-bottom: 1.5px solid #B0C1DD; 
-            padding-bottom: 15px; 
-            margin-bottom: 25px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center;
-        }
-        .tabela-info { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-bottom: 20px; 
-            font-size: 13px; 
-            table-layout: fixed; /* Força a tabela a respeitar rigorosamente as larguras das colunas */
-        }
-        .tabela-info th, .tabela-info td { 
-            border: 1px solid #B0C5DD; 
-            padding: 8px 12px; 
-            text-align: left; 
-            word-wrap: break-word;
-            overflow: hidden;
-        }
-        .tabela-info th { 
-            background-color: #FAF6FB; 
-            color: #3D4E66; 
-        }
-        .tabela-info input { 
-            width: 100%; 
-            border: none; 
-            background: transparent; 
-            font-family: inherit; 
-            font-size: 13px; 
-            outline: none; 
-            box-sizing: border-box;
-        }
-        .secao-titulo { 
-            background-color: #FAF6FB; 
-            color: #293E7A; 
-            padding: 8px 12px; 
-            font-size: 13px; 
-            font-weight: bold; 
-            text-transform: uppercase; 
-            border-left: 4px solid #A5B7E9; 
-            border: 1px solid #B0C4DD; 
-            margin-top: 25px; 
-            margin-bottom: 10px; 
-        }
-        .secao-texto { 
-            border: 1px solid #B0C4DD; 
-            padding: 10px; 
-            min-height: 70px; 
-            font-size: 13.5px; 
-            line-height: 1.6; 
-            outline: none; 
-            color: #4A4063; 
-            border-radius: 4px;
-            background-color: #FAF6FB;
-        }
-        .secao-texto:focus { 
-            background-color: #FFFFFF; 
-            border-color: #A5B7E9; 
-        }
-        .status-salvamento {
-            font-size: 12px;
-            color: #297A47;
-            font-weight: 600;
-            background: #DFF9E8;
-            padding: 4px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        @media print { 
-            .no-print { display: none !important; } 
-            body { background: #FFFFFF !important; padding: 0 !important; } 
-            .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; } 
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -101,159 +14,134 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
-    <script src="paciente_atual.js"></script>
     <script src="fichas.js"></script>
+    <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="anamneses.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
-        <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
-    </div>
-
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>FICHA DE ANAMNESE</strong><br><span style="font-size:12px; color:#6E6884;">Linguagem Infantil</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-
-        <!-- IDENTIFICAÇÃO PESSOAL -->
-        <div class="secao-titulo">1. Identificação Pessoal</div>
-        <table class="tabela-info">
-            <colgroup>
-                <col style="width: 22%;">
-                <col style="width: 48%;">
-                <col style="width: 12%;">
-                <col style="width: 18%;">
-            </colgroup>
-            <tr><th>Nome Completo:</th><td colspan="3"><input type="text" id="campo_nome" class="salvavel" placeholder="Nome da criança..."></td></tr>
-            <tr><th>Data de Nascimento:</th><td><input type="text" id="campo_nasc" class="salvavel" placeholder="DD/MM/AAAA"></td><th>Sexo:</th><td><input type="text" id="campo_sexo" class="salvavel" placeholder="F / M"></td></tr>
-            <tr><th>Endereço:</th><td colspan="3"><input type="text" id="campo_end" class="salvavel" placeholder="Endereço residencial..."></td></tr>
-            <tr><th>Telefone:</th><td><input type="text" id="campo_tel" class="salvavel" placeholder="(00) 00000-0000"></td><th>Escolaridade:</th><td><input type="text" id="campo_esc" class="salvavel" placeholder="Escola / Série"></td></tr>
-            <tr><th>E-mail:</th><td><input type="text" id="campo_email" class="salvavel" placeholder="E-mail de contato..."></td><th>Data da Anamnese:</th><td><input type="text" id="dataAtual" class="salvavel"></td></tr>
-        </table>
-
-        <!-- IDENTIFICAÇÃO DOS PAIS (ESPAÇO AMPLIADO PARA NOMES LONGOS) -->
-        <div class="secao-titulo">2. Identificação dos Pais</div>
-        <table class="tabela-info">
-            <colgroup>
-                <col style="width: 22%;">
-                <col style="width: 53%;">
-                <col style="width: 10%;">
-                <col style="width: 15%;">
-            </colgroup>
-            <tr>
-                <th>Nome do Pai:</th>
-                <td><input type="text" id="campo_pai" class="salvavel" placeholder="Nome completo do pai..."></td>
-                <th>Idade / Prof.:</th>
-                <td><input type="text" id="campo_pai_prof" class="salvavel" placeholder="Idade / Prof."></td>
-            </tr>
-            <tr>
-                <th>Nome da Mãe:</th>
-                <td><input type="text" id="campo_mae" class="salvavel" placeholder="Nome completo da mãe..."></td>
-                <th>Idade / Prof.:</th>
-                <td><input type="text" id="campo_mae_prof" class="salvavel" placeholder="Idade / Prof."></td>
-            </tr>
-        </table>
-
-        <!-- QUEIXA E EVOLUÇÃO -->
-        <div class="secao-titulo">3. Queixa Principal e Evolução</div>
-        <label style="font-size: 12px; font-weight: bold; color: #424F61;">Queixa Principal:</label>
-        <div class="secao-conteudo secao-texto salvavel-div" id="campo_queixa" contenteditable="true">Descreva o motivo da consulta fonoaudiológica...</div>
-        
-        <label style="font-size: 12px; font-weight: bold; color: #424F61; margin-top: 10px; display: block;">Evolução da Queixa (Como começou, se foi repentina/gradual, sintomas associados):</label>
-        <div class="secao-conteudo secao-texto salvavel-div" id="campo_evolucao" contenteditable="true">Descreva como e quando os sintomas surgiram...</div>
-
-        <!-- HISTÓRICO MÉDICO E PRÉ/PERI-NATAL -->
-        <div class="secao-titulo">4. Período Pré, Peri-Natal e Desenvolvimento</div>
-        <table class="tabela-info">
-            <colgroup>
-                <col style="width: 25%;">
-                <col style="width: 25%;">
-                <col style="width: 25%;">
-                <col style="width: 25%;">
-            </colgroup>
-            <tr><th>Tipo de Parto:</th><td><input type="text" id="campo_parto" class="salvavel" value="Normal / Cesárea"></td><th>Termo da Gestação:</th><td><input type="text" id="campo_termo" class="salvavel" value="A termo / Pós-termo"></td></tr>
-            <tr><th>Chorou ao Nascer?</th><td><input type="text" id="campo_chorou" class="salvavel" value="Sim / Não"></td><th>Peso / Estatura:</th><td><input type="text" id="campo_peso" class="salvavel" placeholder="Ex: 3.200 kg / 49 cm"></td></tr>
-            <tr><th>Icterícia / Fototerapia:</th><td><input type="text" id="campo_ictericia" class="salvavel" value="Sim / Não"></td><th>Incubadora:</th><td><input type="text" id="campo_incubadora" class="salvavel" value="Sim / Não"></td></tr>
-            <tr><th>Uso de Medicamentos:</th><td colspan="3"><input type="text" id="campo_meds" class="salvavel" placeholder="Descrever se houve uso na gestação..."></td></tr>
-        </table>
-        
-        <label style="font-size: 12px; font-weight: bold; color: #424F61;">Intercorrências na Gestação (Hipertensão, Diabetes, Toxoplasmose, Caxumba, etc.):</label>
-        <div class="secao-conteudo secao-texto salvavel-div" id="campo_intercorrencias" contenteditable="true">Descrever intercorrências gestacionais...</div>
-
-        <!-- DESENVOLVIMENTO, AUDIÇÃO E HÁBITOS -->
-        <div class="secao-titulo">5. Desenvolvimento Motor, Linguagem, Audição e Rotina</div>
-        <div class="secao-conteudo secao-texto salvavel-div" id="campo_desenvolvimento" contenteditable="true">
-            • Interação social / Contato visual / Brincadeiras:<br>
-            • História audiológica (Triagem ou exames realizados):<br>
-            • Hábitos bucais deletérios (chupeta, mamadeira, sucção digital):<br>
-            • Alimentação atual (consistências, mastigação):<br>
-            • Rotina e perfil de interesse da criança:<br>
-        </div>
-
-        <!-- EXAMES, TRATAMENTOS E ENCAMINHAMENTOS -->
-        <div class="secao-titulo">6. Exames, Tratamentos Anteriores e Encaminhamentos</div>
-        <div class="secao-conteudo secao-texto salvavel-div" id="campo_exames" contenteditable="true">
-            • Exames realizados e resultados:<br>
-            • Tratamentos anteriores ou atuais:<br>
-            • Antecedentes familiares e queixas escolares:<br>
-            • Encaminhamentos:<br>
-        </div>
-
-        <!-- BOTÕES DE AÇÃO -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button onclick="limparFormulario()" style="background:#FAE6E6; color:#7A2929; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar / Nova Ficha</button>
-            <button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
-        </div>
-    </div>
-
-    <script>
-        if(!document.getElementById('dataAtual').value) {
-            document.getElementById('dataAtual').value = new Date().toLocaleDateString('pt-BR');
-        }
-
-        const CHAVE_STORAGE = FonoFicha.chave({ base: "anamnese_linguagem_infantil_dados", campoNome: "campo_nome" });
-
-        document.querySelectorAll('.salvavel').forEach(el => {
-            el.addEventListener('input', () => { salvarDados(); });
-        });
-
-        document.querySelectorAll('.salvavel-div').forEach(el => {
-            el.addEventListener('input', () => { salvarDados(); });
-        });
-
-        function salvarDados() {
-            const dados = {};
-            document.querySelectorAll('.salvavel').forEach(el => { dados[el.id] = el.value; });
-            document.querySelectorAll('.salvavel-div').forEach(el => { dados[el.id] = el.innerHTML; });
-            localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
-            
-            const status = document.getElementById('statusAutoSave');
-            status.innerText = "💾 Salvo automaticamente";
-            setTimeout(() => { status.innerText = "💾 Salvamento automático ativo"; }, 2000);
-        }
-
-        function carregarDados() {
-            const salvos = localStorage.getItem(CHAVE_STORAGE);
-            if (!salvos) return;
-            const dados = JSON.parse(salvos);
-            for (const id in dados) {
-                const el = document.getElementById(id);
-                if (el) {
-                    if (el.tagName === 'INPUT') { el.value = dados[id]; } 
-                    else { el.innerHTML = dados[id]; }
-                }
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+const SN = ['Sim', 'Não'];
+const MARCO = ['No tempo esperado', 'Com atraso', 'Ainda não', 'Não lembra'];
+const PADRAO = ['Normal / Cesárea', 'A termo / Pós-termo', 'Sim / Não'];
+FonoToque.montar({
+    base: 'anamnese_linguagem_infantil_dados', campoNome: 'campo_nome', voltar: 'anamneses.html',
+    titulo: 'Anamnese de Linguagem Infantil', subtitulo: 'Entrevista com a família',
+    conclusao: 'campo_obs',
+    historico: { titulo: 'Anamnese de Linguagem Infantil', resumo: d => [d.queixa_tipo && 'Queixa: ' + d.queixa_tipo.replace(/; /g, ', '), d.diagnosticos && d.diagnosticos !== 'Nenhum' && 'Diagnósticos: ' + d.diagnosticos.replace(/; /g, ', ')].filter(Boolean).join(' · ') },
+    // ficha antiga: campos de texto com exemplos e quadros de texto livre
+    converter: d => {
+        if (!d || d._toque || !Object.keys(d).length) return null;
+        const out = {}, leg = [];
+        Object.keys(d).forEach(k => {
+            let v = d[k];
+            if (['campo_queixa', 'campo_evolucao', 'campo_intercorrencias', 'campo_desenvolvimento', 'campo_exames'].includes(k)) {
+                v = FonoToque.htmlParaTexto(v);
+                if (/\.\.\.$/.test(v) && v.length < 80) v = '';                         // texto de exemplo
+                v = v.split('\n').filter(l => !/^\s*•[^:]*:\s*$/.test(l)).join('\n').trim(); // tópicos vazios
+                if (!v) return;
+                if (k === 'campo_desenvolvimento' || k === 'campo_exames') { leg.push((k === 'campo_exames' ? 'Exames, tratamentos e encaminhamentos' : 'Desenvolvimento, audição e rotina') + '\n' + v); return; }
             }
-        }
-
-        function limparFormulario() {
-            if (confirm("Deseja realmente limpar todos os dados preenchidos desta anamnese?")) {
-                localStorage.removeItem(CHAVE_STORAGE);
-                location.reload();
-            }
-        }
-
-        window.onload = carregarDados;
-    </script>
+            if (PADRAO.includes(String(v).trim())) return;
+            out[k] = v;
+        });
+        return { dados: out, legado: leg.join('\n\n') };
+    },
+    secoes: [
+      { t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+        { id: 'campo_nome', rot: 'Nome da criança', auto: 'nome' },
+        { id: 'campo_nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+        { id: 'idade', rot: 'Idade', auto: 'idade' },
+        { id: 'dataAtual', rot: 'Data da anamnese', auto: 'hoje' },
+        { id: 'campo_sexo', rot: 'Sexo', tipo: 'unica', ops: ['Feminino', 'Masculino'] },
+        { id: 'responsavel', rot: 'Responsável', auto: 'resp' },
+        { id: 'campo_tel', rot: 'Telefone', auto: 'contato' },
+        { id: 'campo_email', rot: 'E-mail' },
+        { id: 'campo_end', rot: 'Endereço' },
+        { id: 'campo_esc', rot: 'Escola / série' },
+        { id: 'informante', rot: 'Quem respondeu', tipo: 'multi', outro: 'Outro…', ops: ['Mãe', 'Pai', 'Avó / avô', 'Cuidador(a)'] },
+        { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+      ]},
+      { t: 'Pais', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+        { id: 'campo_mae', rot: 'Nome da mãe' }, { id: 'campo_mae_prof', rot: 'Idade / profissão da mãe' },
+        { id: 'campo_pai', rot: 'Nome do pai' }, { id: 'campo_pai_prof', rot: 'Idade / profissão do pai' },
+        { id: 'irmaos', rot: 'Irmãos', tipo: 'unica', ops: ['Filho(a) único(a)', '1 irmão', '2 irmãos', '3 ou mais'] },
+        { id: 'mora_com', rot: 'Mora com', tipo: 'multi', outro: 'Outros…', ops: ['Mãe', 'Pai', 'Irmãos', 'Avós'] }
+      ]},
+      { t: '1. Queixa', cor: 'var(--azul)', itens: [
+        { id: 'queixa_tipo', rot: 'Motivo da procura', tipo: 'multi', ops: ['Fala pouco / não fala', 'Troca ou omite sons', 'Fala difícil de entender', 'Gagueira', 'Não compreende bem', 'Dificuldade na escola', 'Voz rouca', 'Respira pela boca', 'Dificuldade para mastigar ou engolir', 'Suspeita de TEA'] },
+        { id: 'campo_queixa', rot: 'Queixa nas palavras da família', tipo: 'longo', auto: 'queixa' },
+        { id: 'quem_percebeu', rot: 'Quem percebeu primeiro', tipo: 'multi', ops: ['Família', 'Escola', 'Pediatra', 'Outro profissional'] },
+        { id: 'inicio', rot: 'Como começou', tipo: 'unica', ops: ['Desde sempre', 'De forma gradual', 'De repente', 'Depois de um acontecimento'] },
+        { id: 'campo_evolucao', rot: 'Evolução da queixa', tipo: 'longo', ph: 'Como começou, se melhorou ou piorou…' }
+      ]},
+      { t: '2. Gestação e nascimento', cor: 'var(--menta)', itens: [
+        { id: 'intercorr', rot: 'Intercorrências na gestação', tipo: 'multi', ops: ['Nenhuma', 'Hipertensão', 'Diabetes gestacional', 'Infecções (toxoplasmose, rubéola, sífilis…)', 'Sangramentos', 'Ameaça de aborto', 'Álcool ou cigarro', 'Quedas ou traumas', 'Estresse intenso'] },
+        { id: 'campo_intercorrencias', rot: 'Detalhes da gestação', tipo: 'longo' },
+        { id: 'campo_meds', rot: 'Medicamentos na gestação', tipo: 'texto' },
+        { id: 'campo_parto', rot: 'Tipo de parto', tipo: 'unica', ops: ['Normal', 'Cesárea', 'Fórceps'] },
+        { id: 'campo_termo', rot: 'Termo', tipo: 'unica', ops: ['Pré-termo', 'A termo', 'Pós-termo'] },
+        { id: 'semanas', rot: 'Idade gestacional', tipo: 'medida', un: 'semanas' },
+        { id: 'campo_peso', rot: 'Peso / estatura ao nascer', ph: 'Ex.: 3,200 kg / 49 cm' },
+        { id: 'campo_chorou', rot: 'Chorou ao nascer?', tipo: 'unica', ops: ['Sim', 'Não', 'Demorou'] },
+        { id: 'campo_ictericia', rot: 'Icterícia', tipo: 'unica', ops: ['Não', 'Sim, sem fototerapia', 'Sim, com fototerapia'] },
+        { id: 'campo_incubadora', rot: 'Incubadora / UTI neonatal', tipo: 'unica', ops: SN }
+      ]},
+      { t: '3. Desenvolvimento', cor: 'var(--amarelo)', itens: [
+        { id: 'motor', rot: 'Marcos motores', tipo: 'grade', linhas: ['Sustentou a cabeça', 'Sentou sem apoio', 'Engatinhou', 'Andou', 'Desfralde'], ops: MARCO },
+        { id: 'ling', rot: 'Marcos de linguagem', tipo: 'grade', linhas: ['Balbucio', 'Primeiras palavras', 'Juntou 2 palavras', 'Formou frases'], ops: MARCO },
+        { id: 'comunica', rot: 'Como se comunica hoje', tipo: 'multi', ops: ['Aponta', 'Puxa pela mão', 'Gestos', 'Palavras isoladas', 'Frases', 'Chora ou grita'] },
+        { id: 'compreende', rot: 'Compreensão', tipo: 'unica', ops: ['Compreende bem', 'Compreende com apoio de gestos', 'Compreende pouco'] },
+        { id: 'perdeu', rot: 'Perdeu palavras ou habilidades que já tinha?', tipo: 'unica', ops: SN }
+      ]},
+      { t: '4. Interação e comportamento', cor: 'var(--rosa)', itens: [
+        { id: 'contato_visual', rot: 'Contato visual', tipo: 'unica', ops: PRES },
+        { id: 'atende_nome', rot: 'Atende quando chamado pelo nome', tipo: 'unica', ops: ['Sim', 'Às vezes', 'Não'] },
+        { id: 'brincar', rot: 'Brincadeira', tipo: 'multi', ops: ['Brinca com outras crianças', 'Prefere brincar sozinho', 'Faz de conta', 'Enfileira ou organiza objetos', 'Interesses restritos'] },
+        { id: 'comportamento', rot: 'Comportamento', tipo: 'multi', outro: true, ops: ['Tranquilo', 'Agitação', 'Birras frequentes', 'Sensibilidade a sons', 'Dificuldade de atenção', 'Movimentos repetitivos'] },
+        { id: 'telas', rot: 'Tempo de telas por dia', tipo: 'unica', ops: ['Menos de 1h', '1 a 2h', '2 a 4h', 'Mais de 4h'] }
+      ]},
+      { t: '5. Audição e saúde', cor: 'var(--salvia)', itens: [
+        { id: 'triagem', rot: 'Teste da orelhinha', tipo: 'unica', ops: ['Passou', 'Falhou', 'Não fez', 'Não sabe'] },
+        { id: 'otites', rot: 'Otites', tipo: 'unica', ops: ['Não', 'Ocasionais', 'De repetição'] },
+        { id: 'ouve', rot: 'Parece ouvir bem?', tipo: 'unica', ops: ['Sim', 'Às vezes parece não ouvir', 'Não'] },
+        { id: 'saude', rot: 'Saúde', tipo: 'multi', outro: 'Outras condições…', ops: ['Sem problemas', 'Rinite / alergias', 'Adenoide ou amígdalas aumentadas', 'Ronco / apneia', 'Convulsões', 'Internações', 'Cirurgias'] },
+        { id: 'medicamentos', rot: 'Medicamentos em uso', tipo: 'texto' }
+      ]},
+      { t: '6. Alimentação e hábitos', cor: 'var(--pessego)', itens: [
+        { id: 'amamentacao', rot: 'Amamentação no peito', tipo: 'unica', ops: ['Não mamou', 'Até 6 meses', '6 meses a 1 ano', 'Mais de 1 ano', 'Ainda mama'] },
+        { id: 'alimentacao', rot: 'Alimentação atual', tipo: 'multi', outro: true, ops: ['Come de tudo', 'Seletividade alimentar', 'Prefere pastosos', 'Engasga com frequência', 'Mastiga pouco', 'Come muito rápido', 'Baba muito'] },
+        { id: 'habitos', rot: 'Hábitos orais', tipo: 'multi', ops: ['Nenhum', 'Chupeta', 'Mamadeira', 'Sucção digital', 'Roer unhas', 'Morder objetos', 'Ranger os dentes', 'Respira pela boca'] },
+        { id: 'sono', rot: 'Sono', tipo: 'multi', ops: ['Tranquilo', 'Agitado', 'Ronca', 'Dorme de boca aberta', 'Acorda muitas vezes'] }
+      ]},
+      { t: '7. Escola', cor: 'var(--azul)', itens: [
+        { id: 'escola', rot: 'Frequenta', tipo: 'unica', ops: ['Não frequenta', 'Creche', 'Educação infantil', 'Ensino fundamental'] },
+        { id: 'desempenho', rot: 'Desempenho escolar', tipo: 'unica', ops: ['Bom', 'Regular', 'Com dificuldades', 'Não se aplica'] },
+        { id: 'apoio', rot: 'Apoio na escola', tipo: 'unica', ops: ['Não tem', 'Acompanhante / mediador', 'Sala de recursos'] },
+        { id: 'queixas_escola', rot: 'Queixas da escola', tipo: 'multi', outro: true, ops: ['Nenhuma', 'Fala pouco', 'Dificuldade de leitura e escrita', 'Dificuldade de atenção', 'Dificuldade de interação', 'Comportamento'] }
+      ]},
+      { t: '8. Exames, tratamentos e família', cor: 'var(--menta)', itens: [
+        { id: 'exames', rot: 'Exames realizados', tipo: 'multi', outro: 'Resultados…', ops: ['Nenhum', 'Audiometria', 'BERA / PEATE', 'Emissões otoacústicas', 'Imitanciometria', 'Avaliação neurológica', 'Exame genético', 'Neuroimagem'] },
+        { id: 'tratamentos', rot: 'Tratamentos anteriores ou atuais', tipo: 'multi', outro: true, ops: ['Nenhum', 'Fonoaudiologia', 'Psicologia', 'Terapia ocupacional', 'Fisioterapia', 'Psicopedagogia'] },
+        { id: 'diagnosticos', rot: 'Diagnósticos já recebidos', tipo: 'multi', outro: true, ops: ['Nenhum', 'TEA', 'TDAH', 'Síndrome de Down', 'Paralisia cerebral', 'Deficiência auditiva', 'Atraso global do desenvolvimento'] },
+        { id: 'familia', rot: 'Casos na família', tipo: 'multi', outro: true, ops: ['Nenhum', 'Atraso de fala', 'Gagueira', 'Dificuldade escolar / dislexia', 'TEA', 'Perda auditiva', 'Deficiência intelectual'] },
+        { id: 'encaminhamentos', rot: 'Encaminhamentos', tipo: 'multi', outro: true, ops: ['Avaliação audiológica', 'Neuropediatra', 'Otorrino', 'Psicologia', 'Terapia ocupacional', 'Odontopediatra'] }
+      ]},
+      { t: 'Observações', cor: 'var(--pessego)', semResumo: true, itens: [
+        { id: 'campo_obs', rot: 'Observações e impressões', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar um resumo do que foi marcado.' }
+      ]}
+    ]
+});
+</script>
 </body>
 </html>

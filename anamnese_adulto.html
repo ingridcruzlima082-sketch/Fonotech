@@ -4,30 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Anamnese Fonoaudiológica – Adulto - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { max-width: 850px; margin: 30px auto; background: #FFFFFF; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); font-family: 'Helvetica Neue', Arial, sans-serif; color: #4A4063; }
-        .cabecalho { border-bottom: 1.5px solid #B0C1DD; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
-        .tabela-info { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 13px; table-layout: fixed; }
-        .tabela-info th, .tabela-info td { border: 1px solid #B0C5DD; padding: 7px 10px; text-align: left; vertical-align: top; word-wrap: break-word; }
-        .tabela-info th { background-color: #FAF6FB; color: #3D4E66; font-weight: 600; }
-        .tabela-info thead th { background: #E7F1FB; }
-        .tabela-info input, .tabela-info textarea, .tabela-info select { width: 100%; border: none; background: transparent; font-family: inherit; font-size: 13px; outline: none; box-sizing: border-box; color: #4A4063; }
-        .tabela-info textarea { resize: vertical; min-height: 34px; line-height: 1.45; }
-        .tabela-info select { cursor: pointer; }
-        .tabela-info td:focus-within { background: #FAF6FB; }
-        .secao-titulo { background-color: #FAF6FB; color: #297A74; padding: 8px 12px; font-size: 13px; font-weight: bold; text-transform: uppercase; border: 1px solid #B0C4DD; border-left: 4px solid #A5E9E3; margin-top: 25px; margin-bottom: 10px; }
-        .sub-titulo { font-size: 13px; font-weight: 700; color: #3D4E66; margin: 14px 0 6px; }
-        .status-salvamento { font-size: 12px; color: #297A47; font-weight: 600; background: #DFF9E8; padding: 4px 10px; border-radius: 6px; display: inline-block; }
-        .sim { color: #7A4C29; font-weight: 700; }
-        @media print {
-            .no-print { display: none !important; }
-            body { background: #FFFFFF !important; padding: 0 !important; }
-            .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 0 !important; }
-            .tabela-info select { -webkit-appearance: none; appearance: none; }
-            tr { page-break-inside: avoid; }
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -37,31 +14,24 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
-    <script src="paciente_atual.js"></script>
     <script src="fichas.js"></script>
+    <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 850px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="anamneses.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
-        <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
-    </div>
-
-    <div class="pagina-doc">
-        <div class="cabecalho">
-            <div><strong>FICHA DE ANAMNESE</strong><br><span style="font-size:12px; color:#6E6884;">Fonoaudiológica – Adulto</span></div>
-            <div style="text-align: right; font-size: 12px;"><strong>Ingrid Cruz</strong><br>Fonoaudióloga | CRFa 8-13571</div>
-        </div>
-        <div id="formulario"></div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button type="button" onclick="limparFormulario()" style="background: #FAE6E6; color: #7A2929; padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🗑️ Limpar ficha</button>
-            <button type="button" onclick="window.print()" style="background: #DCE3F0; color: #4A4063; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🖨️ Imprimir / Salvar PDF</button>
-        </div>
-    </div>
-
-    <script>
-    // Estrutura da anamnese (modelo da Ingrid Cruz)
-    // d: [rótulo, resposta]    s: [pergunta, Sim/Não, observações]
-    const SECOES = [
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+const SECOES = [
         { t: '1. Identificação e queixa', blocos: [
             { tipo: 'd', cab: ['Dado', 'Resposta'], itens: [
                 'Nome completo', 'Data de nascimento / idade', 'Sexo / gênero', 'Estado civil', 'Escolaridade',
@@ -144,74 +114,65 @@
                 'Encaminhamentos (otorrino, neurologista, dentista, psicólogo, outros)', 'Conduta / plano terapêutico inicial', 'Frequência sugerida das sessões'] }
         ]}
     ];
-
-    // Monta o formulário. Os ids seguem a posição de cada pergunta (s1_b0_i3 etc.).
-    (function montar() {
-        const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        let h = '';
-        SECOES.forEach((sec, si) => {
-            h += `<div class="secao-titulo">${esc(sec.t)}</div>`;
-            sec.blocos.forEach((b, bi) => {
-                if (b.sub) h += `<div class="sub-titulo">${esc(b.sub)}</div>`;
-                const id = i => `s${si}_b${bi}_i${i}`;
-                if (b.tipo === 'd') {
-                    h += `<table class="tabela-info"><colgroup><col style="width:42%"><col></colgroup><thead><tr><th>${esc(b.cab[0])}</th><th>${esc(b.cab[1])}</th></tr></thead><tbody>`;
-                    b.itens.forEach((p, i) => {
-                        const campoId = si === 0 && bi === 0 && i === 0 ? 'ad_nome' : id(i);
-                        h += `<tr><th>${esc(p)}</th><td>${b.longo ? `<textarea class="salvavel" id="${campoId}" rows="2"></textarea>` : `<input type="text" class="salvavel" id="${campoId}">`}</td></tr>`;
-                    });
-                } else {
-                    h += `<table class="tabela-info"><colgroup><col style="width:52%"><col style="width:14%"><col></colgroup><thead><tr><th>Pergunta</th><th>Sim/Não</th><th>Observações</th></tr></thead><tbody>`;
-                    b.itens.forEach((p, i) => {
-                        h += `<tr><th>${esc(p)}</th><td><select class="salvavel simnao" id="${id(i)}_sn"><option value=""></option><option>Sim</option><option>Não</option><option>Às vezes</option></select></td><td><textarea class="salvavel" id="${id(i)}_obs" rows="1"></textarea></td></tr>`;
-                    });
-                }
-                h += '</tbody></table>';
-            });
-        });
-        document.getElementById('formulario').innerHTML = h;
-    })();
-
-    // Uma ficha por paciente (fichas.js)
-    const CHAVE_STORAGE = FonoFicha.chave({ base: "anamnese_adulto_dados", campoNome: "ad_nome" });
-
-    function marcarSim() {
-        document.querySelectorAll('select.simnao').forEach(s => s.classList.toggle('sim', s.value === 'Sim'));
-    }
-    function salvarDados() {
-        const dados = {};
-        document.querySelectorAll('.salvavel').forEach(el => { dados[el.id] = el.value; });
-        localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
-        const status = document.getElementById('statusAutoSave');
-        status.innerText = "💾 Salvo automaticamente";
-        setTimeout(() => { status.innerText = "💾 Salvamento automático ativo"; }, 2000);
-    }
-    function carregarDados() {
-        let dados = null;
-        try { dados = JSON.parse(localStorage.getItem(CHAVE_STORAGE)); } catch (e) { }
-        if (!dados) return;
-        for (const id in dados) { const el = document.getElementById(id); if (el) el.value = dados[id]; }
-        marcarSim();
-    }
-    function limparFormulario() {
-        if (confirm("Deseja realmente limpar todos os dados preenchidos desta anamnese?")) {
-            localStorage.removeItem(CHAVE_STORAGE);
-            location.reload();
-        }
-    }
-    document.getElementById('formulario').addEventListener('input', e => {
-        if (e.target.id === 'ad_nome' && localStorage.getItem(CHAVE_STORAGE) === null) return;
-        marcarSim(); salvarDados();
+// Opções de toque para as perguntas de dado (o resto continua para escrever)
+const OPC = {
+  'Sexo / gênero': { tipo: 'unica', ops: ['Feminino', 'Masculino'], outro: 'Outro…' },
+  'Estado civil': { tipo: 'unica', ops: ['Solteiro(a)', 'Casado(a) / união estável', 'Divorciado(a)', 'Viúvo(a)'] },
+  'Escolaridade': { tipo: 'unica', ops: ['Fundamental incompleto', 'Fundamental completo', 'Médio', 'Superior', 'Pós-graduação'] },
+  'Uso profissional da voz (professor, cantor, operador de telemarketing etc.)': { tipo: 'unica', ops: ['Não', 'Professor(a)', 'Cantor(a)', 'Teleatendimento', 'Outro uso profissional'], outro: 'Qual?' },
+  'Lateralidade (destro, canhoto, ambidestro)': { tipo: 'unica', ops: ['Destro', 'Canhoto', 'Ambidestro'] },
+  'Telefone / e-mail': { auto: 'contato' },
+  'Contato de emergência / acompanhante': { auto: 'resp' },
+  'Encaminhado por': { tipo: 'unica', ops: ['Procura espontânea', 'Otorrino', 'Neurologista', 'Clínico geral', 'Dentista', 'Outro profissional'], outro: 'Nome / especialidade…' },
+  'Data da avaliação': { auto: 'hoje' },
+  'Avaliador(a)': { auto: 'aval' },
+  'Data de nascimento / idade': { auto: 'nasc', rot: 'Data de nascimento' },
+  'Qual é a queixa principal, nas palavras do paciente?': { auto: 'queixa', tipo: 'longo' },
+  'Quando e como começou (súbito ou gradual)?': { tipo: 'unica', ops: ['Súbito', 'Gradual', 'Desde sempre', 'Após um evento'], outro: 'Quando? Detalhes…' },
+  'Já fez fonoterapia antes? Quando, por quanto tempo e com que resultado?': { tipo: 'unica', ops: ['Nunca fez', 'Fez e melhorou', 'Fez sem melhora', 'Faz atualmente'], outro: 'Quando, por quanto tempo…' },
+  'Quantidade de água ingerida por dia': { tipo: 'unica', ops: ['Menos de 1 litro', '1 a 2 litros', 'Mais de 2 litros'] },
+  'Consumo de café, chá preto ou refrigerante': { tipo: 'unica', ops: ['Não consome', 'Pouco', 'Moderado', 'Muito'] },
+  'Horas de sono por noite': { tipo: 'unica', ops: ['Menos de 6 horas', '6 a 8 horas', 'Mais de 8 horas'] },
+  'Exames recentes (audiometria, nasofibroscopia, videolaringoscopia, imagem)': { tipo: 'multi', ops: ['Nenhum', 'Audiometria', 'Nasofibroscopia', 'Videolaringoscopia', 'Exame de imagem'], outro: 'Resultados…' },
+  'Outros profissionais que acompanham o caso': { tipo: 'multi', ops: ['Nenhum', 'Otorrino', 'Neurologista', 'Psicólogo', 'Dentista', 'Fisioterapeuta', 'Nutricionista'], outro: 'Outros…' },
+  'Quantas horas por dia usa a voz no trabalho?': { tipo: 'unica', ops: ['Não usa no trabalho', 'Até 2 horas', '2 a 4 horas', '4 a 6 horas', 'Mais de 6 horas'] },
+  'Usa microfone ou amplificação?': { tipo: 'unica', ops: ['Sim', 'Não', 'Às vezes'] },
+  'Faz aquecimento e desaquecimento vocal?': { tipo: 'unica', ops: ['Sim', 'Não', 'Às vezes'] },
+  'Já se afastou do trabalho por problema de voz?': { tipo: 'unica', ops: ['Não', 'Sim'], outro: 'Quando, por quanto tempo…' },
+  'Em que ambiente fala (ruído, sala grande, ar-condicionado, poeira)?': { tipo: 'multi', ops: ['Ruído', 'Sala grande', 'Ar-condicionado', 'Poeira / giz', 'Ambiente aberto'], outro: 'Outro…' },
+  'Avaliações complementares a realizar': { tipo: 'multi', ops: ['Avaliação vocal', 'Avaliação de linguagem', 'Motricidade orofacial', 'Deglutição', 'Audiometria', 'Videolaringoscopia'], outro: 'Outras…' },
+  'Encaminhamentos (otorrino, neurologista, dentista, psicólogo, outros)': { tipo: 'multi', ops: ['Nenhum', 'Otorrino', 'Neurologista', 'Dentista', 'Psicólogo', 'Gastroenterologista', 'Audiologia'], outro: 'Outros…' },
+  'Frequência sugerida das sessões': { tipo: 'unica', ops: ['1x por semana', '2x por semana', '3x por semana', 'Quinzenal'] }
+};
+const CORES = ['var(--lilas)', 'var(--menta)', 'var(--amarelo)', 'var(--azul)', 'var(--rosa)', 'var(--pessego)'];
+const secoesToque = SECOES.map((sec, si) => {
+  const itens = [];
+  sec.blocos.forEach((b, bi) => {
+    if (b.sub) itens.push({ sub: b.sub });
+    b.itens.forEach((p, i) => {
+      const id = `s${si}_b${bi}_i${i}`;
+      if (b.tipo === 's') { itens.push({ id, rot: p, tipo: 'sn' }); return; }
+      if (si === 0 && bi === 0 && i === 0) { itens.push({ id: 'ad_nome', rot: p, auto: 'nome' }); return; }
+      const o = OPC[p] || {};
+      itens.push(Object.assign({ id, rot: p, tipo: b.longo ? 'longo' : 'texto' }, o, { rot: o.rot || p }));
+      if (o.auto === 'nasc') itens.push({ id: 'idade', rot: 'Idade', auto: 'idade' });
     });
-    document.getElementById('formulario').addEventListener('change', () => { marcarSim(); salvarDados(); });
-    // a data da avaliação começa com hoje
-    window.addEventListener('load', () => {
-        carregarDados();
-        const dataAval = document.getElementById('s0_b0_i12');
-        if (dataAval && !dataAval.value) dataAval.value = new Date().toLocaleDateString('pt-BR');
-        const aval = document.getElementById('s0_b0_i13');
-        if (aval && !aval.value) aval.value = 'Ingrid Cruz – CRFa 8-13571';
-    });
-    </script>
+  });
+  return { t: sec.t, cor: CORES[si % CORES.length], dados: si === 0, semResumo: si === 0, itens };
+});
+// a primeira seção mistura dados e perguntas longas: separa as perguntas da queixa
+const ident = secoesToque[0];
+const queixa = { t: '1b. Queixa', cor: CORES[0], itens: ident.itens.filter(it => it.id && it.id.startsWith('s0_b1_')) };
+ident.itens = ident.itens.filter(it => !(it.id && it.id.startsWith('s0_b1_')) && !it.sub);
+secoesToque.splice(1, 0, queixa);
+secoesToque[secoesToque.length - 1].itens.push({ id: 'resumo_achados', rot: 'Resumo da anamnese', tipo: 'longo', ph: 'Toque em "Gerar texto da conclusão" para montar a partir das respostas.' });
+FonoToque.montar({
+  base: 'anamnese_adulto_dados', campoNome: 'ad_nome', voltar: 'anamneses.html',
+  titulo: 'Anamnese Fonoaudiológica – Adulto', subtitulo: 'Modelo Ingrid Cruz',
+  conclusao: 'resumo_achados',
+  historico: { titulo: 'Anamnese Fonoaudiológica – Adulto', resumo: d => d.s5_b0_i1 ? 'Hipótese: ' + d.s5_b0_i1.slice(0, 200) : '' },
+  secoes: secoesToque
+});
+</script>
 </body>
 </html>

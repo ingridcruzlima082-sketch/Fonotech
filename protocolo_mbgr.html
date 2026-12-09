@@ -2,113 +2,9 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Protocolo MBGR (Simplificado) - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .pagina-doc { 
-            max-width: 900px; 
-            margin: 30px auto; 
-            background: #FFFFFF; 
-            padding: 40px; 
-            border-radius: 8px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.06); 
-            font-family: 'Helvetica Neue', Arial, sans-serif; 
-            color: #4A4063; 
-        }
-        .cabecalho-doc { 
-            border-bottom: 1.5px solid #B0C1DD; 
-            padding-bottom: 12px; 
-            margin-bottom: 20px; 
-            text-align: center;
-        }
-        .tabela-info { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-bottom: 20px; 
-            font-size: 13px; 
-        }
-        .tabela-info th, .tabela-info td { 
-            border: 1px solid #B0C1DD; 
-            padding: 6px 10px; 
-            text-align: left; 
-        }
-        .tabela-info th { 
-            background-color: #FAF6FB; 
-            color: #4A4063; 
-        }
-        .tabela-info input { 
-            width: 100%; 
-            border: none; 
-            background: transparent; 
-            font-family: inherit; 
-            font-size: 13px; 
-            outline: none; 
-        }
-        .painel-resumo {
-            background-color: #F6F1CB;
-            border: 1px solid #E9D3A5;
-            padding: 12px 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            font-weight: bold;
-            color: #7A6450;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .secao-titulo { 
-            background-color: #DFE8F3; 
-            color: #4A4063; 
-            padding: 6px 10px; 
-            font-size: 13px; 
-            font-weight: bold; 
-            text-transform: uppercase; 
-            border: 1px solid #B0C1DD; 
-            margin-top: 20px; 
-            margin-bottom: -1px; 
-        }
-        .tabela-mbgr { 
-            width: 100%; 
-            border-collapse: collapse; 
-            margin-bottom: 15px; 
-            font-size: 12.5px; 
-        }
-        .tabela-mbgr th, .tabela-mbgr td { 
-            border: 1px solid #B0C5DD; 
-            padding: 8px 10px; 
-            text-align: left; 
-        }
-        .tabela-mbgr th { 
-            background-color: #FAF6FB; 
-            color: #3D4E66; 
-        }
-        .tabela-mbgr input[type="text"] { 
-            width: 100%; 
-            border: none; 
-            background: transparent; 
-            font-family: inherit; 
-            font-size: 13px; 
-            outline: none; 
-            text-align: center;
-            font-weight: bold;
-            color: #293E7A;
-        }
-        .status-salvamento {
-            font-size: 12px;
-            color: #297A47;
-            font-weight: 600;
-            background: #DFF9E8;
-            padding: 4px 10px;
-            border-radius: 6px;
-            display: inline-block;
-        }
-        @media print { 
-            .no-print { display: none !important; } 
-            body { background: #FFFFFF !important; padding: 0 !important; } 
-            .pagina-doc { box-shadow: none !important; margin: 0 !important; max-width: 100% !important; padding: 10px !important; } 
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Protocolo MBGR - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#E8D5F5">
@@ -118,156 +14,62 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="FonoTech">
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
-    <script src="paciente_atual.js"></script>
     <script src="fichas.js"></script>
+    <script src="paciente_atual.js"></script>
+    <script src="ficha_toque.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 900px; margin: 20px auto; display: flex; justify-content: space-between; align-items: center;">
-        <a href="avaliacoes.html"><button style="padding: 8px 16px; background: #D3DEEE; color: #4A4063; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">⬅️ Voltar</button></a>
-        <div id="statusAutoSave" class="status-salvamento">💾 Salvamento automático ativo</div>
-    </div>
-
-    <div class="pagina-doc">
-        <div class="cabecalho-doc">
-            <div style="font-size: 11px; font-weight: bold; color: #6E6884;">AVALIAÇÃO MIOFUNCIONAL OROFACIAL</div>
-            <div style="font-size: 16px; font-weight: bold; color: #4A4063; margin-top: 4px;">PROTOCOLO MBGR (Versão Clínica Simplificada)</div>
-            <div style="font-size: 13px; font-weight: bold; color: #293E7A; margin-top: 2px;">Folha Consolidada de Lançamento de Escores[cite: 15]</div>
-        </div>
-
-        <!-- IDENTIFICAÇÃO -->
-        <table class="tabela-info">
-            <tr>
-                <td style="width: 45%;"><strong>Nome:</strong> <input type="text" id="mbgr_nome" class="salvavel" placeholder="Nome completo...">[cite: 15]</td>
-                <td style="width: 25%;"><strong>Data Nasc.:</strong> <input type="text" id="mbgr_nasc" class="salvavel" placeholder="DD/MM/AAAA">[cite: 15]</td>
-                <td style="width: 12%;"><strong>Idade:</strong> <input type="text" id="mbgr_idade" class="salvavel" placeholder="Anos/Meses">[cite: 15]</td>
-                <td style="width: 18%;"><strong>Data Exame:</strong> <input type="text" id="mbgr_data" class="salvavel">[cite: 15]</td>
-            </tr>
-        </table>
-
-        <!-- PAINEL DE SOMA AUTOMÁTICA DOS ESCORES -->
-        <div class="painel-resumo">
-            <span>📊 Escore Geral Acumulado (Soma das Alterações):</span>
-            <span id="escoreTotal" style="font-size: 18px; background: #F6E8CB; color: #4A4063; padding: 3px 12px; border-radius: 4px;">0 pontos</span>
-        </div>
-
-        <!-- TABELA CONSOLIDADA SIMPLIFICADA -->
-        <div class="secao-titulo">Lançamento Rápido de Escores por Domínio[cite: 15]</div>
-        <table class="tabela-mbgr">
-            <tr>
-                <th>Domínio / Bloco de Avaliação</th>
-                <th style="width: 120px; text-align: center;">Escore Obtido</th>
-                <th style="width: 120px; text-align: center;">Escore Máximo (Pior)[cite: 15]</th>
-            </tr>
-            <tr>
-                <td>1. Postura Corporal (Cabeça e Ombros)[cite: 15]</td>
-                <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #6E6884; font-weight: bold;">7[cite: 15]</td>
-            </tr>
-            <tr>
-                <td>2. Exame Extra-Oral (Face, Masseter, Lábios, Perfil)[cite: 15]</td>
-                <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #6E6884; font-weight: bold;">39[cite: 15]</td>
-            </tr>
-            <tr>
-                <td>3. Exame Intra-Oral (Língua, Bochechas, Palato, Oclusão)[cite: 15]</td>
-                <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #6E6884; font-weight: bold;">61[cite: 15]</td>
-            </tr>
-            <tr>
-                <td>4. Mobilidade (Lábios, Língua, Bochechas, Mandíbula)[cite: 15]</td>
-                <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #6E6884; font-weight: bold;">118[cite: 15]</td>
-            </tr>
-            <tr>
-                <td>5. Tônus e Sensibilidade (Dor à palpação)[cite: 15]</td>
-                <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #6E6884; font-weight: bold;">18[cite: 15]</td>
-            </tr>
-            <tr>
-                <td>6. Funções Orais (Respiração, Mastigação, Deglutição, Fala e Voz)[cite: 15]</td>
-                <td><input type="text" class="salvavel calc-escore" value="0"></td>
-                <td style="text-align: center; color: #6E6884; font-weight: bold;">107[cite: 15]</td>
-            </tr>
-        </table>
-
-        <!-- HIPÓTESE E CONDUTAS -->
-        <div class="secao-titulo">Síntese Diagnóstica e Conduta[cite: 15]</div>
-        <table class="tabela-mbgr">
-            <tr>
-                <td><strong>Hipótese Diagnóstica Fonoaudiológica:</strong><br><textarea class="salvavel" style="width:100%; height:70px; border:none; background:transparent; font-family:inherit; outline:none; font-size:13px;" placeholder="Resumo dos achados e diagnóstico miofuncional..."></textarea>[cite: 15]</td>
-            </tr>
-            <tr>
-                <td><strong>Plano Terapêutico / Condutas:</strong><br><textarea class="salvavel" style="width:100%; height:70px; border:none; background:transparent; font-family:inherit; outline:none; font-size:13px;" placeholder="Metas terapêuticas e orientações..."></textarea>[cite: 15]</td>
-            </tr>
-        </table>
-
-        <!-- BOTÕES DE AÇÃO -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 35px;" class="no-print">
-            <button onclick="limparFormulario()" style="background:#FAE6E6; color:#7A2929; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Limpar Ficha</button>
-            <button onclick="window.print()" style="background:#DCE3F0; color:#4A4063; padding:10px 20px; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">Imprimir / Salvar PDF</button>
-        </div>
-    </div>
-
-    <script>
-        if(!document.getElementById('mbgr_data').value) {
-            document.getElementById('mbgr_data').value = new Date().toLocaleDateString('pt-BR');
-        }
-
-        const CHAVE_STORAGE = FonoFicha.chave({ base: "ficha_mbgr_simplificado_v1", campoNome: "mbgr_nome" });
-
-        function calcularTotalEscores() {
-            const inputsEscore = document.querySelectorAll('.calc-escore');
-            let soma = 0;
-            inputsEscore.forEach(input => {
-                let valor = parseInt(input.value);
-                if (!isNaN(valor)) {
-                    soma += valor;
-                }
-            });
-            document.getElementById('escoreTotal').innerText = `${soma} pontos`;
-        }
-
-        document.querySelectorAll('.salvavel').forEach(el => {
-            el.addEventListener('input', () => { 
-                salvarDados(); 
-                calcularTotalEscores();
-            });
-        });
-
-        function salvarDados() {
-            const inputs = document.querySelectorAll('.salvavel');
-            const dados = {};
-            inputs.forEach((el, index) => {
-                dados['input_' + index] = el.value;
-            });
-            localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
-            
-            const status = document.getElementById('statusAutoSave');
-            status.innerText = "💾 Salvo automaticamente";
-            setTimeout(() => { status.innerText = "💾 Salvamento automático ativo"; }, 2000);
-        }
-
-        function carregarDados() {
-            const salvos = localStorage.getItem(CHAVE_STORAGE);
-            if (!salvos) return;
-            const dados = JSON.parse(salvos);
-            const inputs = document.querySelectorAll('.salvavel');
-            inputs.forEach((el, index) => {
-                if (dados['input_' + index] !== undefined) {
-                    el.value = dados['input_' + index];
-                }
-            });
-            calcularTotalEscores();
-        }
-
-        function limparFormulario() {
-            if (confirm("Deseja realmente limpar todos os dados desta avaliação MBGR?")) {
-                localStorage.removeItem(CHAVE_STORAGE);
-                location.reload();
-            }
-        }
-
-        window.onload = carregarDados;
-    </script>
+<script>
+// Identificação comum (vem do cadastro do paciente)
+const IDENT = (extras = []) => ({ t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+    { id: 'nome', rot: 'Paciente', auto: 'nome' },
+    { id: 'nasc', rot: 'Data de nascimento', auto: 'nasc', ph: 'DD/MM/AAAA' },
+    { id: 'idade', rot: 'Idade', auto: 'idade' },
+    { id: 'data', rot: 'Data da avaliação', auto: 'hoje' },
+    ...extras,
+    { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+]});
+const AP = ['Adequado', 'Alterado'];
+const PRES = ['Presente', 'Restrito', 'Ausente'];
+const DOM = [['d1', '1. Postura corporal (cabeça e ombros)', 7], ['d2', '2. Exame extraoral (face, masseter, lábios, perfil)', 39], ['d3', '3. Exame intraoral (língua, bochechas, palato, oclusão)', 61], ['d4', '4. Mobilidade (lábios, língua, bochechas, mandíbula)', 118], ['d5', '5. Tônus e sensibilidade (dor à palpação)', 18], ['d6', '6. Funções orais (respiração, mastigação, deglutição, fala e voz)', 107]];
+const n = v => { const x = parseFloat(String(v || '').replace(',', '.')); return isFinite(x) ? x : null; };
+const soma = d => DOM.reduce((a, [id]) => a + (n(d[id]) || 0), 0);
+FonoToque.montar({
+  base: 'ficha_mbgr_simplificado_v1', campoNome: 'mbgr_nome', voltar: 'avaliacoes.html',
+  titulo: 'Protocolo MBGR', subtitulo: 'Avaliação miofuncional orofacial · versão clínica simplificada · folha de escores',
+  conclusao: 'plano_texto',
+  historico: { titulo: 'Protocolo MBGR', resumo: d => DOM.some(([id]) => n(d[id]) !== null) ? `Escore total ${soma(d)}/350` + (d.hipotese ? ' · ' + d.hipotese.replace(/; /g, ', ') : '') : '' },
+  converter: d => {
+    if (!d || d._toque || d.input_0 === undefined) return null;
+    const out = { mbgr_nome: d.input_0 || '', mbgr_nasc: d.input_1 || '', mbgr_idade: d.input_2 || '', mbgr_data: d.input_3 || '' };
+    DOM.forEach(([id], i) => { if (d['input_' + (4 + i)]) out[id] = d['input_' + (4 + i)]; });
+    if (d.input_10) out.hipotese__outro = d.input_10;
+    if (d.input_11) out.plano_texto = d.input_11;
+    return { dados: out };
+  },
+  secoes: [
+    { t: 'Identificação', dados: true, cor: 'var(--lilas)', semResumo: true, itens: [
+      { id: 'mbgr_nome', rot: 'Nome', auto: 'nome' },
+      { id: 'mbgr_nasc', rot: 'Data de nascimento', auto: 'nasc' },
+      { id: 'mbgr_idade', rot: 'Idade', auto: 'idade' },
+      { id: 'mbgr_data', rot: 'Data do exame', auto: 'hoje' },
+      { id: 'avaliador', rot: 'Avaliadora', auto: 'aval' }
+    ]},
+    { t: 'Escores por domínio', cor: 'var(--menta)', itens: [
+      { sub: 'Digite o escore obtido em cada domínio (quanto maior, mais alterado). O total é somado sozinho.' },
+      ...DOM.map(([id, rot, max]) => ({ id, rot, tipo: 'medida', un: 'de ' + max + ' pontos' })),
+      { id: 'total', rot: 'Escore geral (soma das alterações)', tipo: 'calc', f: d => DOM.some(([id]) => n(d[id]) !== null) ? soma(d) + ' de 350 pontos' : '' },
+      { id: 'mais_alterado', rot: 'Domínio mais alterado (proporção do máximo)', tipo: 'calc', f: d => { const r = DOM.filter(([id]) => n(d[id])).map(([id, rot, max]) => [rot.replace(/^\d+\.\s*/, ''), n(d[id]) / max]).sort((a, b) => b[1] - a[1]); return r.length ? `${r[0][0]} (${Math.round(r[0][1] * 100)}% do máximo)` : ''; } }
+    ]},
+    { t: 'Síntese diagnóstica e conduta', cor: 'var(--pessego)', semResumo: true, itens: [
+      { id: 'hipotese', rot: 'Hipótese diagnóstica fonoaudiológica', tipo: 'multi', outro: true, ops: ['Sem alterações miofuncionais', 'Alteração miofuncional orofacial', 'Respiração oral', 'Deglutição atípica', 'Alteração da mastigação', 'Disfunção temporomandibular', 'Alteração do frênulo lingual', 'Alteração de fala de origem miofuncional'] },
+      { id: 'gravidade', rot: 'Grau', tipo: 'unica', ops: ['Leve', 'Moderado', 'Grave'] },
+      { id: 'conduta', rot: 'Conduta', tipo: 'multi', outro: true, ops: ['Terapia miofuncional', 'Orientação familiar', 'Otorrinolaringologista', 'Ortodontista', 'Dentista / DTM', 'Remoção de hábitos orais', 'Reavaliação'] },
+      { id: 'frequencia', rot: 'Frequência sugerida', tipo: 'unica', ops: ['1x por semana', '2x por semana', 'Quinzenal', 'Reavaliação em 3 meses'] },
+      { id: 'plano_texto', rot: 'Plano terapêutico (texto)', tipo: 'longo' }
+    ]}
+  ]
+});
+</script>
 </body>
 </html>
