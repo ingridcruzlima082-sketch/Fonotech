@@ -2,124 +2,68 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jogo da Memória dos Fonemas - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            background-color: #FAF6FB;
-            color: #4A4063;
-            margin: 0;
-            padding: 20px;
-            text-align: center;
-        }
-        .container {
-            max-width: 850px;
-            margin: 0 auto;
-        }
-        h1 {
-            color: #4A4063;
-            margin-bottom: 5px;
-            font-size: 24px;
-        }
-        p.sub {
-            color: #6E6884;
-            margin-bottom: 25px;
-            font-size: 14px;
-        }
-        .painel-controle {
-            margin-bottom: 20px;
-            background: #FFFFFF;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-        select, button {
-            padding: 8px 15px;
-            font-size: 14px;
-            border-radius: 6px;
-            border: 1px solid #B0C5DD;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        button {
-            background-color: #CFE0F7;
-            color: #4A4063;
-            border: none;
-        }
-        button:hover {
-            background-color: #CBD5F6;
-        }
-        .placar {
-            font-weight: bold;
-            color: #3D4E66;
-            font-size: 15px;
-        }
-        .grid-memoria {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            max-width: 650px;
-            margin: 0 auto;
-        }
-        @media (max-width: 600px) {
-            .grid-memoria { grid-template-columns: repeat(3, 1fr); }
-        }
-        .carta {
-            aspect-ratio: 1;
-            background-color: #CBDBF6;
-            border-radius: 10px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 36px;
-            color: #4A4063;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
-            transition: transform 0.3s ease, background-color 0.3s;
-            user-select: none;
-        }
-        .carta span.emoji {
-            font-size: 40px;
-        }
-        .carta span.texto-palavra {
-            font-size: 12px;
-            font-weight: bold;
-            margin-top: 4px;
-            display: none;
-        }
-        .carta.virada {
-            background-color: #FFFFFF;
-            color: #4A4063;
-            border: 2px solid #A5BFE9;
-        }
-        .carta.virada span.texto-palavra {
-            display: block;
-        }
-        .carta.encontrada {
-            background-color: #DFF9E8;
-            color: #297A48;
-            border: 2px solid #A5E9BE;
-            cursor: default;
-        }
-        .carta.encontrada span.texto-palavra {
-            display: block;
-        }
-        .voltar-link {
-            display: inline-block;
-            margin-top: 25px;
-            text-decoration: none;
-            color: #6E6884;
-            font-weight: bold;
-        }
-        .voltar-link:hover {
-            color: #4A4063;
-        }
+        :root { --fundo: #F7F1FA; --texto: #4A4063; --suave: #6E6884; --lilas: #E8D5F5; --rosa: #F8D7E3; --azul: #CFE0F7; --amarelo: #FDF1C3; --menta: #CDEFE0; --pessego: #FBD3C1; --roxo: #7B5EA7; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 16px; background: var(--fundo); color: var(--texto); font-family: 'Lora', Georgia, serif; text-align: center; -webkit-text-size-adjust: 100%; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .topo a { background: #fff; padding: 8px 14px; border-radius: 999px; text-decoration: none; color: var(--texto); font-size: 14px; box-shadow: 0 3px 12px rgba(74,64,99,.07); }
+        h1 { font-family: 'Playfair Display', Georgia, serif; font-size: 28px; margin: 10px 0 2px; }
+        p.sub { color: var(--suave); margin: 0 0 16px; font-size: 15px; }
+        .painel { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); margin-bottom: 18px; text-align: left; }
+        details.painel summary { list-style: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 16px; }
+        details.painel summary::-webkit-details-marker { display: none; }
+        details.painel .trocar { background: var(--lilas); border-radius: 999px; padding: 6px 14px; font-size: 14px; font-weight: 700; }
+        details.painel[open] .trocar { background: #F3ECF8; }
+        details.painel[open] .trocar::after { content: ''; }
+        .painel h3 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+        .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+        .linha:last-child { margin-bottom: 0; }
+        input#nomePacienteMemoria { font: inherit; font-size: 15px; padding: 9px 12px; border-radius: 12px; border: 1.5px solid #E2D6EC; min-width: 220px; color: var(--texto); }
+        .grupo-alvos { margin-bottom: 10px; }
+        .grupo-alvos > small { display: block; font-weight: 700; color: var(--roxo); margin: 4px 0 6px; font-size: 13px; }
+        .chip { font: inherit; font-size: 14.5px; border: 1.5px solid #E2D6EC; background: #fff; color: var(--texto); padding: 7px 13px; border-radius: 999px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .chip:hover { border-color: #CDB6E6; }
+        .chip.on { background: #DCC6F0; border-color: #9F82C6; font-weight: 700; }
+        .chip.novo::after { content: ' novo'; font-size: 10.5px; background: var(--amarelo); border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: 2px; font-weight: 700; }
+        .placar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+        .placar div { background: #fff; border-radius: 14px; padding: 8px 16px; font-size: 14px; color: var(--suave); box-shadow: 0 3px 12px rgba(74,64,99,.06); }
+        .placar b { color: var(--texto); font-size: 18px; }
+        .alvo-atual { font-weight: 700; font-size: 17px; margin-bottom: 12px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; max-width: 680px; margin: 0 auto; }
+        .grid.g5 { grid-template-columns: repeat(4, 1fr); }
+        @media (max-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 9px; } .grid.q4 { grid-template-columns: repeat(4, 1fr); } }
+        .carta { aspect-ratio: 1; perspective: 700px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .carta .in { position: relative; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+        .carta.virada .in, .carta.encontrada .in { transform: rotateY(180deg); }
+        .face { position: absolute; inset: 0; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(74,64,99,.1); }
+        .verso { background: linear-gradient(135deg, #E3D0F3, #F6D3E1); font-size: 30px; }
+        .frente { background: #fff; transform: rotateY(180deg); border: 2px solid #D9C6EC; padding: 4px; }
+        .frente .emoji { font-size: clamp(34px, 9vw, 50px); line-height: 1.1; }
+        .frente .palavra { font-size: clamp(12px, 3.2vw, 15px); margin-top: 4px; letter-spacing: .02em; }
+        .frente .palavra b { color: #C2417A; text-decoration: underline; text-underline-offset: 3px; }
+        .sem-palavra .frente .palavra { display: none; }
+        .carta.encontrada .frente { background: #E9F8F0; border-color: #9ED9BB; }
+        .carta.encontrada { cursor: default; }
+        .producao { max-width: 680px; margin: 16px auto 0; background: #fff; border-radius: 18px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); display: none; }
+        .producao.ativa { display: block; animation: sobe .25s ease-out; }
+        @keyframes sobe { from { transform: translateY(10px); opacity: 0; } }
+        .producao .pal { font-size: 22px; font-weight: 700; margin: 4px 0 10px; }
+        .producao .pal b { color: #C2417A; }
+        .producao button { font: inherit; font-weight: 700; font-size: 15px; border: 0; border-radius: 12px; padding: 10px 18px; margin: 3px; cursor: pointer; }
+        .b-ok { background: var(--menta); color: #22543d; }
+        .b-err { background: #FAE0E0; color: #7A2929; }
+        .b-falar { background: var(--azul); color: var(--texto); }
+        .acoes { margin-top: 16px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .acoes button { font: inherit; font-weight: 700; border: 0; border-radius: 12px; padding: 11px 18px; cursor: pointer; background: var(--lilas); color: var(--texto); }
+        .registro { max-width: 680px; margin: 10px auto 0; font-size: 14px; color: var(--suave); }
+        .registro span { display: inline-block; margin: 3px; padding: 3px 10px; border-radius: 999px; background: #fff; }
+        .registro span.ok { background: #E3F6EC; }
+        .registro span.err { background: #FBE4E4; }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
@@ -134,222 +78,213 @@
     <script src="historico_jogos.js"></script>
 </head>
 <body>
-    <div class="container">
-        <h1>🧠 Jogo da Memória dos Fonemas</h1>
-        <p class="sub">Estimulação visual e fonológica com figuras e palavras</p>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🧠 Jogo da Memória dos Fonemas</h1>
+    <p class="sub">Encontre os pares e fale cada palavra</p>
 
-        <div class="painel-controle">
-            <label for="seletorFonema"><strong>Selecionar Fonema / Alvo:</strong></label>
-            <input type="text" id="nomePacienteMemoria" placeholder="Escolha ou digite o paciente" style="padding:8px 10px;border-radius:8px;border:1px solid #D6D1E0;min-width:200px">
-            <select id="seletorFonema" onchange="mudarFonema()">
-                <optgroup label="Fonemas Isolados">
-                    <option value="som_p">Fonema /P/ (Pato, Pote, Pia, Pipa)</option>
-                    <option value="som_b">Fonema /B/ (Bato, Bote, Bia, Bola)</option>
-                    <option value="som_t">Fonema /T/ (Tia, Tato, Toca, Tapa)</option>
-                    <option value="som_d">Fonema /D/ (Dia, Dato, Doca, Dedo)</option>
-                    <option value="som_f">Fonema /F/ (Faca, Fio, Foca, Fogo)</option>
-                    <option value="som_v">Fonema /V/ (Vaca, Vio, Voca, Vela)</option>
-                    <option value="som_s">Fonema /S/ (Sapo, Selo, Sola, Sopa)</option>
-                    <option value="som_z">Fonema /Z/ (Zelo, Zona, Zebu, Zero)</option>
-                    <option value="som_k">Fonema /K/ (Cama, Cabo, Gato*, Copo)</option>
-                    <option value="som_g">Fonema /G/ (Gama, Gabo, Gato, Gola)</option>
-                </optgroup>
-                <optgroup label="Oposições Fonológicas (Pares Mínimos)">
-                    <option value="p_b">Oclusivas: /P/ vs /B/ (Pato / Bato)</option>
-                    <option value="t_d">Oclusivas: /T/ vs /D/ (Tia / Dia)</option>
-                    <option value="f_v">Fricativas: /F/ vs /V/ (Faca / Vaca)</option>
-                    <option value="s_z">Fricativas: /S/ vs /Z/ (Sapo / Zelo)</option>
-                </optgroup>
-            </select>
-            <button onclick="reiniciarJogo()">🔄 Reiniciar</button>
-            <div class="placar">Pares: <span id="contadorPares">0</span> / 6</div>
+    <div class="linha" style="justify-content:center"><input type="text" id="nomePacienteMemoria" placeholder="Escolha ou digite o paciente"></div>
+    <details class="painel" id="painelCfg">
+        <summary><span>⚙️ Alvo: <b id="resumoCfg"></b></span><span class="trocar">Trocar ▾</span></summary>
+        <h3 style="margin-top:12px">Alvo</h3>
+        <div id="alvos"></div>
+        <h3 style="margin-top:6px">Opções</h3>
+        <div class="linha" id="opcoes">
+            <span style="font-size:14px;color:#6E6884">Pares:</span>
+            <button class="chip" data-pares="4">4</button><button class="chip on" data-pares="6">6</button><button class="chip" data-pares="8">8</button>
+            <span style="width:10px"></span>
+            <button class="chip on" id="optPalavra">🔤 Mostrar a palavra</button>
+            <button class="chip on" id="optFalar">🔊 Falar a palavra</button>
+            <button class="chip on" id="optProducao">✍️ Registrar a produção</button>
         </div>
+    </details>
 
-        <div class="grid-memoria" id="gridMemoria"></div>
-        <div id="salvarMemoria"></div>
+    <div class="alvo-atual" id="alvoAtual"></div>
+    <div class="placar"><div>Pares <b id="contadorPares">0 / 6</b></div><div>Jogadas <b id="contadorJogadas">0</b></div><div id="placarProd">Produção <b id="contadorProd">0 / 0</b></div></div>
 
-        <div>
-            <a href="index.html" class="voltar-link">⬅️ Voltar para a Pasta de Jogos</a>
-        </div>
+    <div class="grid" id="gridMemoria"></div>
+
+    <div class="producao" id="producao">
+        <div style="font-size:14px;color:#6E6884">Par encontrado! Peça para falar:</div>
+        <div class="pal" id="prodPalavra"></div>
+        <button class="b-ok" id="prodOk">✅ Falou certo</button>
+        <button class="b-err" id="prodErr">❌ Com erro</button>
+        <button class="b-falar" id="prodFalar">🔊 Ouvir de novo</button>
     </div>
+    <div class="registro" id="registro"></div>
+    <div id="salvarMemoria"></div>
+    <div class="acoes"><button onclick="iniciarJogo()">🔄 Nova rodada (outras palavras)</button></div>
+</div>
 
-    <script>
-        // Banco de itens contendo { nome, emoji }
-        const itensBanco = {
-            som_p: [
-                {n: "Pato", e: "🦆"}, {n: "Pote", e: "🏺"}, {n: "Pia", e: "🚰"}, {n: "Pipa", e: "🪁"},
-                {n: "Pato", e: "🦆"}, {n: "Pote", e: "🏺"}, {n: "Pia", e: "🚰"}, {n: "Pipa", e: "🪁"},
-                {n: Perna = "Perna", e: "🦵"}, {n: Perna = "Perna", e: "🦵"}, {n: "Pêra", e: "🍐"}, {n: "Pêra", e: "🍐"}
-            ],
-            som_b: [
-                {n: "Bola", e: "⚽"}, {n: "Bala", e: "🍬"}, {n: "Bebê", e: "👶"}, {n: "Bota", e: "👢"},
-                {n: "Bola", e: "⚽"}, {n: "Bala", e: "🍬"}, {n: "Bebê", e: "👶"}, {n: "Bota", e: "👢"},
-                {n: "Banana", e: "🍌"}, {n: "Banana", e: "🍌"}, {n: "Baú", e: "📦"}, {n: "Baú", e: "📦"}
-            ],
-            som_t: [
-                {n: "Tia", e: "👩‍🏫"}, {n: "Teia", e: "🕸️"}, {n: "Toca", e: "🕳️"}, {n: "Tapa", e: "👋"},
-                {n: "Tia", e: "👩‍🏫"}, {n: "Teia", e: "🕸️"}, {n: "Toca", e: "🕳️"}, {n: "Tapa", e: "👋"},
-                {n: "Tatu", e: "🐾"}, {n: "Tatu", e: "🐾"}, {n: "Teto", e: "🏠"}, {n: "Teto", e: "🏠"}
-            ],
-            som_d: [
-                {n: "Dia", e: "☀️"}, {n: "Dedo", e: "👍"}, {n: "Dado", e: "🎲"}, {n: "Doce", e: "🧁"},
-                {n: "Dia", e: "☀️"}, {n: "Dedo", e: "👍"}, {n: "Dado", e: "🎲"}, {n: "Doce", e: "🧁"},
-                {n: "Dente", e: "🦷"}, {n: "Dente", e: "🦷"}, {n: "Dominó", e: "🁫"}, {n: "Dominó", e: "🁫"}
-            ],
-            som_f: [
-                {n: "Faca", e: "🔪"}, {n: "Fio", e: "🧵"}, {n: "Foca", e: "🦭"}, {n: "Fogo", e: "🔥"},
-                {n: "Faca", e: "🔪"}, {n: "Fio", e: "🧵"}, {n: "Foca", e: "🦭"}, {n: "Fogo", e: "🔥"},
-                {n: "Fada", e: "🧚‍♀️"}, {n: "Fada", e: "🧚‍♀️"}, {n: "Folha", e: "🍃"}, {n: "Folha", e: "🍃"}
-            ],
-            som_v: [
-                {n: "Vaca", e: "🐮"}, {n: "Vela", e: "🕯️"}, {n: "Vaso", e: "🏺"}, {n: "Uva", e: "🍇"},
-                {n: "Vaca", e: "🐮"}, {n: "Vela", e: "🕯️"}, {n: "Vaso", e: "🏺"}, {n: "Uva", e: "🍇"},
-                {n: "Vidro", e: "🪟"}, {n: "Vidro", e: "🪟"}, {n: "Vila", e: "🏘️"}, {n: "Vila", e: "🏘️"}
-            ],
-            som_s: [
-                {n: "Sapo", e: "🐸"}, {n: "Selo", e: "✉️"}, {n: "Sola", e: "👞"}, {n: "Sopa", e: "🍲"},
-                {n: "Sapo", e: "🐸"}, {n: "Selo", e: "✉️"}, {n: "Sola", e: "👞"}, {n: "Sopa", e: "🍲"},
-                {n: "Saco", e: "🛍️"}, {n: "Saco", e: "🛍️"}, {n: "Sofá", e: "🛋️"}, {n: "Sofá", e: "🛋️"}
-            ],
-            som_z: [
-                {n: "Zebra", e: "🦓"}, {n: "Zero", e: "0️⃣"}, {n: "Zangão", e: "🐝"}, {n: "Zíper", e: "🤐"},
-                {n: "Zebra", e: "🦓"}, {n: "Zero", e: "0️⃣"}, {n: "Zangão", e: "🐝"}, {n: "Zíper", e: "🤐"},
-                {n: "Zelo", e: "✨"}, {n: "Zelo", e: "✨"}, {n: "Zico", e: "⚽"}, {n: "Zico", e: "⚽"}
-            ],
-            som_k: [
-                {n: "Cama", e: "🛏️"}, {n: "Cabo", e: "🔌"}, {n: "Copo", e: "🥛"}, {n: "Casa", e: "🏠"},
-                {n: "Cama", e: "🛏️"}, {n: "Cabo", e: "🔌"}, {n: "Copo", e: "🥛"}, {n: "Casa", e: "🏠"},
-                {n: "Cão", e: "🐶"}, {n: "Cão", e: "🐶"}, {n: "Chave", e: "🔑"}, {n: "Chave", e: "🔑"}
-            ],
-            som_g: [
-                {n: "Gato", e: "🐱"}, {n: "Gola", e: "👕"}, {n: "Gelo", e: "🧊"}, {n: "Galo", e: "🐓"},
-                {n: "Gato", e: "🐱"}, {n: "Gola", e: "👕"}, {n: "Gelo", e: "🧊"}, {n: "Galo", e: "🐓"},
-                {n: "Gota", e: "💧"}, {n: "Gota", e: "💧"}, {n: "Goiaba", e: "🍈"}, {n: "Goiaba", e: "🍈"}
-            ],
-            p_b: [
-                {n: "Pato", e: "🦆"}, {n: "Bato", e: "🥊"}, {n: "Pia", e: "🚰"}, {n: "Bia", e: "👧"}, 
-                {n: "Pote", e: "🏺"}, {n: "Bote", e: "🛶"}, {n: "Pato", e: "🦆"}, {n: "Bato", e: "🥊"}, 
-                {n: "Pia", e: "🚰"}, {n: "Bia", e: "👧"}, {n: "Pote", e: "🏺"}, {n: "Bote", e: "🛶"}
-            ],
-            t_d: [
-                {n: "Tia", e: "👩‍🏫"}, {n: "Dia", e: "☀️"}, {n: "Tato", e: "🖐️"}, {n: "Dato", e: "📅"}, 
-                {n: "Toca", e: "🕳️"}, {n: "Doca", e: "⚓"}, {n: "Tia", e: "👩‍🏫"}, {n: "Dia", e: "☀️"}, 
-                {n: "Tato", e: "🖐️"}, {n: "Dato", e: "📅"}, {n: "Toca", e: "🕳️"}, {n: "Doca", e: "⚓"}
-            ],
-            f_v: [
-                {n: "Faca", e: "🔪"}, {n: "Vaca", e: "🐮"}, {n: "Fio", e: "🧵"}, {n: "Vio", e: "🎻"}, 
-                {n: "Foca", e: "🦭"}, {n: "Voca", e: "🗣️"}, {n: "Faca", e: "🔪"}, {n: "Vaca", e: "🐮"}, 
-                {n: "Fio", e: "🧵"}, {n: "Vio", e: "🎻"}, {n: "Foca", e: "🦭"}, {n: "Voca", e: "🗣️"}
-            ],
-            s_z: [
-                {n: "Sapo", e: "🐸"}, {n: "Zelo", e: "✨"}, {n: "Selo", e: "✉️"}, {n: "Zero", e: "0️⃣"}, 
-                {n: "Sola", e: "👞"}, {n: "Zola", e: "🌀"}, {n: "Sapo", e: "🐸"}, {n: "Zelo", e: "✨"}, 
-                {n: "Selo", e: "✉️"}, {n: "Zero", e: "0️⃣"}, {n: "Sola", e: "👞"}, {n: "Zola", e: "🌀"}
-            ]
-        };
+<script>
+// ---------- Banco de palavras ----------
+// Cada alvo: nome, grupo, marcação do som-alvo na palavra e as palavras [palavra, figura].
+// A cada rodada o jogo sorteia as palavras, então as cartas mudam de uma partida para outra.
+const V = 'aeiouáéíóúâêôãõ';
+const marca = re => w => w.replace(re, '<b>$&</b>');
+const ALVOS = [
+  // Encontros consonantais e dígrafo
+  { id: 'pl', grupo: 'Encontros consonantais e dígrafo', nome: 'PL', novo: true, m: marca(/pl/gi), p: [['Planta', '🪴'], ['Placa', '🪧'], ['Planeta', '🪐'], ['Pluma', '🪶'], ['Aplauso', '👏'], ['Diploma', '📜'], ['Templo', '🛕'], ['Plateia', '🎭'], ['Explosão', '💥']] },
+  { id: 'fl', grupo: 'Encontros consonantais e dígrafo', nome: 'FL', novo: true, m: marca(/fl/gi), p: [['Flor', '🌸'], ['Flecha', '🏹'], ['Floresta', '🌳'], ['Flamingo', '🦩'], ['Floco de neve', '❄️'], ['Flauta', '🎶'], ['Inflável', '🎈']] },
+  { id: 'pr', grupo: 'Encontros consonantais e dígrafo', nome: 'PR', novo: true, m: marca(/pr/gi), p: [['Prato', '🍽️'], ['Presente', '🎁'], ['Prédio', '🏢'], ['Praia', '🏖️'], ['Princesa', '👸'], ['Prancha', '🏄'], ['Prova', '📝'], ['Pregador', '🧷'], ['Professora', '👩‍🏫']] },
+  { id: 'dr', grupo: 'Encontros consonantais e dígrafo', nome: 'DR', novo: true, m: marca(/dr/gi), p: [['Dragão', '🐉'], ['Quadro', '🖼️'], ['Pedra', '🪨'], ['Ladrão', '🦹'], ['Vidro', '🪟'], ['Dromedário', '🐪'], ['Madrugada', '🌙'], ['Padrinho', '🤵'], ['Quadrado', '🟪']] },
+  { id: 'lh', grupo: 'Encontros consonantais e dígrafo', nome: 'LH (dígrafo)', novo: true, m: marca(/lh/gi), p: [['Abelha', '🐝'], ['Folha', '🍃'], ['Coelho', '🐰'], ['Olho', '👁️'], ['Palhaço', '🤡'], ['Ovelha', '🐑'], ['Agulha', '🪡'], ['Milho', '🌽'], ['Orelha', '👂'], ['Joelho', '🦵'], ['Baralho', '🃏']] },
+  // R vibrante
+  { id: 'r_fraco', grupo: 'R vibrante', nome: 'R fraco (vibrante simples)', novo: true, m: w => w.replace(new RegExp(`([${V}])(r)(?=[${V}])`, 'gi'), '$1<b>$2</b>'), p: [['Arara', '🦜'], ['Barata', '🪳'], ['Coroa', '👑'], ['Pirulito', '🍭'], ['Girafa', '🦒'], ['Cenoura', '🥕'], ['Pera', '🍐'], ['Tesoura', '✂️'], ['Muro', '🧱'], ['Cereja', '🍒'], ['Careca', '👨‍🦲'], ['Farol', '🚨']] },
+  { id: 'r_forte', grupo: 'R vibrante', nome: 'R forte (vibrante múltipla)', novo: true, m: w => w.replace(/^r|rr/gi, '<b>$&</b>'), p: [['Rato', '🐭'], ['Rosa', '🌹'], ['Relógio', '⌚'], ['Rei', '🤴'], ['Roda', '🛞'], ['Rádio', '📻'], ['Raposa', '🦊'], ['Carro', '🚗'], ['Cachorro', '🐕'], ['Terra', '🌍'], ['Garrafa', '🍾'], ['Gorro', '🧢']] },
+  { id: 'r_par', grupo: 'R vibrante', nome: 'R fraco × R forte (pares mínimos)', novo: true, m: w => w.replace(/rr/gi, '<b>$&</b>').replace(new RegExp(`([${V}])(r)(?=[${V}])`, 'gi'), '$1<b>$2</b>'), p: [['Caro', '💰'], ['Carro', '🚗'], ['Muro', '🧱'], ['Murro', '👊'], ['Coro', '🎤'], ['Corro', '🏃'], ['Era', '⏳'], ['Erra', '❌']] },
+  // Fonemas isolados
+  { id: 'som_p', grupo: 'Fonemas', nome: '/p/', m: marca(/p/gi), p: [['Pato', '🦆'], ['Pipa', '🪁'], ['Pia', '🚰'], ['Pera', '🍐'], ['Perna', '🦵'], ['Pote', '🏺'], ['Pé', '🦶'], ['Pipoca', '🍿'], ['Peixe', '🐟']] },
+  { id: 'som_b', grupo: 'Fonemas', nome: '/b/', m: marca(/b/gi), p: [['Bola', '⚽'], ['Bala', '🍬'], ['Bebê', '👶'], ['Bota', '👢'], ['Banana', '🍌'], ['Baú', '📦'], ['Boné', '🧢'], ['Bolo', '🎂'], ['Balão', '🎈']] },
+  { id: 'som_t', grupo: 'Fonemas', nome: '/t/', m: marca(/t/gi), p: [['Tatu', '🦔'], ['Teia', '🕸️'], ['Tomate', '🍅'], ['Tapete', '🧶'], ['Telefone', '☎️'], ['Tambor', '🥁'], ['Tigre', '🐯'], ['Tesoura', '✂️'], ['Tartaruga', '🐢']] },
+  { id: 'som_d', grupo: 'Fonemas', nome: '/d/', m: marca(/d/gi), p: [['Dado', '🎲'], ['Dedo', '☝️'], ['Dente', '🦷'], ['Doce', '🧁'], ['Dinossauro', '🦕'], ['Dinheiro', '💵'], ['Dia', '☀️'], ['Diamante', '💎'], ['Pudim', '🍮']] },
+  { id: 'som_k', grupo: 'Fonemas', nome: '/k/', m: marca(/c(?=[aou])|qu/gi), p: [['Cama', '🛏️'], ['Copo', '🥛'], ['Casa', '🏠'], ['Coco', '🥥'], ['Cavalo', '🐴'], ['Caneca', '☕'], ['Queijo', '🧀'], ['Cobra', '🐍'], ['Coruja', '🦉']] },
+  { id: 'som_g', grupo: 'Fonemas', nome: '/g/', m: marca(/g(?=[aou])|gu(?=[ei])/gi), p: [['Gato', '🐱'], ['Galo', '🐓'], ['Gota', '💧'], ['Goiaba', '🍐'], ['Gorila', '🦍'], ['Garfo', '🍴'], ['Foguete', '🚀'], ['Guarda-chuva', '☂️'], ['Formiga', '🐜']] },
+  { id: 'som_f', grupo: 'Fonemas', nome: '/f/', m: marca(/f/gi), p: [['Faca', '🔪'], ['Foca', '🦭'], ['Fogo', '🔥'], ['Fada', '🧚'], ['Folha', '🍃'], ['Fita', '🎀'], ['Fogão', '🍳'], ['Café', '☕'], ['Sofá', '🛋️']] },
+  { id: 'som_v', grupo: 'Fonemas', nome: '/v/', m: marca(/v/gi), p: [['Vaca', '🐮'], ['Vela', '🕯️'], ['Uva', '🍇'], ['Vaso', '🏺'], ['Violão', '🎸'], ['Vulcão', '🌋'], ['Ovo', '🥚'], ['Luva', '🧤'], ['Chave', '🔑']] },
+  { id: 'som_s', grupo: 'Fonemas', nome: '/s/', m: marca(/^s|ss|ç|c(?=[ei])/gi), p: [['Sapo', '🐸'], ['Sol', '☀️'], ['Sopa', '🍲'], ['Sofá', '🛋️'], ['Sino', '🔔'], ['Saia', '👗'], ['Pássaro', '🐦'], ['Palhaço', '🤡'], ['Cebola', '🧅']] },
+  { id: 'som_z', grupo: 'Fonemas', nome: '/z/', m: marca(/z/gi), p: [['Zebra', '🦓'], ['Zero', '0️⃣'], ['Zíper', '🤐'], ['Azul', '🔵'], ['Casa', '🏠'], ['Mesa', '🪑'], ['Rosa', '🌹'], ['Buzina', '📯'], ['Camisa', '👕']] },
+  { id: 'som_ch', grupo: 'Fonemas', nome: '/ʃ/ (x, ch)', m: marca(/ch|x/gi), p: [['Chave', '🔑'], ['Chuva', '🌧️'], ['Chapéu', '🎩'], ['Xícara', '☕'], ['Peixe', '🐟'], ['Bicho', '🐛'], ['Chocolate', '🍫'], ['Bruxa', '🧙‍♀️'], ['Mochila', '🎒']] },
+  { id: 'som_j', grupo: 'Fonemas', nome: '/ʒ/ (j, g)', m: marca(/j|g(?=[ei])/gi), p: [['Jacaré', '🐊'], ['Janela', '🪟'], ['Joaninha', '🐞'], ['Girafa', '🦒'], ['Gelo', '🧊'], ['Queijo', '🧀'], ['Beijo', '💋'], ['Laranja', '🍊'], ['Tigela', '🥣']] },
+  // Pares mínimos
+  { id: 'p_b', grupo: 'Pares mínimos', nome: '/p/ × /b/', m: marca(/^[pb]/gi), p: [['Pato', '🦆'], ['Bato', '🥊'], ['Pia', '🚰'], ['Bia', '👧'], ['Pote', '🏺'], ['Bote', '🛶'], ['Pala', '🧢'], ['Bala', '🍬']] },
+  { id: 't_d', grupo: 'Pares mínimos', nome: '/t/ × /d/', m: marca(/^[td]/gi), p: [['Tia', '👩'], ['Dia', '☀️'], ['Toca', '🕳️'], ['Doca', '⚓'], ['Tom', '🎵'], ['Dom', '🎁'], ['Tente', '⛺'], ['Dente', '🦷']] },
+  { id: 'f_v', grupo: 'Pares mínimos', nome: '/f/ × /v/', m: marca(/^[fv]/gi), p: [['Faca', '🔪'], ['Vaca', '🐮'], ['Fila', '🧍'], ['Vila', '🏘️'], ['Foto', '📷'], ['Voto', '🗳️'], ['Fino', '📏'], ['Vinho', '🍷']] },
+  { id: 's_z', grupo: 'Pares mínimos', nome: '/s/ × /z/', m: marca(/ç|s/gi), p: [['Caça', '🏹'], ['Casa', '🏠'], ['Doce', '🧁'], ['Doze', '🔢'], ['Roça', '🌽'], ['Rosa', '🌹'], ['Assa', '🔥'], ['Asa', '🪽']] },
+  { id: 'k_g', grupo: 'Pares mínimos', nome: '/k/ × /g/', m: marca(/^[cg]/gi), p: [['Cato', '🌵'], ['Gato', '🐱'], ['Cola', '🧴'], ['Gola', '👔'], ['Calo', '🦶'], ['Galo', '🐓'], ['Cama', '🛏️'], ['Gama', '🦌']] }
+];
+// /z/ também é o s entre vogais (casa, mesa)
+(() => { const z = ALVOS.find(a => a.id === 'som_z'); z.m = w => w.replace(/z/gi, '<b>$&</b>').replace(new RegExp(`([${V}])(s)(?=[${V}])`, 'gi'), '$1<b>$2</b>'); })();
 
-        let cartasViradas = [];
-        let bloqueioTabuleiro = false;
-        let paresEncontrados = 0;
-        let totalParesJogo = 6;
+// ---------- Estado ----------
+const $ = id => document.getElementById(id);
+let alvo = ALVOS[0], nPares = 6, mostrar = true, falar = true, registrar = true;
+let viradas = [], bloqueio = false, pares = 0, jogadas = 0, total = 6, emJogo = [], producao = [], pendente = null;
 
-        function iniciarJogo() {
-            const tipo = document.getElementById('seletorFonema').value;
-            let itensOriginais = [...itensBanco[tipo]];
-            
-            // Embaralhar
-            itensOriginais.sort(() => Math.random() - 0.5);
-            totalParesJogo = itensOriginais.length / 2;
+// lembra a última escolha neste aparelho
+try { const s = JSON.parse(localStorage.getItem('fonotech_memoria_pref')) || {}; if (s.alvo) alvo = ALVOS.find(a => a.id === s.alvo) || alvo; if (s.pares) nPares = s.pares; if (s.mostrar === false) mostrar = false; if (s.falar === false) falar = false; if (s.registrar === false) registrar = false; } catch (e) { }
+const guardar = () => { try { localStorage.setItem('fonotech_memoria_pref', JSON.stringify({ alvo: alvo.id, pares: nPares, mostrar, falar, registrar })); } catch (e) { } };
 
-            const grid = document.getElementById('gridMemoria');
-            grid.innerHTML = '';
-            cartasViradas = [];
-            paresEncontrados = 0;
-            window.jogadasMemoria = 0;
-            FonoHist.iniciar('Jogo da Memória dos Fonemas', document.getElementById('nomePacienteMemoria').value);
-            document.getElementById('contadorPares').innerText = `${paresEncontrados} / ${totalParesJogo}`;
+// ---------- Escolha do alvo ----------
+function montarAlvos() {
+  const grupos = [...new Set(ALVOS.map(a => a.grupo))];
+  $('alvos').innerHTML = grupos.map(g => `<div class="grupo-alvos"><small>${g}</small>${ALVOS.filter(a => a.grupo === g).map(a => `<button class="chip${a.novo ? ' novo' : ''}${a === alvo ? ' on' : ''}" data-alvo="${a.id}">${a.nome}</button> `).join('')}</div>`).join('');
+  $('alvos').querySelectorAll('[data-alvo]').forEach(b => b.onclick = () => { alvo = ALVOS.find(a => a.id === b.dataset.alvo); guardar(); montarAlvos(); iniciarJogo(); $('painelCfg').open = false; $('gridMemoria').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+}
+document.querySelectorAll('[data-pares]').forEach(b => {
+  b.classList.toggle('on', +b.dataset.pares === nPares);
+  b.onclick = () => { nPares = +b.dataset.pares; document.querySelectorAll('[data-pares]').forEach(x => x.classList.toggle('on', x === b)); guardar(); iniciarJogo(); };
+});
+const alternar = (id, get, set) => { const b = $(id); b.classList.toggle('on', get()); b.onclick = () => { set(!get()); b.classList.toggle('on', get()); guardar(); aplicarOpcoes(); }; };
+alternar('optPalavra', () => mostrar, v => mostrar = v);
+alternar('optFalar', () => falar, v => falar = v);
+alternar('optProducao', () => registrar, v => registrar = v);
+function aplicarOpcoes() { $('gridMemoria').classList.toggle('sem-palavra', !mostrar); $('placarProd').style.display = registrar ? '' : 'none'; if (!registrar) $('producao').classList.remove('ativa'); }
 
-            itensOriginais.forEach((item, index) => {
-                const carta = document.createElement('div');
-                carta.classList.add('carta');
-                carta.dataset.nome = item.n;
-                carta.dataset.index = index;
-                
-                // Estrutura interna da carta (oculta o emoji e palavra inicialmente)
-                carta.innerHTML = `<span style="font-size: 24px;">⭐</span>`;
-                
-                carta.addEventListener('click', virarCarta);
-                grid.appendChild(carta);
-            });
-        }
+// ---------- Voz ----------
+let vozBR = null;
+function acharVoz() { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); vozBR = vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; }
+if ('speechSynthesis' in window) { acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; }
+function dizer(t, forcar) {
+  if ((!falar && !forcar) || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; if (vozBR) u.voice = vozBR; u.rate = 0.85; speechSynthesis.speak(u); } catch (e) { }
+}
 
-        function virarCarta() {
-            if (bloqueioTabuleiro) return;
-            if (this === cartasViradas[0]) return;
-            if (this.classList.contains('encontrada')) return;
+// ---------- Jogo ----------
+const embaralhar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function escolherPalavras() {
+  // pares mínimos: mantém as duplas juntas (sorteia duplas, não palavras soltas)
+  if (alvo.grupo === 'Pares mínimos' || alvo.id === 'r_par') {
+    const duplas = []; for (let i = 0; i < alvo.p.length; i += 2) duplas.push([alvo.p[i], alvo.p[i + 1]]);
+    return embaralhar(duplas).slice(0, Math.max(1, Math.floor(nPares / 2))).flat();
+  }
+  return embaralhar(alvo.p).slice(0, nPares);
+}
+function iniciarJogo() {
+  emJogo = escolherPalavras();
+  total = emJogo.length;
+  const cartas = embaralhar([...emJogo, ...emJogo]);
+  viradas = []; bloqueio = false; pares = 0; jogadas = 0; producao = []; pendente = null;
+  $('producao').classList.remove('ativa'); $('registro').innerHTML = ''; $('salvarMemoria').innerHTML = '';
+  $('alvoAtual').innerHTML = '';
+  $('resumoCfg').textContent = `${alvo.grupo === 'Fonemas' ? 'fonema ' : ''}${alvo.nome} · ${total} pares`;
+  FonoHist.iniciar('Jogo da Memória dos Fonemas', $('nomePacienteMemoria').value);
+  atualizarPlacar();
+  const g = $('gridMemoria'); g.innerHTML = ''; g.classList.toggle('q4', cartas.length % 3 !== 0);
+  cartas.forEach(([pal, fig]) => {
+    const c = document.createElement('div');
+    c.className = 'carta'; c.dataset.nome = pal;
+    c.innerHTML = `<div class="in"><div class="face verso">⭐</div><div class="face frente"><span class="emoji">${fig}</span><span class="palavra">${alvo.m(pal)}</span></div></div>`;
+    c.onclick = () => virar(c);
+    g.appendChild(c);
+  });
+  aplicarOpcoes();
+}
+function atualizarPlacar() {
+  $('contadorPares').textContent = `${pares} / ${total}`;
+  $('contadorJogadas').textContent = jogadas;
+  const ok = producao.filter(p => p.ok).length;
+  $('contadorProd').textContent = `${ok} / ${producao.length}`;
+}
+function virar(c) {
+  if (bloqueio || pendente || c.classList.contains('virada') || c.classList.contains('encontrada')) return;
+  c.classList.add('virada');
+  dizer(c.dataset.nome);
+  viradas.push(c);
+  if (viradas.length === 2) verificar();
+}
+function verificar() {
+  const [a, b] = viradas; jogadas++;
+  if (a.dataset.nome === b.dataset.nome) {
+    a.classList.add('encontrada'); b.classList.add('encontrada'); viradas = []; pares++;
+    FonoHist.tentar(a.dataset.nome, true);
+    atualizarPlacar();
+    if (registrar) pedirProducao(a.dataset.nome); else if (pares === total) fim();
+  } else {
+    bloqueio = true;
+    setTimeout(() => { a.classList.remove('virada'); b.classList.remove('virada'); viradas = []; bloqueio = false; }, 1100);
+    atualizarPlacar();
+  }
+}
+function pedirProducao(pal) {
+  pendente = pal;
+  $('prodPalavra').innerHTML = alvo.m(pal);
+  $('producao').classList.add('ativa');
+  $('producao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function marcarProducao(ok) {
+  if (!pendente) return;
+  producao.push({ pal: pendente, ok });
+  $('registro').innerHTML = producao.map(p => `<span class="${p.ok ? 'ok' : 'err'}">${p.ok ? '✅' : '❌'} ${p.pal}</span>`).join('');
+  pendente = null; $('producao').classList.remove('ativa');
+  atualizarPlacar();
+  if (pares === total) fim();
+}
+$('prodOk').onclick = () => marcarProducao(true);
+$('prodErr').onclick = () => marcarProducao(false);
+$('prodFalar').onclick = () => dizer(pendente || '', true);
 
-            this.classList.add('virada');
-            // Mostra o emoji correspondente à figura e o nome em baixo
-            const nomeItem = this.dataset.nome;
-            let emojiCorrespondente = "❓";
-            
-            // Localiza o emoji correto
-            const tipo = document.getElementById('seletorFonema').value;
-            const achei = itensBanco[tipo].find(i => i.n === nomeItem);
-            if(achei) emojiCorrespondente = achei.e;
+function textoMemoria() {
+  const ok = producao.filter(p => p.ok).length;
+  const erros = producao.filter(p => !p.ok).map(p => p.pal);
+  const partes = [];
+  if (producao.length) partes.push(`Produção: ${ok}/${producao.length} palavras corretas (${Math.round(ok / producao.length * 100)}%)` + (erros.length ? ` · Com erro: ${erros.join(', ')}` : ''));
+  partes.push(`${pares}/${total} pares em ${jogadas} jogadas (mínimo possível: ${total})`);
+  partes.push(`Alvo: ${alvo.grupo === 'Fonemas' ? 'fonema ' : ''}${alvo.nome}`);
+  return partes.join(' · ');
+}
+function fim() {
+  setTimeout(() => {
+    FonoHist._s.paciente = $('nomePacienteMemoria').value;
+    $('salvarMemoria').innerHTML = '<h2 style="font-family:Playfair Display,serif">🎉 Parabéns! Todos os pares encontrados!</h2>' + FonoHist.concluir(null, textoMemoria());
+    dizer('Parabéns!');
+  }, 350);
+}
 
-            this.innerHTML = `<span class="emoji">${emojiCorrespondente}</span><span class="texto-palavra">${nomeItem}</span>`;
-            cartasViradas.push(this);
-
-            if (cartasViradas.length === 2) {
-                verificarPar();
-            }
-        }
-
-        function textoMemoria() {
-            const sel = document.getElementById('seletorFonema');
-            const alvo = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
-            return paresEncontrados + '/' + totalParesJogo + ' pares encontrados em ' + (window.jogadasMemoria || 0) + ' jogadas (mínimo possível: ' + totalParesJogo + ') · Alvo: ' + alvo;
-        }
-        function verificarPar() {
-            const [carta1, carta2] = cartasViradas;
-            window.jogadasMemoria = (window.jogadasMemoria || 0) + 1;
-
-            if (carta1.dataset.nome === carta2.dataset.nome) {
-                carta1.classList.add('encontrada');
-                carta2.classList.add('encontrada');
-                paresEncontrados++;
-                document.getElementById('contadorPares').innerText = `${paresEncontrados} / ${totalParesJogo}`;
-                cartasViradas = [];
-
-                if (paresEncontrados === totalParesJogo) {
-                    setTimeout(() => {
-                        FonoHist._s.paciente = document.getElementById('nomePacienteMemoria').value;
-                        document.getElementById('salvarMemoria').innerHTML = '<h2 style="text-align:center">🎉 Parabéns! Todos os pares foram encontrados!</h2>' + FonoHist.concluir(null, textoMemoria());
-                    }, 300);
-                }
-            } else {
-                bloqueioTabuleiro = true;
-                setTimeout(() => {
-                    carta1.classList.remove('virada');
-                    carta1.innerHTML = `<span style="font-size: 24px;">⭐</span>`;
-                    carta2.classList.remove('virada');
-                    carta2.innerHTML = `<span style="font-size: 24px;">⭐</span>`;
-                    cartasViradas = [];
-                    bloqueioTabuleiro = false;
-                }, 1000);
-            }
-        }
-
-        function mudarFonema() {
-            iniciarJogo();
-        }
-
-        function reiniciarJogo() {
-            iniciarJogo();
-        }
-
-        window.onload = iniciarJogo;
-    </script>
+montarAlvos();
+// primeira vez neste aparelho: painel aberto para escolher; depois, começa fechado com a última escolha
+try { $('painelCfg').open = !localStorage.getItem('fonotech_memoria_pref'); } catch (e) { $('painelCfg').open = true; }
+window.addEventListener('load', iniciarJogo);
+</script>
 </body>
 </html>
