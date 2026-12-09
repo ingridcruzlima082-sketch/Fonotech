@@ -80,6 +80,13 @@
     <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
     <script src="paciente_atual.js"></script>
     <script src="fichas_soltas.js"></script>
+    <style>
+        .sub-cel { display: none; font-weight: 400; font-size: 13px; color: #6E6884; margin-top: 2px; }
+        @media (max-width: 640px) {
+            .sub-cel { display: block; }
+            table th:nth-child(2), table td:nth-child(2), table th:nth-child(3), table td:nth-child(3), table th:nth-child(4), table td:nth-child(4), table th:nth-child(5), table td:nth-child(5) { display: none; }
+        }
+    </style>
 </head>
 <body>
     <div class="no-print" style="max-width: 950px; margin: 0 auto 20px auto;">
@@ -93,6 +100,7 @@
         </div>
 
         <div id="soltas"></div>
+        <div id="totais" style="font-size:15px;color:#6E6884;margin:0 0 10px"></div>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px">
             <input type="text" id="buscaPac" placeholder="🔎 Buscar paciente..." autocomplete="off" style="flex:1;min-width:220px;max-width:420px;padding:11px 14px;border:1.5px solid #BFE3D2;border-radius:12px;font-size:15px;font-family:'Lora',serif">
             <button type="button" class="btn-salvar" id="btnNovo" style="margin:0">➕ Novo paciente</button>
@@ -140,6 +148,7 @@
                             <th>Paciente</th>
                             <th>Responsável</th>
                             <th>Contato</th>
+                            <th>Fichas</th>
                             <th>Último registro</th>
                             <th></th>
                         </tr>
@@ -174,16 +183,20 @@
                 .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
                 .filter(p => !q || p.nome.toLowerCase().includes(q) || String(p.responsavel || '').toLowerCase().includes(q));
             const tbody = document.getElementById('listaPacientes');
+            const todos = ler('fonotech_pacientes').filter(p => p && p.nome);
+            const totFichas = todos.reduce((a, p) => a + FonoSoltas.doPaciente(p.nome).length, 0);
+            document.getElementById('totais').innerHTML = `<b>${todos.length}</b> paciente${todos.length === 1 ? '' : 's'} · <b>${totFichas}</b> ficha${totFichas === 1 ? '' : 's'} preenchida${totFichas === 1 ? '' : 's'}`;
             if (!pacientes.length) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: #7A6450; font-style: italic;">${q ? 'Nenhum paciente encontrado.' : 'Nenhum paciente cadastrado ainda. Clique em ➕ Novo paciente.'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #7A6450; font-style: italic;">${q ? 'Nenhum paciente encontrado.' : 'Nenhum paciente cadastrado ainda. Clique em ➕ Novo paciente.'}</td></tr>`;
                 return;
             }
             tbody.innerHTML = pacientes.map(p => {
                 const link = 'paciente.html?paciente=' + encodeURIComponent(p.nome);
                 return `<tr style="cursor:pointer" onclick="location.href='${link}'">
-                    <td style="font-weight: 600;"><a href="${link}" style="color:#4A4063;text-decoration:none">${esc(p.nome)}</a></td>
+                    <td style="font-weight: 600;"><a href="${link}" style="color:#4A4063;text-decoration:none">${esc(p.nome)}</a><div class="sub-cel">${(n => n ? `📄 ${n} ficha${n > 1 ? 's' : ''}` : 'sem fichas')(FonoSoltas.doPaciente(p.nome).length)}${(u => u !== '—' ? ' · último registro ' + u : '')(ultimoRegistro(p.nome))}</div></td>
                     <td>${esc(p.responsavel || '-')}</td>
                     <td>${esc(p.contacto || '-')}</td>
+                    <td title="${esc(FonoSoltas.doPaciente(p.nome).map(f => f.ficha).join(', '))}">${(n => n ? `📄 ${n}` : '—')(FonoSoltas.doPaciente(p.nome).length)}</td>
                     <td>${ultimoRegistro(p.nome)}</td>
                     <td><a href="${link}" style="display:inline-block;background:#E8D5F5;color:#4A4063;padding:6px 12px;border-radius:8px;font-family:'Lora',serif;font-size:13px;text-decoration:none;white-space:nowrap">👤 Abrir ficha</a></td>
                 </tr>`;

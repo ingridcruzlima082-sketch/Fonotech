@@ -104,5 +104,17 @@ window.FonoSoltas = (function () {
     });
     return novos;
   }
-  return { encontrar, cadastrar, automatico, FICHAS, cadastrado, titulo };
+  // Fichas preenchidas de um paciente: [{ ficha, data }]
+  function doPaciente(nome) {
+    const k = String(nome || '').trim().toLowerCase();
+    const out = [];
+    FICHAS.forEach(([base, ficha]) => {
+      for (let i = 0; i < localStorage.length; i++) {
+        const ch = localStorage.key(i);
+        if (ch === base + '__' + k || (ch && ch.startsWith(base + '__' + k + ' ('))) out.push({ ficha, data: dataDe(lerJSON(localStorage.getItem(ch))) });
+      }
+    });
+    return out;
+  }
+  return { encontrar, cadastrar, automatico, doPaciente, FICHAS, cadastrado, titulo };
 })();
