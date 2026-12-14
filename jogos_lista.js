@@ -3,10 +3,16 @@
 // Para incluir um jogo novo, basta acrescentar uma linha na categoria certa.
 window.FonoJogos = (function () {
   const CATEGORIAS = [
+    { id: 'proc', nome: '🧩 Habilidades do PROC', desc: 'Comunicação, compreensão, imitação, organização e faz de conta', jogos: [
+      ['eu_quero.html', '🙋', 'Eu Quero! (Intenção e funções comunicativas)'],
+      ['siga_comando.html', '👂', 'Siga o Comando (Compreensão de ordens)'],
+      ['imita_comigo.html', '🪞', 'Imita Comigo (Imitação gestual e sonora)'],
+      ['faz_de_conta.html', '🧸', 'Faz de Conta (Simbolismo)'],
+      ['arruma_agrupa.html', '🧺', 'Arruma e Agrupa (Organização)'],
+      ['narrativa.html', '📖', 'Conte a História (Narrativa)']
+    ]},
     { id: 'oral', nome: '🗣️ Linguagem oral', desc: 'Vocabulário, compreensão, expressão, narrativa e pragmática', jogos: [
-      ['eu_quero.html', '🙋', 'Eu Quero! (Intenção comunicativa)'],
       ['pragmatica.html', '💬', 'O que você diria? (Pragmática)'],
-      ['narrativa.html', '📖', 'Conte a História (Narração)'],
       ['intencao.html', '💬', 'Intenção Comunicativa (quiz)'],
       ['lince.html', '👁️', 'Lince da Nomeação (fonemas)'],
       ['associacao_visual.html', '🧩', 'Associação e Categorização Visual'],

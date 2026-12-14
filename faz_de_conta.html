@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Faz de Conta (Simbolismo) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .palco { background: linear-gradient(135deg, #EBDDF7, #FBE9DD); border-radius: 26px; padding: 18px 14px; max-width: 640px; margin: 0 auto 12px; }
+        .palco .boneco { font-size: clamp(80px, 24vw, 120px); line-height: 1.1; display: inline-block; }
+        .palco .boneco.feliz { animation: pula .6s ease 2; }
+        @keyframes pula { 40% { transform: translateY(-14px) rotate(-5deg); } }
+        .palco .fala { display: inline-block; background: #fff; border-radius: 18px; padding: 8px 14px; font-size: 19px; font-weight: 700; margin-top: 6px; box-shadow: 0 3px 10px rgba(74,64,99,.08); }
+        .objs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 520px; margin: 0 auto 12px; }
+        .obj { background: #fff; border: 2.5px solid #EADFF2; border-radius: 18px; padding: 10px 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .obj .e { font-size: clamp(42px, 12vw, 58px); line-height: 1.15; display: block; }
+        .obj .n { font-size: 14px; color: var(--suave); }
+        .obj.certo { border-color: #6CC79A; background: #E9F8F0; }
+        .obj.errou { border-color: #EC9A9A; background: #FDECEC; animation: treme .35s; }
+        .obj.escolhido { border-color: #9F82C6; background: #EFE4FA; }
+        @keyframes treme { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .casas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 520px; margin: 0 auto 10px; }
+        .casa { border: 2.5px dashed #CDB6E6; border-radius: 16px; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px; background: rgba(255,255,255,.6); }
+        .casa .rot { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--roxo); }
+        .casa.cheia { border-style: solid; border-color: #6CC79A; background: #E9F8F0; }
+        .casa .e { font-size: 36px; }
+        .casa .n { font-size: 12px; color: var(--suave); }
+        .avaliar { display: none; }
+        .avaliar.ativo { display: block; animation: sobe .25s ease-out; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🧸 Faz de Conta</h1>
+    <p class="sub">Cuidar do bebê, brincar de mentirinha e fazer de conta com gestos</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Fases <span style="text-transform:none;letter-spacing:0;font-weight:400">(pode escolher várias; elas se alternam)</span></h3>
+            <div id="optFases"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Rodadas</span><span id="optQtd"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px">Nas fases "Vamos fingir!" e "Finja que…", tenha alguns objetos de verdade por perto (bloco, colher, caixa, banana de brinquedo) e marque como a criança fez.</div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Rodada <b id="pNum">1 / 10</b></div><div>Conseguiu <b id="pOk">0</b></div></div>
+        <div class="palco"><span class="tag" id="tagFase"></span><div><span class="boneco" id="boneco"></span></div><div class="fala" id="fala"></div></div>
+        <div class="casas oculto" id="casas"></div>
+        <div class="objs" id="objs"></div>
+        <div class="cartao avaliar" id="avaliar">
+            <div style="font-size:15px;color:#6E6884;margin-bottom:6px" id="avaliarTxt">Como a criança fez de conta?</div>
+            <button class="btn b-ok" data-av="2">✅ Fez sozinha</button>
+            <button class="btn b-meio" data-av="1">🟡 Fez com modelo</button>
+            <button class="btn b-err" data-av="0">❌ Não fez</button>
+        </div>
+        <div><button class="btn" id="btnOuvir">🔊 Ouvir</button> <button class="btn" id="btnPular">⏭️ Pular</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, sortear, esc, falar, prefs, opcoes, confete, pct, barra } = FonoJogo;
+const JOGO = 'Faz de Conta (Simbolismo)';
+// 1) Uso convencional: o bebê precisa de algo → qual objeto usar? [figura, situação, certo, errados]
+const CUIDAR = [
+  ['😋', 'O bebê está com fome!', ['🍼', 'mamadeira'], [['🧦', 'meia'], ['🔨', 'martelo']]],
+  ['🥵', 'O bebê está com sede!', ['🥤', 'copo'], [['👟', 'tênis'], ['📕', 'livro']]],
+  ['🥱', 'O bebê está com sono!', ['🛏️', 'cama'], [['🍳', 'frigideira'], ['🚗', 'carro']]],
+  ['🥶', 'O bebê está com frio!', ['🧥', 'casaco'], [['🍦', 'sorvete'], ['🩴', 'chinelo']]],
+  ['🤕', 'O bebê machucou o joelho!', ['🩹', 'curativo'], [['🍌', 'banana'], ['🎸', 'violão']]],
+  ['🌧️', 'Está chovendo e o bebê vai sair!', ['☂️', 'guarda-chuva'], [['🕶️', 'óculos de sol'], ['🍉', 'melancia']]],
+  ['😬', 'O bebê comeu. Hora de escovar os dentes!', ['🪥', 'escova'], [['🧢', 'boné'], ['⚽', 'bola']]],
+  ['🤧', 'O nariz do bebê está escorrendo!', ['🧻', 'papel'], [['📺', 'televisão'], ['🪀', 'ioiô']]],
+  ['☀️', 'Está muito sol lá fora!', ['🧢', 'boné'], [['🧤', 'luva'], ['🛏️', 'cama']]],
+  ['😢', 'O bebê está chorando…', ['🧸', 'ursinho'], [['🔪', 'faca'], ['🪨', 'pedra']]],
+  ['🧼', 'O bebê está sujo!', ['🛁', 'banheira'], [['✏️', 'lápis'], ['🎈', 'balão']]]
+];
+// 2) Sequência do faz de conta: 3 passos em ordem
+const SEQ = [
+  ['Hora de comer', [['🥣', 'prepara a papinha'], ['🥄', 'dá de colher'], ['🧻', 'limpa a boca']]],
+  ['Hora do banho', [['🛁', 'põe na banheira'], ['🧼', 'passa sabão'], ['🧴', 'passa creminho']]],
+  ['Hora de dormir', [['👚', 'veste o pijama'], ['🛏️', 'deita na cama'], ['😴', 'dorme']]],
+  ['Hora de passear', [['👟', 'calça o sapato'], ['🚪', 'abre a porta'], ['🌳', 'passeia no parque']]],
+  ['O bebê está doente', [['🤒', 'está com febre'], ['🌡️', 'mede a febre'], ['💊', 'toma o remédio']]],
+  ['Aniversário do bebê', [['🎂', 'faz o bolo'], ['🕯️', 'acende a vela'], ['🎉', 'canta parabéns']]]
+];
+// 3) Objeto substituto: o que pode virar…? [o que falta, nome, 3 objetos para escolher]
+const FINGIR = [
+  ['📞', 'um telefone', [['🍌', 'banana'], ['🧱', 'bloco'], ['🥄', 'colher']]],
+  ['🚗', 'um carro', [['📦', 'caixa'], ['🧱', 'bloco'], ['👟', 'sapato']]],
+  ['🎂', 'um bolo', [['🧱', 'bloco'], ['🥣', 'tigela'], ['📦', 'caixa']]],
+  ['🪥', 'uma escova de dentes', [['✏️', 'lápis'], ['🥄', 'colher'], ['🖍️', 'giz']]],
+  ['🎩', 'um chapéu', [['🥣', 'tigela'], ['📦', 'caixa'], ['🧺', 'cesta']]],
+  ['✈️', 'um avião', [['✏️', 'lápis'], ['📄', 'papel'], ['🥄', 'colher']]],
+  ['🎤', 'um microfone', [['🥄', 'colher'], ['🍌', 'banana'], ['🖊️', 'caneta']]],
+  ['🛏️', 'a cama do ursinho', [['📦', 'caixa'], ['🧺', 'cesta'], ['👟', 'sapato']]]
+];
+// 4) Gestos simbólicos: finja que…
+const GESTOS = [['🪥', 'está escovando os dentes'], ['🥣', 'está tomando sopa'], ['🚗', 'está dirigindo um carro'], ['😴', 'está dormindo'], ['📞', 'está falando ao telefone'],
+  ['🎸', 'está tocando violão'], ['🚿', 'está tomando banho'], ['🍦', 'está tomando sorvete'], ['🎂', 'está assoprando a vela'], ['🐶', 'está fazendo carinho no cachorro'], ['🧹', 'está varrendo a casa'], ['👶', 'está ninando o bebê']];
+const FASES = {
+  cuidar: { nome: 'Cuidar do bebê', ic: '👶', desc: 'usar o objeto certo' },
+  sequencia: { nome: 'Passo a passo', ic: '🔢', desc: 'faz de conta em sequência' },
+  fingir: { nome: 'Vamos fingir!', ic: '🪄', desc: 'um objeto vira outro' },
+  gestos: { nome: 'Finja que…', ic: '🎭', desc: 'gestos de faz de conta' }
+};
+const cfg = prefs('fonotech_fazconta_pref', { fases: ['cuidar', 'sequencia', 'fingir', 'gestos'], qtd: 10 });
+opcoes('optFases', cfg, 'fases', Object.entries(FASES).map(([k, f]) => [k, `${f.ic} ${f.nome} <small style="font-weight:400;color:#6E6884">· ${f.desc}</small>`]), null, true);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [8, '8'], [10, '10'], [12, '12']]);
+
+let rodada = 0, res = [], fase = null, A = null, travado = false, filas = {};
+function proximoDe(k, lista) { if (!filas[k] || !filas[k].length) filas[k] = embaralhar(lista); return filas[k].shift(); }
+function iniciar() {
+  if (!cfg.fases.length) return alert('Escolha pelo menos uma fase.');
+  rodada = 0; res = []; filas = {};
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('pOk').textContent = 0;
+  nova();
+}
+function nova() {
+  if (rodada >= cfg.qtd) return terminar();
+  const ordem = Object.keys(FASES).filter(k => cfg.fases.includes(k));
+  fase = ordem[rodada % ordem.length]; rodada++; travado = false;
+  $('pNum').textContent = `${rodada} / ${cfg.qtd}`;
+  $('tagFase').textContent = `${FASES[fase].ic} ${FASES[fase].nome}`;
+  $('avaliar').classList.remove('ativo'); $('casas').classList.add('oculto'); $('objs').innerHTML = ''; $('boneco').classList.remove('feliz');
+  if (fase === 'cuidar') {
+    const [fig, txt, certo, errados] = proximoDe('cuidar', CUIDAR);
+    A = { fig, txt, certo, erros: 0 };
+    $('boneco').textContent = '👶' + fig; $('fala').textContent = txt + ' O que vamos usar?';
+    $('objs').innerHTML = embaralhar([certo, ...errados]).map(o => `<div class="obj" data-n="${esc(o[1])}"><span class="e">${o[0]}</span><span class="n">${esc(o[1])}</span></div>`).join('');
+    $('objs').querySelectorAll('.obj').forEach(el => el.onclick = () => escolherCuidar(el));
+  } else if (fase === 'sequencia') {
+    const [titulo, passos] = proximoDe('sequencia', SEQ);
+    A = { titulo, passos, feitos: [], erros: 0 };
+    $('boneco').textContent = '👶'; $('fala').textContent = `${titulo}! O que fazemos primeiro?`;
+    $('casas').classList.remove('oculto');
+    desenharSeq();
+  } else if (fase === 'fingir') {
+    const [fig, nome, objs] = proximoDe('fingir', FINGIR);
+    A = { fig, nome };
+    $('boneco').textContent = '🧸'; $('fala').textContent = `Não temos ${nome} ${fig}. O que pode ser ${nome} de mentirinha?`;
+    $('objs').innerHTML = objs.map(o => `<div class="obj" data-n="${esc(o[1])}"><span class="e">${o[0]}</span><span class="n">${esc(o[1])}</span></div>`).join('');
+    $('objs').querySelectorAll('.obj').forEach(el => el.onclick = () => {
+      if (travado) return;
+      $('objs').querySelectorAll('.obj').forEach(x => x.classList.toggle('escolhido', x === el));
+      A.escolha = el.dataset.n;
+      $('fala').textContent = `${el.dataset.n[0].toUpperCase() + el.dataset.n.slice(1)} vira ${nome}! Mostre como brinca!`;
+      falar($('fala').textContent);
+      $('avaliarTxt').textContent = `A criança brincou com ${A.escolha} como se fosse ${nome}?`;
+      $('avaliar').classList.add('ativo');
+    });
+  } else {
+    const [fig, txt] = proximoDe('gestos', GESTOS);
+    A = { fig, txt };
+    $('boneco').textContent = fig; $('fala').textContent = `Finja que ${txt}!`;
+    $('avaliarTxt').textContent = 'Fez o gesto de faz de conta?';
+    $('avaliar').classList.add('ativo');
+  }
+  falar($('fala').textContent);
+}
+function escolherCuidar(el) {
+  if (travado) return;
+  if (el.dataset.n === A.certo[1]) {
+    el.classList.add('certo'); $('boneco').textContent = '👶😊'; $('boneco').classList.add('feliz');
+    $('fala').textContent = 'Isso! Agora mostre como usa: dê para o bebê!'; falar($('fala').textContent);
+    concluir(A.erros ? 1 : 2, `${A.txt} → ${A.certo[1]}`);
+  } else { A.erros++; el.classList.remove('errou'); void el.offsetWidth; el.classList.add('errou'); }
+}
+function desenharSeq() {
+  $('casas').innerHTML = A.passos.map((p, k) => A.feitos[k] !== undefined ? `<div class="casa cheia"><span class="rot">${['Primeiro', 'Depois', 'No fim'][k]}</span><span class="e">${p[0]}</span><span class="n">${esc(p[1])}</span></div>` : `<div class="casa"><span class="rot">${['Primeiro', 'Depois', 'No fim'][k]}</span><span style="font-size:26px;color:#D9C8EA">?</span></div>`).join('');
+  if (!A.mistura) { A.mistura = embaralhar(A.passos.map((p, i) => i)); if (A.mistura.every((v, k) => v === k)) A.mistura.push(A.mistura.shift()); }
+  $('objs').innerHTML = A.mistura.filter(i => !A.feitos.includes(i)).map(i => `<div class="obj" data-i="${i}"><span class="e">${A.passos[i][0]}</span><span class="n">${esc(A.passos[i][1])}</span></div>`).join('');
+  $('objs').querySelectorAll('.obj').forEach(el => el.onclick = () => {
+    if (travado) return;
+    const i = +el.dataset.i;
+    if (i === A.feitos.length) { A.feitos.push(i); desenharSeq(); if (A.feitos.length === A.passos.length) { $('boneco').classList.add('feliz'); $('fala').textContent = 'Muito bem! Agora brinque assim com o boneco de verdade!'; falar($('fala').textContent); concluir(A.erros ? 1 : 2, A.titulo); } }
+    else { A.erros++; el.classList.remove('errou'); void el.offsetWidth; el.classList.add('errou'); }
+  });
+}
+document.querySelectorAll('#avaliar [data-av]').forEach(b => b.onclick = () => {
+  if (travado) return;
+  const av = +b.dataset.av;
+  concluir(av, fase === 'fingir' ? `${A.escolha} como ${A.nome}` : `Finja que ${A.txt}`);
+});
+function concluir(av, desc) {
+  travado = true;
+  res.push({ fase, av, desc });
+  FonoHist.tentar(desc, av === 2);
+  $('pOk').textContent = res.filter(r => r.av >= 1).length;
+  if (av >= 1) confete($('boneco'));
+  $('avaliar').classList.remove('ativo');
+  setTimeout(nova, fase === 'cuidar' || fase === 'sequencia' ? 2200 : 900);
+}
+$('btnOuvir').onclick = () => falar($('fala').textContent);
+$('btnPular').onclick = () => { travado = true; nova(); };
+$('btnParar').onclick = terminar;
+
+function terminar() {
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma rodada foi concluída.</p>'; return; }
+  const porF = {};
+  res.forEach(r => { const x = porF[r.fase] = porF[r.fase] || { n: 0, so: 0, mod: 0 }; x.n++; if (r.av === 2) x.so++; if (r.av === 1) x.mod++; });
+  const so = res.filter(r => r.av === 2).length, mod = res.filter(r => r.av === 1).length;
+  const leg = { cuidar: ['de primeira', 'depois de errar'], sequencia: ['sem erro', 'com erro'], fingir: ['sozinha', 'com modelo'], gestos: ['sozinha', 'com modelo'] };
+  const texto = [`Conseguiu ${so + mod}/${res.length} (${so} sozinha${mod ? `, ${mod} com ajuda` : ''})`,
+    Object.keys(FASES).filter(k => porF[k]).map(k => `${FASES[k].nome} ${porF[k].so + porF[k].mod}/${porF[k].n}`).join(', ')].join(' · ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🧸 Fim da brincadeira!</h2>
+    <p style="text-align:center;font-size:18px">Conseguiu <b>${so + mod}</b> de <b>${res.length}</b> · <b>${so}</b> sem ajuda</p>
+    <table><tr><th>Fase</th><th>Sem ajuda</th><th>Com ajuda</th><th style="width:30%"></th></tr>
+    ${Object.keys(FASES).filter(k => porF[k]).map(k => `<tr><td>${FASES[k].ic} ${FASES[k].nome}<div style="font-size:12px;color:#6E6884">${FASES[k].desc} · ajuda = ${leg[k][1]}</div></td><td>${porF[k].so}/${porF[k].n}</td><td>${porF[k].mod}</td><td>${barra(pct(porF[k].so, porF[k].n))}</td></tr>`).join('')}</table>
+    ${res.filter(r => r.av === 0).length ? `<p style="font-size:14px;color:#6E6884"><b>Para retomar:</b> ${res.filter(r => r.av === 0).map(r => esc(r.desc)).join(' · ')}</p>` : ''}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>

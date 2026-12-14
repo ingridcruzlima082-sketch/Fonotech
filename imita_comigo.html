@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Imita Comigo (Imitação) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .palco { background: linear-gradient(135deg, #EBDDF7, #F8E1EA); border-radius: 26px; padding: 20px 16px; max-width: 640px; margin: 0 auto 12px; }
+        .palco .grande { font-size: clamp(96px, 28vw, 150px); line-height: 1.1; display: inline-block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .palco .grande.mexe { animation: mexe 1.1s ease-in-out 2; }
+        @keyframes mexe { 20% { transform: rotate(-10deg) scale(1.08); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg) scale(1.05); } 80% { transform: rotate(4deg); } }
+        .palco .faz { font-size: 26px; font-weight: 700; margin-top: 4px; }
+        .palco .como { font-size: 15px; color: var(--suave); margin-top: 2px; }
+        .estrelas { font-size: 26px; letter-spacing: 2px; min-height: 34px; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🪞 Imita Comigo</h1>
+    <p class="sub">Faça igual! Imitação de gestos e de sons</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>O que imitar <span style="text-transform:none;letter-spacing:0;font-weight:400">(pode escolher vários)</span></h3>
+            <div id="optCat"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Imitações</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Ordem</span><span id="optOrdem"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px">Para cada figura: faça o gesto ou o som você mesma (o 🔊 também fala), espere a criança tentar e marque como foi.</div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Imitação <b id="pNum">1 / 12</b></div><div>Imitou <b id="pOk">0</b></div></div>
+        <div class="palco">
+            <span class="tag" id="tagCat"></span>
+            <div><span class="grande" id="fig"></span></div>
+            <div class="faz" id="faz"></div>
+            <div class="como" id="como"></div>
+            <div style="margin-top:8px"><button class="btn" id="btnOuvir">🔊 Ouvir</button></div>
+        </div>
+        <div class="estrelas" id="estrelas"></div>
+        <div class="cartao">
+            <div style="font-size:15px;color:#6E6884;margin-bottom:6px">Como a criança imitou?</div>
+            <button class="btn b-ok" data-av="2">✅ Imitou</button>
+            <button class="btn b-meio" data-av="1">🟡 Aproximou</button>
+            <button class="btn b-err" data-av="0">❌ Não imitou</button>
+            <div style="margin-top:6px"><button class="btn" data-av="-1">🙈 Não reagiu à solicitação</button></div>
+        </div>
+        <div><button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, esc, falar, prefs, opcoes, confete, pct, barra } = FonoJogo;
+const JOGO = 'Imita Comigo (Imitação)';
+// Categorias na ordem de complexidade usada no PROC (imitação gestual e sonora)
+const CAT = {
+  visivel: { nome: 'Gestos visíveis no próprio corpo', tipo: 'gestual', itens: [
+    ['👏', 'Bater palmas', 'Bata as mãos uma na outra'], ['👋', 'Dar tchau', 'Abra e feche a mão'], ['🙌', 'Levantar os braços', 'Braços bem para cima'],
+    ['🥁', 'Bater na mesa', 'Bata com as duas mãos na mesa'], ['🦵', 'Bater nos joelhos', 'Bata as mãos nos joelhos'], ['☝️', 'Mostrar um dedo', 'Levante o dedo indicador'],
+    ['🖐️', 'Mexer os dedos', 'Abra a mão e mexa os dedos'], ['👍', 'Fazer joinha', 'Polegar para cima'], ['🤲', 'Abrir e fechar as mãos', 'Abra e feche as duas mãos']] },
+  naovisivel: { nome: 'Gestos não visíveis no próprio corpo', tipo: 'gestual', itens: [
+    ['🙆', 'Mão na cabeça', 'Ponha as mãos na cabeça'], ['👂', 'Segurar a orelha', 'Segure a orelha com uma mão'], ['😛', 'Mostrar a língua', 'Ponha a língua para fora'],
+    ['😉', 'Piscar o olho', 'Feche só um olho'], ['😗', 'Fazer bico', 'Faça um biquinho'], ['👃', 'Tocar o nariz', 'Ponha o dedo no nariz'],
+    ['😘', 'Mandar beijo', 'Beije a mão e assopre'], ['🐡', 'Encher as bochechas', 'Encha as bochechas de ar'], ['😁', 'Sorrir mostrando os dentes', 'Um sorriso bem grande']] },
+  silabas: { nome: 'Sílabas', tipo: 'sonora', itens: [['👄', 'pa', 'pa pa pa'], ['👄', 'ma', 'ma ma ma'], ['👄', 'ba', 'ba ba ba'], ['👄', 'ta', 'ta ta ta'], ['👄', 'da', 'da da da'], ['👄', 'na', 'na na na'], ['👄', 'pi', 'pi pi pi'], ['👄', 'bo', 'bo bo bo']] },
+  onomato: { nome: 'Onomatopeias', tipo: 'sonora', itens: [['🐶', 'au au', 'O cachorro faz…'], ['🐱', 'miau', 'O gato faz…'], ['🐮', 'muuu', 'A vaca faz…'], ['🚗', 'vrum vrum', 'O carro faz…'], ['🐤', 'piu piu', 'O passarinho faz…'], ['🦆', 'quá quá', 'O pato faz…'], ['🐑', 'méééé', 'A ovelha faz…'], ['⏰', 'tic tac', 'O relógio faz…'], ['🚂', 'piuí', 'O trem faz…'], ['🐍', 'sssss', 'A cobra faz…'], ['😋', 'nham nham', 'Comendo faz…'], ['🚑', 'uiu uiu', 'A ambulância faz…']] },
+  palavras: { nome: 'Palavras', tipo: 'sonora', itens: [['⚽', 'bola', ''], ['👨', 'papai', ''], ['👩', 'mamãe', ''], ['💧', 'água', ''], ['🚗', 'carro', ''], ['👶', 'bebê', ''], ['🍌', 'banana', ''], ['🐶', 'cachorro', ''], ['🍪', 'biscoito', ''], ['👟', 'sapato', '']] },
+  frases: { nome: 'Frases', tipo: 'sonora', itens: [['💧', 'Quero água.', ''], ['⚽', 'Cadê a bola?', ''], ['😴', 'O gato dorme.', ''], ['👋', 'Tchau, mamãe!', ''], ['🍪', 'Eu quero biscoito.', ''], ['🚗', 'O carro é azul.', ''], ['🐶', 'O cachorro late.', ''], ['🙋', 'Me dá, por favor.', '']] }
+};
+const ORDEM_CAT = ['visivel', 'naovisivel', 'silabas', 'onomato', 'palavras', 'frases'];
+const cfg = prefs('fonotech_imita_pref', { cats: ['visivel', 'naovisivel', 'onomato'], qtd: 12, ordem: 'facil' });
+opcoes('optCat', cfg, 'cats', ORDEM_CAT.map(k => [k, `${CAT[k].tipo === 'gestual' ? '✋' : '🔊'} ${CAT[k].nome}`]), null, true);
+opcoes('optQtd', cfg, 'qtd', [[8, '8'], [12, '12'], [16, '16'], [20, '20']]);
+opcoes('optOrdem', cfg, 'ordem', [['facil', '📈 Do mais fácil ao mais difícil'], ['mistura', '🔀 Misturado']]);
+
+let fila = [], idx = 0, res = [], atual = null;
+function iniciar() {
+  const cats = ORDEM_CAT.filter(k => cfg.cats.includes(k));
+  if (!cats.length) return alert('Escolha pelo menos um tipo de imitação.');
+  // divide as imitações entre as categorias escolhidas
+  const porCat = Math.ceil(cfg.qtd / cats.length);
+  let todas = [];
+  cats.forEach(k => embaralhar(CAT[k].itens).slice(0, porCat).forEach(it => todas.push({ cat: k, fig: it[0], faz: it[1], como: it[2] })));
+  todas = cfg.ordem === 'facil' ? todas : embaralhar(todas);
+  fila = todas.slice(0, cfg.qtd); idx = 0; res = [];
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('estrelas').textContent = '';
+  mostrar();
+}
+function mostrar() {
+  if (idx >= fila.length) return terminar();
+  atual = fila[idx];
+  const C = CAT[atual.cat];
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  $('tagCat').textContent = C.nome;
+  $('fig').textContent = atual.fig;
+  $('faz').textContent = C.tipo === 'gestual' ? atual.faz : `"${atual.faz}"`;
+  $('como').textContent = atual.como;
+  animar(); setTimeout(ouvir, 300);
+}
+function animar() { const f = $('fig'); f.classList.remove('mexe'); void f.offsetWidth; f.classList.add('mexe'); }
+function ouvir() {
+  const C = CAT[atual.cat];
+  if (C.tipo === 'gestual') falar('Faz assim: ' + atual.faz.toLowerCase());
+  else if (atual.cat === 'onomato') falar(atual.como.replace('…', '') + ' ' + atual.faz + '!');
+  else if (atual.cat === 'silabas') falar(atual.como, .7);
+  else falar('Fala comigo: ' + atual.faz, .8);
+}
+$('btnOuvir').onclick = () => { animar(); ouvir(); };
+$('fig').onclick = () => { animar(); ouvir(); };
+document.querySelectorAll('[data-av]').forEach(b => b.onclick = () => {
+  const av = +b.dataset.av;
+  res.push({ cat: atual.cat, faz: atual.faz, av });
+  FonoHist.tentar(atual.faz, av === 2);
+  $('pOk').textContent = res.filter(r => r.av === 2).length;
+  if (av === 2) { $('estrelas').textContent += '⭐'; confete($('fig')); falar('Muito bem!'); }
+  else if (av === 1) $('estrelas').textContent += '✨';
+  idx++; setTimeout(mostrar, av === 2 ? 900 : 300);
+});
+$('btnParar').onclick = terminar;
+
+function terminar() {
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma imitação foi marcada.</p>'; return; }
+  const porC = {};
+  res.forEach(r => { const x = porC[r.cat] = porC[r.cat] || { n: 0, ok: 0, ap: 0, nr: 0 }; x.n++; if (r.av === 2) x.ok++; if (r.av === 1) x.ap++; if (r.av === -1) x.nr++; });
+  const linhas = ORDEM_CAT.filter(k => porC[k]);
+  // categoria mais complexa com pelo menos metade imitada
+  const melhorG = ['naovisivel', 'visivel'].find(k => porC[k] && porC[k].ok / porC[k].n >= .5);
+  const melhorS = ['frases', 'palavras', 'onomato', 'silabas'].find(k => porC[k] && porC[k].ok / porC[k].n >= .5);
+  const ok = res.filter(r => r.av === 2).length;
+  const texto = [`Imitou ${ok}/${res.length} (${pct(ok, res.length)}%)`,
+    linhas.map(k => `${CAT[k].nome}: ${porC[k].ok}/${porC[k].n}` + (porC[k].ap ? ` (+${porC[k].ap} aproximadas)` : '')).join(', '),
+    melhorG ? 'Gestual: imita ' + CAT[melhorG].nome.toLowerCase() : '',
+    melhorS ? 'Sonora: imita ' + CAT[melhorS].nome.toLowerCase() : ''].filter(Boolean).join(' · ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🪞 Fim da partida!</h2>
+    <p style="text-align:center;font-size:18px">Imitou <b>${ok}</b> de <b>${res.length}</b></p>
+    <table><tr><th>Imitação</th><th>Imitou</th><th>Aproximou</th><th style="width:32%"></th></tr>
+    ${linhas.map(k => `<tr><td>${CAT[k].tipo === 'gestual' ? '✋' : '🔊'} ${CAT[k].nome}</td><td>${porC[k].ok}/${porC[k].n}</td><td>${porC[k].ap}</td><td>${barra(pct(porC[k].ok, porC[k].n))}</td></tr>`).join('')}</table>
+    ${res.some(r => r.av === -1) ? `<p style="font-size:14px">🙈 Não reagiu à solicitação em ${res.filter(r => r.av === -1).length} vez(es).</p>` : ''}
+    ${res.filter(r => r.av < 2).length ? `<p style="font-size:14px;color:#6E6884"><b>Para treinar mais:</b> ${res.filter(r => r.av < 2).map(r => esc(r.faz)).join(' · ')}</p>` : ''}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>

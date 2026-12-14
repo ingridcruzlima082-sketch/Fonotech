@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Arruma e Agrupa (Organização) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .mesa { background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 6px 24px rgba(74,64,99,.08); max-width: 680px; margin: 0 auto 12px; }
+        .itens { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 70px; margin-bottom: 12px; }
+        .item { width: 66px; height: 66px; border-radius: 16px; background: #FBF8FD; border: 2.5px solid #EADFF2; display: grid; place-items: center; font-size: 38px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s; }
+        .item.sel { border-color: #9F82C6; background: #EFE4FA; transform: scale(1.12); }
+        .item.errou { border-color: #EC9A9A; background: #FDECEC; animation: treme .35s; }
+        @keyframes treme { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        .caixas { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: 8px; }
+        @media (max-width: 520px) { .caixas.n4 { grid-template-columns: repeat(2, 1fr); } }
+        .caixa { border: 2.5px dashed #CDB6E6; border-radius: 18px; min-height: 130px; padding: 8px 6px; background: #FAF6FD; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .caixa.pronta { box-shadow: 0 0 0 4px rgba(183,155,224,.35); }
+        .caixa.errou { border-color: #EC9A9A; animation: treme .35s; }
+        .caixa .cab { font-weight: 700; font-size: 14px; }
+        .caixa .cab .ic { font-size: 30px; display: block; line-height: 1.2; }
+        .caixa .dentro { font-size: 26px; line-height: 1.3; margin-top: 4px; }
+        .serie { display: flex; justify-content: center; align-items: flex-end; gap: 10px; flex-wrap: wrap; min-height: 110px; margin-bottom: 10px; }
+        .serie .item { width: auto; height: auto; min-width: 56px; min-height: 56px; padding: 6px; }
+        .trilho { display: flex; justify-content: center; align-items: flex-end; gap: 8px; min-height: 120px; border-top: 3px solid #EADFF2; padding-top: 8px; }
+        .trilho .vaga { min-width: 54px; min-height: 54px; border: 2px dashed #CDB6E6; border-radius: 12px; display: grid; place-items: center; color: #CDB6E6; font-weight: 700; }
+        .trilho .vaga.cheia { border: 0; }
+        .dicaTxt { font-size: 14.5px; color: var(--suave); margin-bottom: 8px; min-height: 20px; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🧺 Arruma e Agrupa</h1>
+    <p class="sub">Junte o que combina e organize por tamanho</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Atividades <span style="text-transform:none;letter-spacing:0;font-weight:400">(pode escolher várias; elas se alternam)</span></h3>
+            <div id="optModos"></div>
+            <h3>Dificuldade</h3>
+            <div class="linha" id="optDif"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Rodadas</span><span id="optQtd"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px">A criança toca numa figura e depois na caixa onde ela vai. No "Do menor para o maior", toca nas figuras na ordem do tamanho.</div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Rodada <b id="pNum">1 / 6</b></div><div>Acertos de primeira <b id="pOk">0</b></div></div>
+        <div class="cartao" style="padding:10px 16px"><span class="tag" id="tagModo"></span><div class="texto-cena" id="instrucao" style="margin-top:6px"></div></div>
+        <div class="mesa" id="mesa"></div>
+        <div id="feedback" class="cartao oculto anima"></div>
+        <div><button class="btn" id="btnOuvir">🔊 Ouvir</button> <button class="btn" id="btnPular">⏭️ Pular</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, sortear, esc, falar, prefs, opcoes, confete, pct, barra } = FonoJogo;
+const JOGO = 'Arruma e Agrupa (Organização)';
+const CATS = {
+  'Frutas': ['🍇', ['🍎', '🍌', '🍓', '🍉', '🍐', '🍊', '🍍', '🥭']],
+  'Animais': ['🐾', ['🐶', '🐱', '🐮', '🐷', '🐸', '🐰', '🦁', '🐵']],
+  'Roupas': ['👕', ['👖', '👗', '🧦', '🧢', '👟', '🧥', '🩳', '👚']],
+  'Transportes': ['🚦', ['🚗', '🚌', '✈️', '🚲', '🚂', '🚢', '🚁', '🛵']],
+  'Brinquedos': ['🧸', ['🪀', '🪁', '⚽', '🎲', '🧩', '🎈', '🪅', '🛹']],
+  'Escola': ['🎒', ['✏️', '📏', '📕', '✂️', '🖍️', '📐', '🖊️', '🗒️']],
+  'Música': ['🎵', ['🎸', '🥁', '🎺', '🎹', '🎻', '🎷']]
+};
+const CASA = {
+  'Cozinha': ['👩‍🍳', ['🍳', '🥄', '🍽️', '🫖', '🥣', '🧂']],
+  'Quarto': ['🛏️', ['🧸', '👚', '🩴', '⏰', '🧦', '💤']],
+  'Banheiro': ['🛁', ['🪥', '🧼', '🧻', '🚿', '🧴', '🪒']],
+  'Sala': ['🛋️', ['📺', '🪴', '📚', '🖼️', '🎮', '🕹️']]
+};
+const SERIE = ['🍎', '⭐', '🐶', '🎈', '🚗', '🌳', '🏠', '🐟', '🌻', '🐘'];
+const MODOS = {
+  iguais: { nome: 'Juntar iguais', ic: '🟰' },
+  categorias: { nome: 'Separar por grupo', ic: '🗂️' },
+  casa: { nome: 'Arrumar a casa', ic: '🏠' },
+  tamanho: { nome: 'Do menor para o maior', ic: '📶' }
+};
+const DIF = { facil: { grupos: 2, porGrupo: 3, tam: 3 }, medio: { grupos: 3, porGrupo: 3, tam: 4 }, dificil: { grupos: 4, porGrupo: 3, tam: 5 } };
+const cfg = prefs('fonotech_arruma_pref', { modos: ['iguais', 'categorias', 'casa', 'tamanho'], dif: 'facil', qtd: 6 });
+opcoes('optModos', cfg, 'modos', Object.entries(MODOS).map(([k, m]) => [k, `${m.ic} ${m.nome}`]), null, true);
+opcoes('optDif', cfg, 'dif', [['facil', '🌱 Fácil (2 caixas · 3 tamanhos)'], ['medio', '🌿 Médio (3 caixas · 4 tamanhos)'], ['dificil', '🌳 Difícil (4 caixas · 5 tamanhos)']]);
+opcoes('optQtd', cfg, 'qtd', [[4, '4'], [6, '6'], [8, '8'], [10, '10']]);
+
+let rodada = 0, res = [], modo = null, R = null, sel = null, travado = false;
+function iniciar() {
+  if (!cfg.modos.length) return alert('Escolha pelo menos uma atividade.');
+  rodada = 0; res = [];
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('pOk').textContent = 0;
+  nova();
+}
+function nova() {
+  if (rodada >= cfg.qtd) return terminar();
+  const ordem = Object.keys(MODOS).filter(k => cfg.modos.includes(k));
+  modo = ordem[rodada % ordem.length]; rodada++;
+  sel = null; travado = false;
+  const D = DIF[cfg.dif];
+  $('pNum').textContent = `${rodada} / ${cfg.qtd}`;
+  $('tagModo').textContent = `${MODOS[modo].ic} ${MODOS[modo].nome}`;
+  $('feedback').classList.add('oculto');
+  if (modo === 'tamanho') {
+    const fig = sortear(SERIE);
+    const tams = [28, 42, 58, 76, 96].slice(0, D.tam);
+    R = { tipo: 'serie', fig, tams, colocados: [], erros: 0, total: tams.length, ok1: 0 };
+    $('instrucao').textContent = 'Toque do menor para o maior!';
+  } else {
+    let grupos;
+    if (modo === 'iguais') {
+      const figs = embaralhar([].concat(...Object.values(CATS).map(c => c[1]))).slice(0, D.grupos);
+      grupos = figs.map(f => ({ nome: '', ic: f, itens: Array(D.porGrupo).fill(f) }));
+      $('instrucao').textContent = 'Coloque cada figura junto com a igual!';
+    } else {
+      const fonte = modo === 'casa' ? CASA : CATS;
+      grupos = embaralhar(Object.keys(fonte)).slice(0, Math.min(D.grupos, Object.keys(fonte).length)).map(n => ({ nome: n, ic: fonte[n][0], itens: embaralhar(fonte[n][1]).slice(0, D.porGrupo) }));
+      $('instrucao').textContent = modo === 'casa' ? 'Onde guardamos cada coisa? Arrume a casa!' : 'Separe cada figura no seu grupo!';
+    }
+    const itens = embaralhar([].concat(...grupos.map((g, gi) => g.itens.map(f => ({ f, g: gi })))));
+    itens.forEach((it, i) => { it.id = i; it.tent = 0; it.feito = false; });
+    R = { tipo: 'grupos', grupos, itens, erros: 0, total: itens.length, ok1: 0 };
+  }
+  desenhar();
+  falar($('instrucao').textContent);
+}
+function desenhar() {
+  const m = $('mesa');
+  if (R.tipo === 'serie') {
+    const pend = embaralhar(R.tams.map((t, i) => i).filter(i => !R.colocados.includes(i)));
+    if (!R.ordemTela) R.ordemTela = embaralhar(R.tams.map((t, i) => i));
+    m.innerHTML = `<div class="serie">${R.ordemTela.map(i => R.colocados.includes(i) ? '' : `<div class="item" data-i="${i}" style="font-size:${R.tams[i]}px">${R.fig}</div>`).join('')}</div>
+      <div class="trilho">${R.tams.map((t, k) => R.colocados[k] !== undefined ? `<div class="vaga cheia" style="font-size:${R.tams[R.colocados[k]]}px">${R.fig}</div>` : `<div class="vaga">${k + 1}</div>`).join('')}</div>
+      <div class="dicaTxt" style="margin-top:6px">menor ➜ maior</div>`;
+    m.querySelectorAll('.item').forEach(el => el.onclick = () => tocarSerie(+el.dataset.i, el));
+    return;
+  }
+  const n = R.grupos.length;
+  m.innerHTML = `<div class="dicaTxt" id="dicaTxt">${sel === null ? 'Toque numa figura…' : '…agora toque na caixa certa.'}</div>
+    <div class="itens">${R.itens.filter(it => !it.feito).map(it => `<div class="item${sel === it.id ? ' sel' : ''}" data-id="${it.id}">${it.f}</div>`).join('') || '✨'}</div>
+    <div class="caixas${n === 4 ? ' n4' : ''}" style="--n:${n}">${R.grupos.map((g, gi) => `<div class="caixa${sel !== null ? ' pronta' : ''}" data-g="${gi}"><div class="cab"><span class="ic">${g.ic}</span>${esc(g.nome)}</div><div class="dentro">${R.itens.filter(it => it.feito && it.g === gi).map(it => it.f).join('')}</div></div>`).join('')}</div>`;
+  m.querySelectorAll('.item').forEach(el => el.onclick = () => { if (travado) return; sel = sel === +el.dataset.id ? null : +el.dataset.id; desenhar(); });
+  m.querySelectorAll('.caixa').forEach(el => el.onclick = () => colocar(+el.dataset.g, el));
+}
+function colocar(gi, el) {
+  if (travado) return;
+  if (sel === null) { $('dicaTxt').textContent = 'Primeiro toque numa figura 👆'; return; }
+  const it = R.itens.find(x => x.id === sel);
+  it.tent++;
+  if (it.g === gi) {
+    it.feito = true; if (it.tent === 1) R.ok1++;
+    sel = null; desenhar();
+    if (R.itens.every(x => x.feito)) fimRodada();
+  } else {
+    R.erros++; el.classList.remove('errou'); void el.offsetWidth; el.classList.add('errou');
+    const item = $('mesa').querySelector(`.item[data-id="${it.id}"]`); if (item) { item.classList.add('errou'); }
+  }
+}
+function tocarSerie(i, el) {
+  if (travado) return;
+  const proximo = R.tams.map((t, k) => k).find(k => !R.colocados.includes(k)); // o menor que ainda falta
+  if (i === proximo) {
+    R.colocados.push(i); if (!R.errouNeste) R.ok1++; R.errouNeste = false;
+    desenhar();
+    if (R.colocados.length === R.tams.length) fimRodada();
+  } else { R.erros++; R.errouNeste = true; el.classList.remove('errou'); void el.offsetWidth; el.classList.add('errou'); }
+}
+function fimRodada(pulou) {
+  travado = true;
+  res.push({ modo, total: R.total, ok1: pulou ? 0 : R.ok1, erros: R.erros, pulou: !!pulou });
+  FonoHist.tentar(MODOS[modo].nome, !pulou && R.erros === 0);
+  $('pOk').textContent = res.reduce((a, r) => a + r.ok1, 0);
+  if (!pulou) { confete($('mesa')); falar(R.erros ? 'Conseguiu!' : 'Muito bem!'); }
+  const fb = $('feedback');
+  fb.innerHTML = (pulou ? '<div style="font-size:18px;font-weight:700">⏭️ Rodada pulada</div>' : `<div style="font-size:22px;font-weight:700">${R.erros ? '👍 Conseguiu!' : '🌟 Perfeito!'}</div><div style="color:#6E6884">${R.ok1} de ${R.total} de primeira${R.erros ? ` · ${R.erros} tentativa(s) a mais` : ''}</div>`) +
+    `<button class="btn-grande" id="btnProx">${rodada < cfg.qtd ? 'Próxima ➡️' : 'Ver resultado 🏁'}</button>`;
+  fb.classList.remove('oculto');
+  $('btnProx').onclick = nova;
+  fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+$('btnOuvir').onclick = () => falar($('instrucao').textContent);
+$('btnPular').onclick = () => { if (!travado) fimRodada(true); else nova(); };
+$('btnParar').onclick = terminar;
+
+function terminar() {
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  const feitos = res.filter(r => !r.pulou);
+  if (!feitos.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma rodada foi concluída.</p>'; return; }
+  const porM = {};
+  feitos.forEach(r => { const x = porM[r.modo] = porM[r.modo] || { rod: 0, tot: 0, ok1: 0, erros: 0 }; x.rod++; x.tot += r.total; x.ok1 += r.ok1; x.erros += r.erros; });
+  const tot = feitos.reduce((a, r) => a + r.total, 0), ok1 = feitos.reduce((a, r) => a + r.ok1, 0);
+  const texto = [`Acertos de primeira: ${ok1}/${tot} (${pct(ok1, tot)}%)`,
+    Object.keys(MODOS).filter(k => porM[k]).map(k => `${MODOS[k].nome} ${porM[k].ok1}/${porM[k].tot}`).join(', '),
+    `nível ${{ facil: 'fácil', medio: 'médio', dificil: 'difícil' }[cfg.dif]}`].join(' · ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🧺 Fim da partida!</h2>
+    <p style="text-align:center;font-size:18px"><b>${ok1}</b> de <b>${tot}</b> figuras no lugar certo de primeira</p>
+    <table><tr><th>Atividade</th><th>Rodadas</th><th>Tentativas a mais</th><th style="width:32%">De primeira</th></tr>
+    ${Object.keys(MODOS).filter(k => porM[k]).map(k => `<tr><td>${MODOS[k].ic} ${MODOS[k].nome}</td><td>${porM[k].rod}</td><td>${porM[k].erros}</td><td>${barra(pct(porM[k].ok1, porM[k].tot))}</td></tr>`).join('')}</table>${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>
