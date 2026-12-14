@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadê? Achou! (Mostrar e comentar) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .campo { max-width: 640px; margin: 0 auto 12px; background: linear-gradient(180deg, #E3F3E8, #F7F1FA); border-radius: 26px; padding: 14px; box-shadow: 0 6px 24px rgba(74,64,99,.08); }
+        .esconderijos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .esc { position: relative; aspect-ratio: 1; border-radius: 22px; background: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(74,64,99,.1); -webkit-tap-highlight-color: transparent; overflow: hidden; }
+        .esc .capa { font-size: clamp(54px, 16vw, 82px); transition: transform .5s ease, opacity .5s; }
+        .esc .bicho { position: absolute; font-size: clamp(54px, 16vw, 82px); transform: scale(0); transition: transform .45s cubic-bezier(.3,1.6,.6,1); }
+        .esc.aberto .capa { transform: translateY(70%) scale(.6); opacity: .35; }
+        .esc.aberto .bicho { transform: scale(1); }
+        .esc.agora { box-shadow: 0 0 0 5px #F0C35A; }
+        .esc.balanca .capa { animation: balanca .5s ease 2; }
+        @keyframes balanca { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+        .esc.bloq { cursor: default; }
+        .aviso-crianca { font-size: 19px; font-weight: 700; min-height: 30px; margin-bottom: 8px; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="iniciativa_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🙈 Cadê? Achou!</h1>
+    <p class="sub">Descubra quem está escondido e mostre para alguém</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Quem se esconde</h3>
+            <div class="linha" id="optTema"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Descobertas</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Espera em silêncio</span><span id="optEspera"></span></div>
+            <div class="linha"><span id="optSom"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> a criança toca num esconderijo e descobre quem está lá. Fique ao lado dela, com cara de surpresa, e <b>espere ela mostrar para você</b>: olhar para você e para a figura, apontar, dizer "olha!", imitar o som ou nomear. Depois de marcar, ela pode abrir o próximo. Trabalha a <b>atenção compartilhada</b> e a iniciativa de <b>mostrar e comentar</b>.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Descoberta <b id="pNum">0 / 9</b></div><div>Mostrou sozinha <b id="pEsp">0</b></div></div>
+        <div class="campo">
+            <div class="aviso-crianca" id="avisoCrianca">Quem será que está escondido? 👀</div>
+            <div class="esconderijos" id="esconderijos"></div>
+        </div>
+        <div id="painel"></div>
+        <div><button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, sortear, esc, falar, prefs, opcoes, confete } = FonoJogo;
+const JOGO = 'Cadê? Achou! (Mostrar e comentar)';
+const CAPAS = ['🌳', '📦', '🧺', '🎁', '🪣', '🏠', '🌷', '⛺', '🛏️'];
+// [figura, nome, som]
+const TEMAS = {
+  animais: { nome: '🐾 Animais', itens: [['🐶', 'cachorro', 'Au au!'], ['🐱', 'gato', 'Miau!'], ['🐮', 'vaca', 'Muuu!'], ['🐷', 'porco', 'Óinc óinc!'], ['🐸', 'sapo', 'Croac!'], ['🦁', 'leão', 'Rrroar!'], ['🐔', 'galinha', 'Có có có!'], ['🦆', 'pato', 'Quá quá!'], ['🐑', 'ovelha', 'Méééé!'], ['🐴', 'cavalo', 'Iirrí!'], ['🐵', 'macaco', 'Uh uh ah ah!'], ['🐘', 'elefante', 'Fuuuun!'], ['🐍', 'cobra', 'Sssss!'], ['🐝', 'abelha', 'Zzzzz!']] },
+  surpresas: { nome: '🎉 Surpresas', itens: [['🎈', 'balão', 'Um balão!'], ['🧸', 'ursinho', 'Ursinho!'], ['🚗', 'carro', 'Vrum vrum!'], ['🎂', 'bolo', 'Parabéns!'], ['👻', 'fantasminha', 'Buuu!'], ['⚽', 'bola', 'Bola!'], ['🍦', 'sorvete', 'Hum, sorvete!'], ['🦖', 'dinossauro', 'Rrrraaa!'], ['🚂', 'trem', 'Piuí!'], ['🍪', 'biscoito', 'Nham nham!'], ['🤖', 'robô', 'Bip bop!'], ['🦄', 'unicórnio', 'Uau!']] },
+  familia: { nome: '👨‍👩‍👧 Pessoas', itens: [['👶', 'bebê', 'Nenê!'], ['👵', 'vovó', 'Vovó!'], ['👴', 'vovô', 'Vovô!'], ['👮', 'polícia', 'Olá!'], ['👨‍🚒', 'bombeiro', 'Uiu uiu!'], ['🧙', 'mágico', 'Abracadabra!'], ['🤡', 'palhaço', 'Ha ha ha!'], ['👸', 'princesa', 'Oi!'], ['🧑‍🚀', 'astronauta', 'Uau!'], ['🦸', 'herói', 'Vupt!']] }
+};
+const cfg = prefs('fonotech_cade_pref', { tema: 'animais', qtd: 9, espera: 10, som: true });
+opcoes('optTema', cfg, 'tema', [...Object.entries(TEMAS).map(([k, t]) => [k, t.nome]), ['tudo', '🔀 Tudo misturado']]);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [9, '9'], [12, '12'], [18, '18']]);
+opcoes('optEspera', cfg, 'espera', [[5, '5 s'], [10, '10 s'], [15, '15 s']]);
+(function () { const b = document.createElement('button'); b.className = 'chip' + (cfg.som ? ' on' : ''); b.textContent = '🔊 Fazer o som do bicho'; b.onclick = () => { cfg.som = !cfg.som; b.classList.toggle('on', cfg.som); cfg._salvar(); }; $('optSom').appendChild(b); })();
+
+let res = [], P = null, grade = [], esperando = false, pool = [], parou = false, atual = null;
+function iniciar() {
+  res = []; parou = false;
+  const itens = cfg.tema === 'tudo' ? [].concat(...Object.values(TEMAS).map(t => t.itens)) : TEMAS[cfg.tema].itens;
+  pool = []; while (pool.length < cfg.qtd + 6) pool.push(...embaralhar(itens));
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  P = FonoIniciativa.painel($('painel'), { espera: cfg.espera, titulo: 'Para você: ela mostrou ou comentou?', dica: 'Dica: olhe para a figura e para a criança com cara de surpresa, ou pergunte "quem é?". Modelo: "Olha! O cachorro!"', aoMarcar: marcar });
+  $('pEsp').textContent = 0;
+  novaGrade();
+}
+function novaGrade() {
+  const capas = embaralhar(CAPAS).slice(0, 6);
+  grade = capas.map(c => ({ capa: c, item: pool.shift(), aberto: false }));
+  desenhar();
+  $('avisoCrianca').textContent = 'Quem será que está escondido? 👀';
+  falar('Quem será que está escondido?');
+  $('pNum').textContent = `${res.length} / ${cfg.qtd}`;
+}
+function desenhar() {
+  $('esconderijos').innerHTML = grade.map((g, i) => `<div class="esc${g.aberto ? ' aberto' : ''}${esperando ? ' bloq' : ''}" data-i="${i}"><span class="capa">${g.capa}</span><span class="bicho">${g.item[0]}</span></div>`).join('');
+  $('esconderijos').querySelectorAll('.esc').forEach(el => el.onclick = () => abrir(+el.dataset.i, el));
+}
+function abrir(i, el) {
+  if (parou) return;
+  if (esperando) { el.classList.remove('balanca'); void el.offsetWidth; el.classList.add('balanca'); return; }
+  const g = grade[i]; if (g.aberto) return;
+  g.aberto = true; esperando = true; atual = g;
+  el.classList.add('aberto', 'agora');
+  $('esconderijos').querySelectorAll('.esc').forEach(e => e.classList.add('bloq'));
+  if (cfg.som) falar(g.item[2]);
+  $('avisoCrianca').textContent = '😮';
+  setTimeout(() => P.iniciar(), 500);
+}
+function marcar(nivel, meios) {
+  res.push({ nivel, meios, desc: `${atual.item[0]} ${atual.item[1]}`, seg: P.segundos() });
+  FonoHist.tentar(atual.item[1], nivel === 'esp');
+  $('pEsp').textContent = res.filter(r => r.nivel === 'esp').length;
+  $('pNum').textContent = `${res.length} / ${cfg.qtd}`;
+  if (nivel !== 'nao') { confete($('esconderijos')); falar(`Isso! ${atual.item[1][0].toUpperCase() + atual.item[1].slice(1)}!`); }
+  else falar(`Olha! ${atual.item[1][0].toUpperCase() + atual.item[1].slice(1)}!`);
+  esperando = false;
+  if (res.length >= cfg.qtd) return setTimeout(terminar, 1200);
+  if (grade.every(g => g.aberto)) { $('avisoCrianca').textContent = 'Achou todos! 🎉 Vamos esconder de novo…'; setTimeout(novaGrade, 1800); }
+  else { $('avisoCrianca').textContent = 'Quem mais está escondido? 👀'; desenhar(); }
+}
+$('btnParar').onclick = () => { parou = true; terminar(); };
+function terminar() {
+  parou = true; if (P) P.parar();
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma descoberta foi marcada.</p>'; return; }
+  const r = FonoIniciativa.resumo(res, 'Descoberta');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, 'Mostrar e comentar (atenção compartilhada) · ' + r.texto);
+  $('resultado').innerHTML = `<h2>🙈 Fim do esconde-esconde!</h2>${r.html}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>

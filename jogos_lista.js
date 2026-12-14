@@ -3,6 +3,12 @@
 // Para incluir um jogo novo, basta acrescentar uma linha na categoria certa.
 window.FonoJogos = (function () {
   const CATEGORIAS = [
+    { id: 'iniciativa', nome: '🙋 Intenção e iniciativa (3+ anos)', desc: 'A brincadeira para e espera a criança comunicar: pedir, mostrar, comentar e escolher', jogos: [
+      ['mais.html', '🫧', 'Mais! (Pedir para continuar)'],
+      ['cade_achou.html', '🙈', 'Cadê? Achou! (Mostrar e comentar)'],
+      ['que_engracado.html', '🤪', 'Que Engraçado! (Comentar e protestar)'],
+      ['escolhe_comigo.html', '👉', 'Escolhe Comigo (Escolher e pedir)']
+    ]},
     { id: 'proc', nome: '🧩 Habilidades do PROC', desc: 'Comunicação, compreensão, imitação, organização e faz de conta', jogos: [
       ['eu_quero.html', '🙋', 'Eu Quero! (Intenção e funções comunicativas)'],
       ['siga_comando.html', '👂', 'Siga o Comando (Compreensão de ordens)'],

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Escolhe Comigo (Escolher e pedir) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 640px; margin: 0 auto 12px; }
+        .op { position: relative; aspect-ratio: 1; border-radius: 26px; background: #fff; box-shadow: 0 6px 20px rgba(74,64,99,.1); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; border: 3px solid transparent; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+        .op .e { font-size: clamp(80px, 24vw, 130px); line-height: 1.1; display: inline-block; }
+        .op .n { font-size: 18px; font-weight: 700; margin-top: 2px; }
+        .sem-nome .op .n { visibility: hidden; }
+        .op.escolhida { border-color: #9F82C6; background: #F6EEFC; }
+        .op.apagada { opacity: .35; }
+        .pergunta { font-size: 22px; font-weight: 700; min-height: 34px; margin-bottom: 10px; }
+        .a-pula { animation: pula .5s ease 3; }
+        @keyframes pula { 50% { transform: translateY(-40px); } }
+        .a-gira { animation: gira 1.2s ease 1; }
+        @keyframes gira { to { transform: rotate(360deg); } }
+        .a-anda { animation: anda 1.6s ease-in-out 1; }
+        @keyframes anda { 0% { transform: translateX(0); } 45% { transform: translateX(120%); } 50% { transform: translateX(-120%); } 100% { transform: translateX(0); } }
+        .a-voa { animation: voa 1.6s ease-in-out 1; }
+        @keyframes voa { 40% { transform: translate(60%, -90%) rotate(-15deg); } 60% { transform: translate(-60%, -60%) rotate(10deg); } }
+        .a-cresce { animation: cresce .9s ease 2; }
+        @keyframes cresce { 50% { transform: scale(1.4); } }
+        .a-danca { animation: danca .4s ease-in-out 5; }
+        @keyframes danca { 25% { transform: rotate(-15deg); } 75% { transform: rotate(15deg); } }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="iniciativa_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>👉 Escolhe Comigo</h1>
+    <p class="sub">Duas opções… qual você quer?</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Como oferecer</h3>
+            <div class="linha" id="optModo"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Escolhas</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Espera em silêncio</span><span id="optEspera"></span></div>
+            <div class="linha"><span id="optNome"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> aparecem duas opções. Espere a criança <b>escolher do jeito dela</b>: olhar, apontar, alcançar, falar. Quando ela indicar, toque na opção escolhida (ou deixe ela tocar) e ela "ganha vida". Depois marque como foi a escolha. No modo <b>sem pergunta</b>, o jogo não pergunta nada: só mostra e espera a criança tomar a iniciativa.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Escolha <b id="pNum">1 / 8</b></div><div>Escolheu sozinha <b id="pEsp">0</b></div></div>
+        <div class="pergunta" id="pergunta"></div>
+        <div class="duas" id="duas"></div>
+        <div id="painel"></div>
+        <div><button class="btn" id="btnTrocar">🔁 Outras opções</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, falar, prefs, opcoes, confete } = FonoJogo;
+const JOGO = 'Escolhe Comigo (Escolher e pedir)';
+// [figura, nome com artigo, animação, som quando ganha vida]
+const PARES = [
+  [['🚗', 'o carro', 'anda', 'Vrum vrum!'], ['✈️', 'o avião', 'voa', 'Vuuum!']],
+  [['🐶', 'o cachorro', 'pula', 'Au au!'], ['🐱', 'o gato', 'danca', 'Miau!']],
+  [['🫧', 'a bolha', 'cresce', 'Bolhas!'], ['🎈', 'o balão', 'voa', 'Lá vai o balão!']],
+  [['🍦', 'o sorvete', 'cresce', 'Hum, que delícia!'], ['🍪', 'o biscoito', 'gira', 'Nham nham!']],
+  [['⚽', 'a bola', 'pula', 'Gol!'], ['🧸', 'o ursinho', 'danca', 'O ursinho dança!']],
+  [['🚂', 'o trem', 'anda', 'Piuí!'], ['🚀', 'o foguete', 'voa', 'Três, dois, um, já!']],
+  [['🦖', 'o dinossauro', 'pula', 'Rrrraaa!'], ['🦄', 'o unicórnio', 'gira', 'Uau!']],
+  [['🐸', 'o sapo', 'pula', 'Croac!'], ['🐰', 'o coelho', 'pula', 'Pula, pula!']],
+  [['🍎', 'a maçã', 'gira', 'Crec!'], ['🍌', 'a banana', 'danca', 'Banana!']],
+  [['🥁', 'o tambor', 'danca', 'Tum tum tum!'], ['🎺', 'a corneta', 'cresce', 'Tururu!']],
+  [['🐮', 'a vaca', 'danca', 'Muuu!'], ['🐷', 'o porco', 'pula', 'Óinc óinc!']],
+  [['🐟', 'o peixe', 'anda', 'Glub glub!'], ['🐦', 'o passarinho', 'voa', 'Piu piu!']],
+  [['🚒', 'o caminhão de bombeiro', 'anda', 'Uiu uiu!'], ['🚁', 'o helicóptero', 'voa', 'Tá tá tá!']],
+  [['🎂', 'o bolo', 'cresce', 'Parabéns!'], ['🍕', 'a pizza', 'gira', 'Pizza!']]
+];
+const cfg = prefs('fonotech_escolhe_pref', { modo: 'pergunta', qtd: 8, espera: 10, nome: true });
+opcoes('optModo', cfg, 'modo', [['pergunta', '🗣️ Perguntar: "quer A ou B?"'], ['silencio', '🤫 Sem pergunta (só mostrar e esperar)']]);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [8, '8'], [10, '10'], [14, '14']]);
+opcoes('optEspera', cfg, 'espera', [[5, '5 s'], [10, '10 s'], [15, '15 s']]);
+(function () { const b = document.createElement('button'); b.className = 'chip' + (cfg.nome ? ' on' : ''); b.textContent = '🔤 Nome embaixo das figuras'; b.onclick = () => { cfg.nome = !cfg.nome; b.classList.toggle('on', cfg.nome); cfg._salvar(); }; $('optNome').appendChild(b); })();
+
+let res = [], fila = [], idx = 0, P = null, par = null, escolha = null, parou = false;
+const cap = t => t.replace(/^(o|a) /, '');
+function iniciar() {
+  res = []; idx = 0; parou = false;
+  fila = []; while (fila.length < cfg.qtd) fila.push(...embaralhar(PARES));
+  fila = fila.slice(0, cfg.qtd);
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('duas').classList.toggle('sem-nome', !cfg.nome);
+  P = FonoIniciativa.painel($('painel'), { espera: cfg.espera, titulo: 'Para você: como ela escolheu?', aoMarcar: marcar });
+  $('pEsp').textContent = 0;
+  mostrar();
+}
+function mostrar() {
+  if (parou) return;
+  if (idx >= fila.length) return terminar();
+  par = embaralhar(fila[idx]); escolha = null;
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  $('duas').innerHTML = par.map((o, i) => `<div class="op" data-i="${i}"><span class="e">${o[0]}</span><span class="n">${cap(o[1])}</span></div>`).join('');
+  $('duas').querySelectorAll('.op').forEach(el => el.onclick = () => escolher(+el.dataset.i, el));
+  const perg = `Quer ${par[0][1]} ou ${par[1][1]}?`;
+  $('pergunta').textContent = cfg.modo === 'pergunta' ? perg : '';
+  if (cfg.modo === 'pergunta') falar(perg);
+  P.iniciar(cfg.modo === 'pergunta' ? `Dica: segure as duas opções perto do seu rosto ou mostre uma de cada vez. Modelo: "Eu quero ${par[0][1]}!"` : 'Sem pergunta: só espere. Dica se precisar: "Qual você quer?"');
+}
+function escolher(i, el, semPainel) {
+  if (escolha !== null) return;
+  escolha = i;
+  const o = par[i];
+  $('duas').querySelectorAll('.op').forEach((x, k) => x.classList.toggle(k === i ? 'escolhida' : 'apagada', true));
+  const e = el.querySelector('.e'); e.className = 'e a-' + o[2];
+  falar(`${cap(o[1])[0].toUpperCase() + cap(o[1]).slice(1)}! ${o[3]}`);
+  $('pergunta').textContent = `Você escolheu ${o[1]}! 🎉`;
+  if (!P.ativo && !semPainel) P.iniciar('Agora marque como ela escolheu.');
+}
+function marcar(nivel, meios) {
+  const desc = escolha !== null ? `${par[escolha][0]} escolheu ${par[escolha][1]} (entre ${par[0][1]} e ${par[1][1]})` : `${par[0][1]} ou ${par[1][1]} (não escolheu)`;
+  res.push({ nivel, meios, desc, seg: P.segundos() });
+  FonoHist.tentar(desc, nivel === 'esp');
+  $('pEsp').textContent = res.filter(r => r.nivel === 'esp').length;
+  if (nivel !== 'nao') confete($('duas'));
+  if (escolha === null) { // sem escolha: a terapeuta dá o modelo e mostra uma delas
+    const i = Math.floor(Math.random() * 2); escolher(i, $('duas').querySelectorAll('.op')[i], true);
+  }
+  idx++;
+  setTimeout(mostrar, 2300);
+}
+$('btnTrocar').onclick = () => { if (escolha === null) { fila[idx] = embaralhar(PARES)[0]; P.parar(); mostrar(); } };
+$('btnParar').onclick = () => { parou = true; terminar(); };
+function terminar() {
+  parou = true; if (P) P.parar();
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma escolha foi marcada.</p>'; return; }
+  const r = FonoIniciativa.resumo(res, 'Escolha');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, `Escolher e pedir (${cfg.modo === 'pergunta' ? 'com pergunta' : 'sem pergunta'}) · ` + r.texto);
+  $('resultado').innerHTML = `<h2>👉 Fim das escolhas!</h2>${r.html}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>

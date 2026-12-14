@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mais! (Pedir para continuar) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .palco { position: relative; height: 330px; max-width: 640px; margin: 0 auto 12px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #DCEBFA 0%, #F3E8FB 70%, #E3F3E8 100%); box-shadow: 0 6px 24px rgba(74,64,99,.08); }
+        .palco .ator { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 90px; line-height: 1; transition: transform 2.6s ease-in-out, left 2.6s ease-in-out, bottom 2.6s ease-in-out, font-size 2.6s ease-in-out; }
+        .palco .chao { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #CFE9D7; }
+        .palco .rotulo { position: absolute; top: 12px; left: 0; right: 0; font-size: 15px; font-weight: 700; color: #6E6884; }
+        .palco .grande-num { position: absolute; top: 60px; left: 0; right: 0; font-size: 90px; font-weight: 700; color: #7B5EA7; font-family: 'Playfair Display', serif; }
+        .esperando { animation: espera 1.6s ease-in-out infinite; }
+        @keyframes espera { 50% { transform: translateX(-50%) rotate(-4deg) scale(1.04); } }
+        .bolha { position: absolute; bottom: 60px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(180,210,255,.45) 55%, rgba(200,160,255,.35)); border: 1.5px solid rgba(255,255,255,.8); animation: sobeBolha 3s ease-out forwards; }
+        @keyframes sobeBolha { to { transform: translateY(-300px) translateX(var(--dx)); opacity: .15; } }
+        .fogo { position: absolute; font-size: 64px; animation: estoura 1.4s ease-out forwards; }
+        @keyframes estoura { 0% { transform: scale(.2); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+        .vitoria { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #7B5EA7; background: rgba(255,255,255,.55); }
+        .brinq { display: inline-flex; flex-direction: column; align-items: center; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="iniciativa_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🫧 Mais!</h1>
+    <p class="sub">A brincadeira para… e só continua quando a criança pede</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Brincadeiras <span style="text-transform:none;letter-spacing:0;font-weight:400">(as preferidas da criança)</span></h3>
+            <div id="optBrinq"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Pedidos</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Espera em silêncio</span><span id="optEspera"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> a brincadeira acontece e <b>para no meio</b>. Fique pertinho, olhe para a criança com cara de expectativa e <b>espere em silêncio</b> (o relógio ajuda). Quando ela pedir do jeito dela (olhar, apontar, som, "mais", "de novo"), marque e a brincadeira continua. Se ela não pedir, dê uma dica ou faça o modelo ("mais!") e continue: a ideia é ela descobrir que comunicar faz as coisas acontecerem.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Pedido <b id="pNum">1 / 9</b></div><div>Pediu sozinha <b id="pEsp">0</b></div></div>
+        <div class="palco" id="palco"></div>
+        <div id="painel"></div>
+        <div><button class="btn" id="btnTrocar">🔁 Outra brincadeira</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, falar, prefs, opcoes, confete } = FonoJogo;
+const JOGO = 'Mais! (Pedir para continuar)';
+const palco = () => $('palco');
+const espere = ms => new Promise(r => setTimeout(r, ms));
+function cena(html) { palco().innerHTML = `<div class="chao"></div>${html}`; }
+function ator() { return palco().querySelector('.ator'); }
+
+// Cada brincadeira tem 3 etapas; o jogo para depois de cada uma e espera o pedido.
+const BRINQ = {
+  bolhas: { nome: 'Bolhas de sabão', ic: '🫧', som: 'Bolhas!',
+    montar: () => cena('<div class="rotulo">Bolhas!</div><div class="ator">🫧</div>'),
+    etapa: async k => {
+      for (let i = 0; i < 9 + k * 3; i++) {
+        const b = document.createElement('div'); b.className = 'bolha';
+        b.style.left = (10 + Math.random() * 80) + '%'; b.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px');
+        const t = 30 + Math.random() * 30; b.style.width = b.style.height = t + 'px';
+        palco().appendChild(b); setTimeout(() => b.remove(), 3100); await espere(170);
+      }
+      await espere(1200);
+    } },
+  balao: { nome: 'Balão', ic: '🎈', som: 'Enche, enche!',
+    montar: () => cena('<div class="rotulo">Vamos encher o balão!</div><div class="ator" style="font-size:50px">🎈</div>'),
+    etapa: async k => {
+      const a = ator();
+      if (k < 2) { a.style.fontSize = [110, 170][k] + 'px'; falar('Fuuuu!'); await espere(2700); }
+      else { a.style.fontSize = '230px'; await espere(1800); a.style.transition = 'none'; a.textContent = '💥'; falar('Pou!'); confete(palco()); await espere(1300); a.style.fontSize = '50px'; a.textContent = '🎈'; await espere(50); a.style.transition = ''; }
+    } },
+  foguete: { nome: 'Foguete', ic: '🚀', som: 'Contagem!',
+    montar: () => cena('<div class="rotulo">Contagem para o foguete!</div><div class="grande-num" id="num"></div><div class="ator"><span style="display:inline-block;transform:rotate(-45deg)">🚀</span></div>'),
+    etapa: async k => {
+      const n = $('num');
+      if (k < 2) { n.textContent = ['3…', '2…'][k]; falar(['Três!', 'Dois!'][k]); await espere(1600); }
+      else { n.textContent = '1… 🔥'; falar('Um! Já!'); await espere(900); const a = ator(); a.style.bottom = '420px'; n.textContent = ''; confete(palco()); await espere(2600); a.style.transition = 'none'; a.style.bottom = '40px'; await espere(50); a.style.transition = ''; }
+    } },
+  carro: { nome: 'Carrinho', ic: '🚗', som: 'Vrum!',
+    montar: () => cena('<div class="rotulo">Corrida do carrinho 🏁</div><div style="position:absolute;right:14px;bottom:40px;font-size:48px">🏁</div><div class="ator" style="left:12%"><span style="display:inline-block;transform:scaleX(-1)">🚗</span></div>'),
+    etapa: async k => { const a = ator(); falar('Vrum vrum!'); a.style.left = ['36%', '60%', '84%'][k]; await espere(2700); if (k === 2) { confete(palco()); falar('Chegou!'); await espere(1200); a.style.transition = 'none'; a.style.left = '12%'; await espere(50); a.style.transition = ''; } }
+  },
+  sapo: { nome: 'Sapo pula', ic: '🐸', som: 'Pula!',
+    montar: () => cena('<div class="rotulo">O sapo vai pular!</div>' + ['18%', '42%', '66%', '88%'].map(l => `<div style="position:absolute;left:${l};bottom:22px;transform:translateX(-50%);font-size:46px">🍃</div>`).join('') + '<div class="ator" style="left:18%;font-size:70px;bottom:50px">🐸</div>'),
+    etapa: async k => { const a = ator(); falar('Pula!'); a.style.transition = 'left 1.2s ease-in-out, bottom .6s ease-out'; a.style.bottom = '170px'; a.style.left = ['30%', '54%', '77%'][k]; await espere(620); a.style.bottom = '50px'; a.style.left = ['42%', '66%', '88%'][k]; await espere(900); if (k === 2) { confete(palco()); falar('Oba!'); await espere(1200); a.style.transition = 'none'; a.style.left = '18%'; await espere(50); } a.style.transition = ''; }
+  },
+  fogos: { nome: 'Fogos', ic: '🎆', som: 'Fogos!',
+    montar: () => cena('<div class="rotulo">Fogos de artifício!</div><div class="ator" style="font-size:60px">🎇</div>'),
+    etapa: async k => { for (let i = 0; i < 3 + k * 2; i++) { const f = document.createElement('div'); f.className = 'fogo'; f.textContent = ['🎆', '🎇', '✨', '💥'][i % 4]; f.style.left = (8 + Math.random() * 75) + '%'; f.style.top = (8 + Math.random() * 45) + '%'; palco().appendChild(f); setTimeout(() => f.remove(), 1500); if (i % 2 === 0) falar('Pou!'); await espere(450); } await espere(900); }
+  }
+};
+const cfg = prefs('fonotech_mais_pref', { brinqs: Object.keys(BRINQ), qtd: 9, espera: 10 });
+opcoes('optBrinq', cfg, 'brinqs', Object.entries(BRINQ).map(([k, b]) => [k, `${b.ic} ${b.nome}`]), null, true);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [9, '9'], [12, '12'], [15, '15']]);
+opcoes('optEspera', cfg, 'espera', [[5, '5 s'], [10, '10 s'], [15, '15 s']]);
+
+let res = [], fila = [], atual = null, etapa = 0, rodando = false, P = null, parou = false;
+function iniciar() {
+  if (!cfg.brinqs.length) return alert('Escolha pelo menos uma brincadeira.');
+  res = []; parou = false;
+  fila = []; while (fila.length < 10) fila.push(...embaralhar(cfg.brinqs));
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  P = FonoIniciativa.painel($('painel'), { espera: cfg.espera, dica: 'Dica: olhe para o brinquedo e para a criança, faça cara de dúvida, ou pergunte "quer mais?".', aoMarcar: marcar });
+  $('pEsp').textContent = 0;
+  proximoBrinquedo();
+}
+async function proximoBrinquedo() {
+  atual = fila.shift(); etapa = 0;
+  BRINQ[atual].montar();
+  await rodar();
+}
+async function rodar() {
+  if (parou) return;
+  rodando = true; P.parar();
+  const a = ator(); if (a) a.classList.remove('esperando');
+  await BRINQ[atual].etapa(etapa);
+  rodando = false; etapa++;
+  if (parou) return;
+  if (res.length >= cfg.qtd) return terminar();
+  // pausa: espera a criança pedir
+  const a2 = ator(); if (a2 && etapa < 3) a2.classList.add('esperando');
+  P.iniciar(etapa >= 3 ? 'Acabou esta brincadeira. Espere: ela pede outra? (marque e vem a próxima)' : '');
+  $('pNum').textContent = `${res.length + 1} / ${cfg.qtd}`;
+}
+function marcar(nivel, meios) {
+  res.push({ nivel, meios, desc: `${BRINQ[atual].ic} ${BRINQ[atual].nome} (${Math.min(etapa, 3)}ª parada)`, seg: P.segundos() });
+  FonoHist.tentar(BRINQ[atual].nome, nivel === 'esp');
+  $('pEsp').textContent = res.filter(r => r.nivel === 'esp').length;
+  if (res.length >= cfg.qtd) { if (etapa < 3) { falar('Mais!'); BRINQ[atual].etapa(etapa).then(terminar); } else terminar(); return; }
+  falar(nivel === 'nao' ? 'Mais! Fala comigo: mais!' : 'Mais!');
+  if (etapa >= 3) setTimeout(proximoBrinquedo, 700); else setTimeout(rodar, 600);
+}
+$('btnTrocar').onclick = () => { if (!rodando) { P.parar(); proximoBrinquedo(); } };
+$('btnParar').onclick = () => { parou = true; terminar(); };
+
+function terminar() {
+  parou = true; if (P) P.parar();
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhum pedido foi marcado.</p>'; return; }
+  const r = FonoIniciativa.resumo(res, 'Parada');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, 'Pedir para continuar · ' + r.texto);
+  $('resultado').innerHTML = `<h2>🫧 Fim da brincadeira!</h2>${r.html}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>

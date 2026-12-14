@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Que Engraçado! (Comentar e protestar) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .palco { position: relative; height: 300px; max-width: 640px; margin: 0 auto 12px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #DCEBFA 0%, #F7F1FA 75%); box-shadow: 0 6px 24px rgba(74,64,99,.08); display: flex; align-items: center; justify-content: center; }
+        .cena { position: relative; min-width: 240px; height: 210px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; font-size: 96px; line-height: 1; transition: opacity .3s; }
+        .cena .s { display: inline-block; position: relative; }
+        .boing { animation: boing .7s cubic-bezier(.3,1.6,.6,1); }
+        @keyframes boing { 0% { transform: scale(.3) rotate(-20deg); } 100% { transform: scale(1) rotate(0); } }
+        .treme { animation: tremeC 1.2s ease-in-out infinite; }
+        @keyframes tremeC { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+        .rot { position: absolute; top: 12px; left: 0; right: 0; font-size: 15px; color: #6E6884; font-weight: 700; }
+        .estrela { position: absolute; font-size: 34px; animation: gira 1s ease-out forwards; }
+        @keyframes gira { from { transform: scale(0) rotate(0); opacity: 1; } to { transform: scale(1.4) rotate(180deg); opacity: 0; } }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="iniciativa_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🤪 Que Engraçado!</h1>
+    <p class="sub">Tem alguma coisa errada… quem percebe primeiro?</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Cenas</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Espera em silêncio</span><span id="optEspera"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> a cena começa normal e, de repente, <b>vira algo absurdo</b> (o peixe na árvore, o gato latindo, a casa de cabeça para baixo). Não fale nada: olhe para a criança e <b>espere</b>. Vale como iniciativa: rir olhando para você, apontar, protestar ("não!"), comentar ("o peixe tá na árvore!") ou corrigir. Depois de marcar, o jogo dá o modelo do comentário.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Cena <b id="pNum">1 / 10</b></div><div>Comentou sozinha <b id="pEsp">0</b></div></div>
+        <div class="palco" id="palco"><div class="rot" id="rot"></div><div class="cena" id="cena"></div></div>
+        <div id="painel"></div>
+        <div><button class="btn" id="btnRepetir">🔁 Mostrar de novo</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, falar, prefs, opcoes, confete } = FonoJogo;
+const JOGO = 'Que Engraçado! (Comentar e protestar)';
+const S = (e, st) => `<span class="s" style="${st || ''}">${e}</span>`;
+// [cena normal, frase normal, cena absurda, som do absurdo (opcional), modelo de comentário]
+const CENAS = [
+  [S('🐟') + S('🌊', 'font-size:70px'), 'O peixe nada no mar.', S('🌳', 'font-size:150px') + S('🐟', 'position:absolute;top:70px;left:50%;transform:translateX(-50%);font-size:60px'), '', 'O peixe está na árvore!'],
+  [S('🐱'), 'Este é o gato.', S('🐱'), 'Au au! Au au!', 'Gato não late! Gato faz miau!'],
+  [S('🐶'), 'Este é o cachorro.', S('🐶'), 'Miau! Miau!', 'Cachorro não faz miau! Faz au au!'],
+  [S('🏠'), 'Esta é a casa.', S('🏠', 'transform:rotate(180deg)'), 'Boing!', 'A casa está de cabeça para baixo!'],
+  [S('🍌'), 'Uma banana amarela.', S('🍌', 'filter:hue-rotate(170deg) saturate(1.6)'), 'Plim!', 'A banana está azul!'],
+  [S('🐘', 'font-size:120px') + S('🐭', 'font-size:40px'), 'O elefante é grande e o rato é pequeno.', S('🐘', 'font-size:38px') + S('🐭', 'font-size:140px'), 'Boing!', 'O rato ficou gigante!'],
+  [S('🧒') + S('👟', 'font-size:50px'), 'O menino e o sapato.', S('🧒') + S('👟', 'position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:58px'), 'Boing!', 'O sapato está na cabeça!'],
+  [S('🐄') + S('🌱', 'font-size:50px'), 'A vaca come capim.', S('☁️', 'font-size:70px') + S('🐄', 'transform:translateY(-110px)') + S('☁️', 'font-size:70px'), 'Muuu! Uiii!', 'A vaca está voando!'],
+  [S('🚗') + S('🛣️', 'font-size:60px'), 'O carro anda na rua.', S('🚗', 'transform:rotate(180deg)'), 'Vrum? Ops!', 'O carro virou de ponta-cabeça!'],
+  [S('🦒'), 'Esta é a girafa.', S('🛁', 'font-size:130px') + S('🦒', 'position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:70px'), 'Splash!', 'A girafa está na banheira!'],
+  [S('🐔') + S('🥚', 'font-size:50px'), 'A galinha botou um ovo.', S('🐔') + S('⚽', 'font-size:50px'), 'Có có có! Boing!', 'A galinha botou uma bola!'],
+  [S('🍦'), 'Um sorvete gostoso.', S('🍦', 'transform:rotate(180deg)'), 'Ploft!', 'O sorvete virou de cabeça para baixo!'],
+  [S('🌳'), 'Esta é a árvore.', S('🌳', 'font-size:170px') + S('🍩', 'position:absolute;top:45px;left:38%;font-size:34px') + S('🍩', 'position:absolute;top:80px;left:52%;font-size:34px'), 'Plim plim!', 'A árvore tem rosquinha!'],
+  [S('🐢'), 'A tartaruga anda devagar.', S('🐢') + S('🚀', 'font-size:60px;transform:rotate(-45deg)'), 'Vuuum!', 'A tartaruga está de foguete!'],
+  [S('🦆') + S('💧', 'font-size:50px'), 'O pato nada na água.', S('🦆', 'filter:hue-rotate(250deg) saturate(2)'), 'Quá quá!', 'O pato está roxo!'],
+  [S('☀️'), 'De dia tem sol.', S('☀️') + S('🌙', 'font-size:70px') + S('⭐', 'font-size:40px'), 'Plim!', 'O sol e a lua juntos!']
+];
+const cfg = prefs('fonotech_engracado_pref', { qtd: 10, espera: 10 });
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [10, '10'], [14, '14'], [16, '16']]);
+opcoes('optEspera', cfg, 'espera', [[5, '5 s'], [10, '10 s'], [15, '15 s']]);
+
+let res = [], fila = [], idx = 0, P = null, atual = null, parou = false, tAnim = [];
+function iniciar() {
+  res = []; idx = 0; parou = false;
+  fila = embaralhar(CENAS).slice(0, cfg.qtd);
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  P = FonoIniciativa.painel($('painel'), { espera: cfg.espera, titulo: 'Para você: ela comentou, riu olhando para você ou protestou?', dica: 'Dica: faça cara de espanto, aponte para a cena ou pergunte "ué?!". Modelo: o comentário aparece depois que você marcar.', aoMarcar: marcar });
+  $('pEsp').textContent = 0;
+  mostrar();
+}
+function limparT() { tAnim.forEach(clearTimeout); tAnim = []; }
+function mostrar() {
+  if (parou) return;
+  if (idx >= fila.length) return terminar();
+  atual = fila[idx]; limparT(); P.parar();
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  const cena = $('cena');
+  cena.classList.remove('treme', 'boing'); cena.innerHTML = atual[0]; $('rot').textContent = '';
+  falar(atual[1]);
+  tAnim.push(setTimeout(() => {
+    cena.innerHTML = atual[2]; void cena.offsetWidth; cena.classList.add('boing');
+    for (let i = 0; i < 6; i++) { const e = document.createElement('span'); e.className = 'estrela'; e.textContent = '✨'; e.style.left = (15 + Math.random() * 70) + '%'; e.style.top = (15 + Math.random() * 60) + '%'; $('palco').appendChild(e); setTimeout(() => e.remove(), 1100); }
+    if (atual[3]) falar(atual[3], 1);
+    tAnim.push(setTimeout(() => { cena.classList.remove('boing'); cena.classList.add('treme'); P.iniciar(); }, 900));
+  }, 3000));
+}
+function marcar(nivel, meios) {
+  res.push({ nivel, meios, desc: atual[4], seg: P.segundos() });
+  FonoHist.tentar(atual[4], nivel === 'esp');
+  $('pEsp').textContent = res.filter(r => r.nivel === 'esp').length;
+  $('rot').textContent = atual[4];
+  if (nivel !== 'nao') confete($('palco'));
+  falar(nivel === 'nao' ? 'Olha! ' + atual[4] : 'Que engraçado! ' + atual[4]);
+  idx++;
+  tAnim.push(setTimeout(mostrar, 3200));
+}
+$('btnRepetir').onclick = () => { if (P.ativo) { P.parar(); } mostrar(); };
+$('btnParar').onclick = () => { parou = true; terminar(); };
+function terminar() {
+  parou = true; limparT(); if (P) P.parar();
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma cena foi marcada.</p>'; return; }
+  const r = FonoIniciativa.resumo(res, 'Cena');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, 'Comentar e protestar (cenas absurdas) · ' + r.texto);
+  $('resultado').innerHTML = `<h2>🤪 Fim das cenas!</h2>${r.html}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>
