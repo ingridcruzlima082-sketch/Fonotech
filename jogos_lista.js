@@ -20,6 +20,7 @@ window.FonoJogos = (function () {
     ]},
     { id: 'oral', nome: '🗣️ Linguagem oral', desc: 'Vocabulário, compreensão, expressão, narrativa e pragmática', jogos: [
       ['pragmatica.html', '💬', 'O que você diria? (Pragmática)'],
+      ['cenas_dialogo.html', '🏪', 'Cenas do Dia a Dia (Diálogos em contexto)'],
       ['intencao.html', '💬', 'Intenção Comunicativa (quiz)'],
       ['lince.html', '👁️', 'Lince da Nomeação (fonemas)'],
       ['associacao_visual.html', '🧩', 'Associação e Categorização Visual'],

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cenas do Dia a Dia (Diálogos em contexto) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .cab-cena { max-width: 680px; margin: 0 auto 8px; border-radius: 22px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; box-shadow: 0 4px 16px rgba(74,64,99,.07); }
+        .cab-cena .ic { font-size: 52px; line-height: 1; }
+        .cab-cena h2 { margin: 0; font-size: 21px; }
+        .cab-cena p { margin: 2px 0 0; font-size: 14.5px; color: #6E6884; }
+        .chat { max-width: 680px; margin: 0 auto 10px; background: #fff; border-radius: 22px; padding: 12px; box-shadow: 0 6px 24px rgba(74,64,99,.08); min-height: 140px; max-height: 46vh; overflow-y: auto; text-align: left; }
+        .msg { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0; animation: entra .35s ease-out; }
+        @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .msg .av { font-size: 34px; line-height: 1; flex: 0 0 auto; }
+        .msg .bal { padding: 9px 13px; border-radius: 18px; font-size: 17px; line-height: 1.4; max-width: 78%; }
+        .msg.npc .bal { background: #F3ECF8; border-bottom-left-radius: 4px; }
+        .msg.eu { flex-direction: row-reverse; }
+        .msg.eu .bal { background: #CFE0F7; border-bottom-right-radius: 4px; }
+        .msg.eu .bal.falou { background: #E9F3FC; font-style: italic; color: #4F6A8A; }
+        .msg .nome { display: block; font-size: 12px; font-weight: 700; color: #7B5EA7; margin-bottom: 2px; }
+        .narr { text-align: center; font-style: italic; color: #6E6884; font-size: 15.5px; background: #FDF6DA; border-radius: 14px; padding: 8px 12px; margin: 10px 4px; animation: entra .35s ease-out; }
+        .sua-vez { max-width: 680px; margin: 0 auto 6px; text-align: left; font-weight: 700; color: #7B5EA7; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .hab { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: #EDE6F3; color: #6E6884; padding: 3px 10px; border-radius: 999px; }
+        .ops { max-width: 680px; margin: 0 auto 10px; display: grid; gap: 8px; }
+        .op { font: inherit; font-size: 17px; text-align: left; background: #fff; border: 2.5px solid #E2D6EC; border-radius: 16px; padding: 11px 14px; cursor: pointer; color: #4A4063; line-height: 1.35; }
+        .op:hover { border-color: #CDB6E6; }
+        .op.errada { border-color: #EC9A9A; background: #FDECEC; opacity: .75; cursor: default; }
+        .op .porque { display: block; font-size: 14px; color: #7A2929; margin-top: 4px; font-weight: 600; }
+        .treme { animation: treme .35s; }
+        @keyframes treme { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .falar-box { max-width: 680px; margin: 0 auto 10px; text-align: left; }
+        .falar-box .ideia { display: none; background: #FDF1C3; border-radius: 14px; padding: 8px 12px; font-size: 15.5px; margin: 6px 0; }
+        .falar-box .ideia.on { display: block; }
+        .marcar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+        .marcar .btn { margin: 0; padding: 12px 6px; line-height: 1.25; }
+        .marcar .btn small { display: block; font-weight: 400; font-size: 12.5px; opacity: .85; }
+        .fim-cena { max-width: 680px; margin: 0 auto 10px; background: #E9F8F0; border-radius: 18px; padding: 14px; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🏪 Cenas do Dia a Dia</h1>
+    <p class="sub">Uma conversa inteira, do "bom dia" ao "tchau", em cada lugar</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Modo</h3>
+            <div class="linha" id="optModo"></div>
+            <h3>Lugares</h3>
+            <div class="linha" id="optCenas"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Cenas por sessão</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">A criança é</span><span id="optGen"></span></div>
+            <div class="linha"><span id="optVoz"></span></div>
+        </div>
+        <div class="aviso" style="max-width:680px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> cada cena é uma <b>conversa completa</b> num lugar (padaria, recreio, fila do mercado…), com chegada, pedido, perguntas, imprevistos e despedida. As pessoas da cena falam e a criança responde na vez dela.
+            <br><b>👆 Escolher a resposta:</b> aparecem 3 respostas; só uma combina com a situação. Se ela escolher outra, aparece o porquê (grosseira, fora do assunto, curta demais, não respondeu…) e ela tenta de novo.
+            <br><b>🗣️ Responder falando:</b> a criança responde com as próprias palavras, como num teatrinho, e você marca. Se precisar, o botão "💡 ideia" mostra uma resposta possível.
+            <br>No fim de cada cena aparece a conversa inteira, como um roteiro, para vocês lerem juntos ou encenarem de novo trocando os papéis.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar" id="placar"></div>
+        <div class="cab-cena" id="cab"></div>
+        <div class="chat" id="chat"></div>
+        <div id="vez"></div>
+        <div><button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, prefs, opcoes, confete, esc, pct, barra } = FonoJogo;
+const JOGO = 'Cenas do Dia a Dia (Diálogos em contexto)';
+const HAB = {
+  cumprimentar: '👋 Cumprimentar', iniciar: '🙋 Iniciar a conversa', pedir: '🙏 Pedir com educação', responder: '💬 Responder ao que foi perguntado',
+  topico: '🎯 Manter o assunto', reciproco: '🔁 Perguntar de volta / se interessar', esclarecer: '❓ Pedir explicação / avisar que não sabe',
+  reparar: '🛠️ Resolver um problema com educação', recusar: '🙅 Recusar com educação', esperar: '⏳ Esperar a vez', instrucao: '👂 Seguir uma instrução',
+  gentileza: '💜 Gentileza', agradecer: '🙏 Agradecer', despedir: '👋 Despedir-se', explicar: '🧩 Explicar algo'
+};
+// fala: ['n', texto] = narração; [quem, texto, hab, ok, [ruim, porquê], [ruim, porquê]] = alguém fala e a criança responde;
+// ['eu', texto-narração, hab, ok, ...] = a criança precisa começar (ninguém falou ainda). {o} vira o/a conforme a criança.
+const CENAS = [
+  { id: 'padaria', ic: '🥖', nome: 'Na padaria', cor: '#FDF1C3', ctx: 'Sua mãe te deu dinheiro para comprar pão.', pessoas: { at: ['👩‍🍳', 'Atendente', 1.1] }, falas: [
+    ['eu', 'Você chega no balcão. A atendente olha para você e sorri.', 'cumprimentar', 'Bom dia! Eu queria cinco pães, por favor.', ['Pão!', 'Faltou cumprimentar e dizer quantos. Falar só "pão!" parece uma ordem.'], ['Ontem eu fui na praia.', 'Não tem nada a ver com o que você veio fazer na padaria.']],
+    ['at', 'Claro! Quer mais alguma coisa?', 'responder', 'Quero também um pedaço de bolo de chocolate.', ['(ficar calad{o}, olhando o bolo)', 'Ela não tem como saber o que você quer se você não falar.'], ['Por que você usa essa touca?', 'É uma pergunta fora de hora: ela perguntou se você quer mais alguma coisa.']],
+    ['at', 'Fica doze reais.', 'responder', 'Aqui está o dinheiro.', ['Nossa, que caro, hein!', 'Pode soar grosseiro com a atendente, que não decide o preço.'], ['Tchau!', 'Você ia sair sem pagar!']],
+    ['at', 'Aqui estão seu troco e seus pães.', 'agradecer', 'Obrigad{o}! Tenha um bom dia!', ['(pegar o pão e virar as costas)', 'Sair sem agradecer parece falta de educação.'], ['Eu quero mais troco.', 'O troco já estava certo. Não faz sentido pedir mais.']]
+  ] },
+  { id: 'recreio', ic: '🏫', nome: 'No intervalo da escola', cor: '#CDEFE0', ctx: 'É hora do recreio. Tem um colega novo na turma.', pessoas: { lu: ['🧒', 'Lucas', 1.3] }, falas: [
+    ['eu', 'Você vê o colega novo sozinho no banco, com o lanche no colo.', 'iniciar', 'Oi! Qual é o seu nome? Quer lanchar com a gente?', ['Sai daí, esse banco é meu.', 'É grosseiro, e ele é novo e está sozinho.'], ['(ficar olhando para ele sem falar nada)', 'Ficar encarando sem falar deixa a pessoa sem graça.']],
+    ['lu', 'Oi! Eu sou o Lucas. Cheguei essa semana.', 'topico', 'Que legal! Você veio de qual escola?', ['Eu tenho um videogame com cinquenta jogos e um controle novo e…', 'Mudou o assunto só para você. Ele estava falando da chegada dele.'], ['Ah.', 'Resposta curta demais: a conversa acaba.']],
+    ['lu', 'Do Colégio Estrela. Você gosta de brincar de quê no recreio?', 'reciproco', 'Eu gosto de pega-pega! Quer brincar com a gente?', ['Não sei.', 'Responder "não sei" para uma pergunta fácil faz a conversa morrer.'], ['Por que você pergunta tanto?', 'Ele só está tentando fazer amizade. Soa grosseiro.']],
+    ['lu', 'Quero! Mas eu não sei as regras daqui.', 'explicar', 'É fácil! Um pega e os outros correm. Quem for pego vira o pegador.', ['Então você não pode brincar.', 'Deixa o colega de fora. Dá para explicar!'], ['Pega-pega é pega-pega, ué.', 'Não explicou nada. Ele disse que não sabe as regras.']],
+    ['n', '🔔 O sinal tocou! Acabou o recreio.'],
+    ['lu', 'Ih, já acabou!', 'despedir', 'Amanhã a gente brinca de novo! Vamos pra sala.', ['(sair correndo sem falar nada)', 'Ele ficaria sem saber se vocês vão brincar de novo.'], ['Eu não vou voltar pra sala!', 'Quando o sinal toca, todo mundo volta. Não combina com a situação.']]
+  ] },
+  { id: 'mercado', ic: '🛒', nome: 'Na fila do supermercado', cor: '#CFE0F7', ctx: 'Você está na fila do caixa com a sua mãe. O carrinho está cheio.', pessoas: { se: ['👵', 'Senhora', 1.0], cx: ['🧑‍💼', 'Caixa', 1.0] }, falas: [
+    ['eu', 'Uma senhora atrás de vocês está segurando só um pacote de pão.', 'gentileza', 'A senhora quer passar na frente? É só uma coisinha.', ['Essa fila está muito demorada!', 'Reclamar alto não ajuda ninguém e incomoda quem está perto.'], ['Por que a senhora é tão velhinha?', 'É um comentário que pode deixar a pessoa chateada.']],
+    ['se', 'Que gentileza! Muito obrigada, querid{o}.', 'responder', 'De nada!', ['(não responder e olhar para o outro lado)', 'Quando alguém agradece, a gente responde.'], ['Eu sei que eu sou muito educad{o}.', 'Soa convencido. O mais comum é dizer "de nada".']],
+    ['cx', 'Boa tarde! Você tem o cartão do mercado?', 'esclarecer', 'Boa tarde! Não sei, vou perguntar para a minha mãe.', ['Tenho! Tenho um cartão do Pokémon!', 'Ela perguntou do cartão do mercado, não de qualquer cartão.'], ['(ficar calad{o})', 'Se você não sabe, pode dizer que vai perguntar.']],
+    ['cx', 'Vai querer sacola?', 'responder', 'Sim, duas, por favor.', ['Sacola é de plástico.', 'Isso não responde a pergunta: ela quer saber se vocês querem sacola.'], ['SACOLAAA!', 'Gritar não combina com o lugar.']],
+    ['cx', 'Prontinho! Tenham uma boa tarde.', 'despedir', 'Obrigad{o}! Pra você também!', ['(sair sem responder)', 'Ela desejou boa tarde. É educado responder.'], ['Já vou embora.', 'Ela já sabe. O esperado é agradecer e desejar boa tarde também.']]
+  ] },
+  { id: 'medico', ic: '🩺', nome: 'Na consulta médica', cor: '#F8D7E3', ctx: 'Você está com dor de garganta e foi à pediatra.', pessoas: { dr: ['👩‍⚕️', 'Doutora', 1.0] }, falas: [
+    ['dr', 'Olá! Me conta: o que você está sentindo?', 'responder', 'Estou com dor de garganta desde ontem.', ['Nada.', 'Se você não contar, ela não consegue te ajudar.'], ['Eu gostei da sua sala.', 'É gentil, mas não responde o que ela perguntou.']],
+    ['dr', 'Dói quando você engole?', 'responder', 'Dói, sim. Principalmente quando eu como.', ['Uma vez eu engoli um chiclete.', 'Mudou de assunto. Ela quer saber da dor.'], ['Hum.', 'Ela não sabe se isso é sim ou não.']],
+    ['dr', 'Vou olhar sua garganta. Abre bem a boca e fala "aaah".', 'instrucao', '(abrir bem a boca) Aaaah!', ['Não quero!', 'Ela precisa olhar para saber o que você tem.'], ['Por quê? Por quê? Por quê?', 'Ela já explicou: é para olhar a garganta.']],
+    ['dr', 'Você vai tomar o xarope três vezes por dia. Alguma dúvida?', 'esclarecer', 'É antes ou depois de comer?', ['(balançar a cabeça sem prestar atenção)', 'Remédio é sério: se tiver dúvida, pergunte.'], ['O xarope é de morango?', 'Pode até perguntar depois, mas o importante agora é saber como tomar.']],
+    ['dr', 'Depois de comer. Melhoras!', 'despedir', 'Obrigad{o}, doutora! Tchau!', ['(sair correndo da sala)', 'Sair sem se despedir parece falta de educação.'], ['Até amanhã!', 'Você não vai voltar amanhã. Um "tchau, obrigad{o}" combina mais.']]
+  ] },
+  { id: 'festa', ic: '🎂', nome: 'Na festa de aniversário', cor: '#E8D5F5', ctx: 'É o aniversário do seu amigo Theo. Você levou um presente.', pessoas: { th: ['🥳', 'Theo', 1.3], ma: ['👩', 'Mãe do Theo', 1.05] }, falas: [
+    ['eu', 'Você chega e o Theo está na porta, todo animado.', 'cumprimentar', 'Parabéns, Theo! Trouxe um presente pra você.', ['Cadê o bolo?', 'Você nem cumprimentou o aniversariante!'], ['(entregar o presente sem falar nada)', 'Faltou dar os parabéns.']],
+    ['th', 'Obrigado! O que é?', 'responder', 'Abre pra ver! Acho que você vai gostar.', ['É um carrinho que custou muito caro.', 'Não é legal falar o preço do presente.'], ['Abre logo, que eu quero brincar com ele!', 'O presente agora é do Theo.']],
+    ['ma', 'Que bom que você veio! Quer suco ou refrigerante?', 'pedir', 'Suco, por favor.', ['Quero os dois, e bolo agora!', 'O bolo é na hora do parabéns, e ela perguntou um ou outro.'], ['Eca, suco é ruim.', 'Dá para escolher sem falar mal.']],
+    ['th', 'Vem brincar de esconde-esconde!', 'recusar', 'Agora não, vou terminar meu lanche. Daqui a pouco eu vou!', ['Não. Esse jogo é muito chato.', 'Dá para dizer não sem chamar a brincadeira do amigo de chata.'], ['(ir embora sem responder)', 'Ele ficou esperando uma resposta.']],
+    ['n', 'A festa acabou e seus pais chegaram para te buscar.'],
+    ['ma', 'Tchau, querid{o}! Obrigada por vir.', 'despedir', 'Tchau! Obrigad{o} pela festa, foi muito legal!', ['Já vou.', 'Faltou agradecer pela festa.'], ['Cadê a minha lembrancinha?', 'Pedir a lembrancinha antes de agradecer parece interesseiro.']]
+  ] },
+  { id: 'restaurante', ic: '🍝', nome: 'No restaurante', cor: '#FBD3C1', ctx: 'Você foi jantar com a sua família.', pessoas: { ga: ['🧑‍🍳', 'Garçom', .95] }, falas: [
+    ['ga', 'Boa noite! Já escolheram?', 'pedir', 'Boa noite! Eu quero o macarrão, por favor.', ['MACARRÃO!', 'Falar alto e sem "por favor" parece uma ordem.'], ['Eu não gosto de restaurante.', 'Ele perguntou o que você quer comer.']],
+    ['ga', 'E para beber?', 'pedir', 'Um suco de laranja, por favor.', ['Tem sorvete? E batata? E pizza? E…', 'Ele perguntou da bebida. Uma coisa de cada vez.'], ['(apontar para o cardápio sem falar)', 'Ele não sabe o que você está apontando.']],
+    ['n', 'O garçom trouxe um prato de frango, mas você pediu macarrão.'],
+    ['ga', 'Aqui está! Bom apetite.', 'reparar', 'Com licença, acho que eu pedi macarrão, não frango.', ['Você errou tudo!', 'Todo mundo erra. Dá para avisar com educação.'], ['(comer quiet{o} sem falar nada)', 'Você vai comer o que não pediu. É melhor avisar.']],
+    ['ga', 'Ah, desculpe! Já vou trocar.', 'responder', 'Tudo bem, obrigad{o}!', ['Que garçom ruim.', 'Ele pediu desculpas e vai resolver. Não precisa ofender.'], ['(não responder)', 'Quando alguém pede desculpas, a gente responde.']],
+    ['ga', 'Gostou da comida?', 'responder', 'Estava uma delícia, obrigad{o}!', ['Mais ou menos, o da minha avó é melhor.', 'Pode ser verdade, mas soa indelicado.'], ['Sim.', 'Responde, mas fica seco. Dá para agradecer.']]
+  ] },
+  { id: 'telefone', ic: '📞', nome: 'No telefone com a vovó', cor: '#DCEBC9', ctx: 'A vovó, que mora longe, ligou para você.', pessoas: { vo: ['👵', 'Vovó', 1.05] }, falas: [
+    ['vo', 'Alô? Quem está falando?', 'responder', 'Oi, vovó! Sou eu, seu net{o}!', ['Sou eu.', 'No telefone a vovó não te vê. "Eu" quem?'], ['(balançar a cabeça dizendo que sim)', 'No telefone ninguém vê os gestos. Precisa falar!']],
+    ['vo', 'Que saudade! Como foi a escola hoje?', 'topico', 'Foi legal! A gente fez um vulcão de massinha que solta espuma.', ['Normal.', 'Curto demais: a vovó quer saber mais.'], ['Eu estou com fome.', 'Não responde o que ela perguntou.']],
+    ['vo', 'Que demais! Eu queria ter visto!', 'reciproco', 'E você, vovó? Como você está?', ['Tchau.', 'A conversa estava boa. Faltou perguntar dela também.'], ['Nada.', 'Não combina com o que ela disse.']],
+    ['vo', 'Estou bem! Hoje eu fiz bolo de cenoura.', 'topico', 'Hum! Guarda um pedaço pra mim no domingo?', ['Eu não gosto de cenoura.', 'Pode deixar a vovó triste, e dava para comentar outra coisa.'], ['Eu tenho um cachorro.', 'Ela já conhece o cachorro, e isso mudou o assunto.']],
+    ['vo', 'Guardo, sim! Agora preciso desligar.', 'despedir', 'Tá bom! Um beijo, vovó. Tchau!', ['(desligar sem falar nada)', 'Ela fica falando sozinha!'], ['Já?', 'Pode até sentir, mas é bom se despedir.']]
+  ] },
+  { id: 'parquinho', ic: '🛝', nome: 'No parquinho', cor: '#CDEFE0', ctx: 'Você chegou no parquinho e quer muito andar no balanço.', pessoas: { an: ['👧', 'Ana', 1.35] }, falas: [
+    ['eu', 'Tem uma menina no único balanço do parquinho.', 'pedir', 'Oi! Quando você terminar, posso andar?', ['Sai! Agora é a minha vez!', 'Ela chegou primeiro. Dá para pedir a vez com educação.'], ['(empurrar o balanço para ela sair)', 'Isso é perigoso e pode machucar.']],
+    ['an', 'Pode, mas eu acabei de chegar.', 'esperar', 'Tá bom, eu espero. Vou contar até cem!', ['Mas eu quero agora!', 'Esperar a vez é a regra do parquinho.'], ['Então eu vou contar pra sua mãe!', 'Ela não fez nada errado.']],
+    ['n', 'Um tempinho depois…'],
+    ['an', 'Pronto, pode ir!', 'agradecer', 'Obrigad{o}! Depois eu te empurro, se você quiser.', ['Finalmente, hein!', 'Soa grosseiro. Ela foi gentil em te dar a vez.'], ['(sentar no balanço sem falar nada)', 'Faltou agradecer.']],
+    ['an', 'Ei, minha bola ficou presa lá em cima da árvore!', 'gentileza', 'Calma, vou chamar um adulto para ajudar a pegar.', ['Problema seu.', 'Ela pediu ajuda. Dá para ajudar de um jeito seguro.'], ['Deixa que eu subo lá no alto sozinh{o}!', 'Subir sozinh{o} é perigoso. O certo é chamar um adulto.']]
+  ] }
+];
+const cfg = prefs('fonotech_cenas_pref', { modo: 'escolher', cenas: CENAS.map(c => c.id), qtd: 2, gen: 'o', voz: true });
+opcoes('optModo', cfg, 'modo', [['escolher', '👆 Escolher a resposta'], ['falar', '🗣️ Responder falando (teatrinho)']]);
+opcoes('optCenas', cfg, 'cenas', CENAS.map(c => [c.id, `${c.ic} ${c.nome.replace(/^(Na|No) /, '')}`]), null, true);
+opcoes('optQtd', cfg, 'qtd', [[1, '1'], [2, '2'], [3, '3'], [99, 'todas as escolhidas']]);
+opcoes('optGen', cfg, 'gen', [['o', '👦 Menino'], ['a', '👧 Menina']]);
+(function () { const b = document.createElement('button'); b.className = 'chip' + (cfg.voz ? ' on' : ''); b.textContent = '🔊 Ler as falas em voz alta'; b.onclick = () => { cfg.voz = !cfg.voz; b.classList.toggle('on', cfg.voz); cfg._salvar(); }; $('optVoz').appendChild(b); })();
+
+const G = t => t.replace(/\{o\}/g, cfg.gen);
+let vozPt = null;
+function dizer(t, tom) {
+  if (!cfg.voz || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    vozPt = vozPt || speechSynthesis.getVoices().find(v => /pt[-_]BR/i.test(v.lang)) || null;
+    const u = new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g, '').replace(/["“”]/g, '')); u.lang = 'pt-BR'; if (vozPt) u.voice = vozPt; u.rate = .92; u.pitch = tom || 1;
+    speechSynthesis.speak(u);
+  } catch (e) { }
+}
+
+let fila = [], ci = 0, fi = 0, cena = null, res = [], parou = false, roteiro = [], timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+function iniciar() {
+  if (!cfg.cenas.length) { alert('Escolha pelo menos um lugar.'); return; }
+  fila = embaralhar(CENAS.filter(c => cfg.cenas.includes(c.id))).slice(0, cfg.qtd);
+  ci = 0; res = []; parou = false;
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  abrirCena();
+}
+function placar() {
+  const n = res.length, ok = res.filter(r => cfg.modo === 'escolher' ? r.primeira : r.nivel === 'ok').length;
+  $('placar').innerHTML = `<div>Cena <b>${ci + 1} / ${fila.length}</b></div><div>${cfg.modo === 'escolher' ? 'Certas de primeira' : 'Adequadas'} <b>${ok}/${n}</b></div>`;
+}
+function abrirCena() {
+  if (parou) return;
+  if (ci >= fila.length) return terminar();
+  cena = fila[ci]; fi = 0; roteiro = [];
+  $('cab').style.background = cena.cor;
+  $('cab').innerHTML = `<span class="ic">${cena.ic}</span><div><h2>${cena.nome}</h2><p>${esc(cena.ctx)}</p></div>`;
+  $('chat').innerHTML = ''; $('vez').innerHTML = '';
+  placar();
+  later(passo, 500);
+}
+function addNarr(t) { $('chat').insertAdjacentHTML('beforeend', `<div class="narr">${esc(G(t))}</div>`); roteiro.push(['n', G(t)]); rolar(); }
+function addNpc(q, t) {
+  const [av, nome] = cena.pessoas[q];
+  $('chat').insertAdjacentHTML('beforeend', `<div class="msg npc"><span class="av">${av}</span><div class="bal"><span class="nome">${esc(nome)}</span>${esc(G(t))}</div></div>`);
+  roteiro.push([nome, G(t)]); rolar();
+}
+function addEu(t, falou) {
+  $('chat').insertAdjacentHTML('beforeend', `<div class="msg eu"><span class="av">${cfg.gen === 'a' ? '👧' : '👦'}</span><div class="bal${falou ? ' falou' : ''}"><span class="nome">${falou ? 'Você · uma resposta possível' : 'Você'}</span>${esc(G(t))}</div></div>`);
+  roteiro.push(['Você', G(t)]); rolar();
+}
+function rolar() { const c = $('chat'); c.scrollTo ? c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }) : (c.scrollTop = c.scrollHeight); }
+
+function passo() {
+  if (parou) return;
+  if (fi >= cena.falas.length) return fimCena();
+  const f = cena.falas[fi];
+  if (f[0] === 'n') { addNarr(f[1]); dizer(G(f[1]), 1); fi++; later(passo, 1800); return; }
+  if (f[0] === 'eu') { addNarr(f[1]); dizer(G(f[1]) + ' O que você diz?', 1); }
+  else { addNpc(f[0], f[1]); dizer(G(f[1]), cena.pessoas[f[0]][2]); }
+  suaVez(f);
+}
+function suaVez(f) {
+  const hab = f[2], ok = G(f[3]);
+  const cab = `<div class="sua-vez"><span>${f[0] === 'eu' ? '🙋 Você começa a conversa!' : '💬 Sua vez de responder'}</span><span class="hab">${HAB[hab]}</span></div>`;
+  if (cfg.modo === 'escolher') {
+    const ops = embaralhar([[ok, null], [G(f[4][0]), G(f[4][1])], [G(f[5][0]), G(f[5][1])]]);
+    $('vez').innerHTML = cab + `<div class="ops">${ops.map((o, i) => `<button class="op" data-i="${i}">${esc(o[0])}</button>`).join('')}</div>`;
+    mostrarVez();
+    let erros = [];
+    $('vez').querySelectorAll('.op').forEach(b => b.onclick = () => {
+      const o = ops[+b.dataset.i];
+      if (b.classList.contains('errada')) return;
+      if (o[1]) { erros.push(o[0]); b.classList.add('errada', 'treme'); b.insertAdjacentHTML('beforeend', `<span class="porque">🤔 ${esc(o[1])}</span>`); return; }
+      registrar(f, { primeira: !erros.length, erros: erros.slice() });
+      $('vez').innerHTML = ''; addEu(ok);
+      fi++; later(passo, 1300);
+    });
+  } else {
+    $('vez').innerHTML = cab + `<div class="falar-box"><div style="font-size:15px;color:#6E6884">A criança responde falando, com as próprias palavras.</div>
+      <button class="btn" id="btnIdeia">💡 Ver uma ideia de resposta</button>
+      <div class="ideia" id="ideia">💡 “${esc(ok)}”</div>
+      <div class="marcar">
+        <button class="btn b-ok" data-n="ok">✅ Adequada<small>combinou com a cena</small></button>
+        <button class="btn b-meio" data-n="meio">🟡 Parcial<small>curta, faltou algo</small></button>
+        <button class="btn b-err" data-n="nao">❌ Inadequada<small>fora do assunto, grosseira, não respondeu</small></button>
+      </div></div>`;
+    mostrarVez();
+    let ideia = false;
+    $('btnIdeia').onclick = () => { ideia = true; $('ideia').classList.add('on'); };
+    $('vez').querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+      registrar(f, { nivel: b.dataset.n, ideia });
+      $('vez').innerHTML = ''; addEu(ok, true);
+      fi++; later(passo, 1300);
+    });
+  }
+}
+function mostrarVez() { setTimeout(() => rolarAte($('vez')), 60); }
+function registrar(f, r) {
+  const quem = f[0] === 'eu' ? 'iniciar' : cena.pessoas[f[0]][1];
+  res.push(Object.assign({ cena: cena.id, cenaNome: `${cena.ic} ${cena.nome}`, hab: f[2], fala: f[0] === 'eu' ? G(f[1]) : `${quem}: “${G(f[1])}”` }, r));
+  const certo = cfg.modo === 'escolher' ? r.primeira : r.nivel === 'ok';
+  FonoHist.tentar(`${cena.nome} · ${HAB[f[2]].replace(/^\S+\s/, '')}`, certo);
+  placar();
+}
+function fimCena() {
+  const g = res.filter(r => r.cena === cena.id);
+  const ok = g.filter(r => cfg.modo === 'escolher' ? r.primeira : r.nivel === 'ok').length;
+  confete($('chat'));
+  dizer('Muito bem! Cena completa!', 1);
+  $('vez').innerHTML = `<div class="fim-cena"><b>🎬 Cena completa!</b> ${ok} de ${g.length} respostas ${cfg.modo === 'escolher' ? 'certas de primeira' : 'adequadas'}.
+    <div style="font-size:14px;color:#4A4063;margin:6px 0">Leiam a conversa juntos de cima para baixo. Depois, se quiser, encenem de novo <b>trocando os papéis</b>: a criança faz o papel de ${Object.values(cena.pessoas).map(x => esc(x[1].toLowerCase().replace(/^(lucas|theo|ana)$/, w => w[0].toUpperCase() + w.slice(1)))).join(' e ')}.</div>
+    <div style="text-align:center"><button class="btn-grande" id="btnProxCena">${ci + 1 < fila.length ? 'Próxima cena ➡️' : 'Ver resultado 🏁'}</button></div></div>`;
+  $('btnProxCena').onclick = () => { ci++; abrirCena(); };
+  rolarAte($('vez'));
+}
+function rolarAte(el) { if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+
+$('btnParar').onclick = () => { parou = true; terminar(); };
+function terminar() {
+  parou = true; timers.forEach(clearTimeout); timers = [];
+  try { speechSynthesis.cancel(); } catch (e) { }
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma resposta foi marcada.</p>'; return; }
+  const esc_ = cfg.modo === 'escolher';
+  const certo = r => esc_ ? r.primeira : r.nivel === 'ok';
+  const n = res.length, ok = res.filter(certo).length;
+  const habs = Object.keys(HAB).filter(h => res.some(r => r.hab === h));
+  const cenasF = [...new Set(res.map(r => r.cena))];
+  const porHab = habs.map(h => { const g = res.filter(r => r.hab === h); return [h, g.filter(certo).length, g.length]; });
+  const dificeis = porHab.filter(([, a, t]) => a < t).map(([h]) => HAB[h].replace(/^\S+\s/, '').toLowerCase());
+  const extra = esc_ ? '' : ` · parciais ${res.filter(r => r.nivel === 'meio').length}, inadequadas ${res.filter(r => r.nivel === 'nao').length} · usou a ideia em ${res.filter(r => r.ideia).length}`;
+  const texto = `${esc_ ? 'Escolher a resposta' : 'Responder falando'} · cenas: ${cenasF.map(c => CENAS.find(x => x.id === c).nome.replace(/^(Na|No) /, '')).join(', ')} · ${esc_ ? 'certas de primeira' : 'adequadas'} ${ok}/${n} (${pct(ok, n)}%)${extra}${dificeis.length ? ' · mais difícil: ' + dificeis.join(', ') : ''}`;
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🎬 Fim das cenas!</h2>
+    <p style="text-align:center;font-size:17px"><b>${ok}</b> de ${n} respostas ${esc_ ? 'certas de primeira' : 'adequadas'}</p>${barra(pct(ok, n))}
+    <h3 style="font-size:14px;margin:12px 0 4px">Por habilidade</h3>
+    <table>${porHab.map(([h, a, t]) => `<tr><td>${HAB[h]}</td><td>${a}/${t}</td></tr>`).join('')}</table>
+    <h3 style="font-size:14px;margin:12px 0 4px">Por cena</h3>
+    <table>${cenasF.map(c => { const g = res.filter(r => r.cena === c); return `<tr><td>${g[0].cenaNome}</td><td>${g.filter(certo).length}/${g.length}</td></tr>`; }).join('')}</table>
+    <h3 style="font-size:14px;margin:12px 0 4px">Resposta por resposta</h3>
+    <table><tr><th>Momento</th><th>Habilidade</th><th></th></tr>${res.map(r => `<tr><td style="font-size:13.5px">${esc(r.fala)}</td><td style="font-size:13px">${HAB[r.hab]}</td><td style="font-size:13px">${esc_ ? (r.primeira ? '✅' : `❌ escolheu antes: ${r.erros.map(e => '“' + esc(e) + '”').join(', ')}`) : ({ ok: '✅', meio: '🟡', nao: '❌' }[r.nivel] + (r.ideia ? ' 💡' : ''))}</td></tr>`).join('')}</table>${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>
