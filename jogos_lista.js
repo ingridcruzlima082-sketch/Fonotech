@@ -7,7 +7,8 @@ window.FonoJogos = (function () {
       ['mais.html', '🫧', 'Mais! (Pedir para continuar)'],
       ['cade_achou.html', '🙈', 'Cadê? Achou! (Mostrar e comentar)'],
       ['que_engracado.html', '🤪', 'Que Engraçado! (Comentar e protestar)'],
-      ['escolhe_comigo.html', '👉', 'Escolhe Comigo (Escolher e pedir)']
+      ['escolhe_comigo.html', '👉', 'Escolhe Comigo (Escolher e pedir)'],
+      ['me_da.html', '🤲', 'Me Dá! (Me dá, eu quero, sim, não, ajuda)']
     ]},
     { id: 'proc', nome: '🧩 Habilidades do PROC', desc: 'Comunicação, compreensão, imitação, organização e faz de conta', jogos: [
       ['eu_quero.html', '🙋', 'Eu Quero! (Intenção e funções comunicativas)'],

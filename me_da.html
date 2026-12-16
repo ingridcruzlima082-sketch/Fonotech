@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Me Dá! (Pedir, aceitar e recusar) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .palco { position: relative; max-width: 640px; margin: 0 auto 10px; border-radius: 26px; background: linear-gradient(180deg, #FDF1C3 0%, #F7F1FA 80%); box-shadow: 0 6px 24px rgba(74,64,99,.08); padding: 12px 10px 10px; min-height: 236px; }
+        .balao-fala { display: inline-block; position: relative; background: #fff; border-radius: 18px; padding: 8px 16px; font-size: 19px; font-weight: 700; box-shadow: 0 3px 10px rgba(74,64,99,.1); min-height: 26px; max-width: 92%; }
+        .balao-fala::after { content: ''; position: absolute; left: 50%; bottom: -10px; margin-left: -10px; border: 10px solid transparent; border-top-color: #fff; border-bottom: 0; }
+        .amigo-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin-top: 10px; min-height: 140px; }
+        .amigo { font-size: 104px; line-height: 1; display: inline-block; }
+        .item { font-size: 76px; line-height: 1; display: inline-block; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .3s; }
+        .item.mao { animation: oferece 1.4s ease-in-out infinite; }
+        @keyframes oferece { 50% { transform: translateY(-10px) rotate(-8deg); } }
+        .item.longe { animation: provoca 1.2s ease-in-out infinite; }
+        @keyframes provoca { 0%,100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+        .item.treme { animation: tremeC .5s ease-in-out infinite; }
+        @keyframes tremeC { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+        .item.voa { transition: transform .9s cubic-bezier(.5,-.3,.6,1), opacity .9s; transform: translateY(220px) scale(.4); opacity: 0; }
+        .item.fora { transition: transform .9s ease-in, opacity .9s; transform: translate(260px,-80px) rotate(200deg); opacity: 0; }
+        .item.pop { animation: pop .5s ease; }
+        @keyframes pop { 0% { transform: scale(.2); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+        .duas { display: flex; gap: 14px; justify-content: center; margin-top: 4px; }
+        .duas .item { font-size: clamp(54px, 15vw, 76px); background: #fff; border-radius: 22px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(74,64,99,.1); border: 3px solid transparent; }
+        .duas .item.escolhido { border-color: #9F82C6; }
+        .cesta { max-width: 640px; margin: 0 auto 10px; background: #fff; border-radius: 16px; padding: 6px 12px; font-size: 26px; min-height: 40px; text-align: left; box-shadow: 0 3px 10px rgba(74,64,99,.06); }
+        .cesta b { font-size: 14px; color: #6E6884; vertical-align: middle; margin-right: 6px; }
+        .prancha { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; max-width: 640px; margin: 0 auto 10px; }
+        .pr { font: inherit; border: 0; border-radius: 16px; padding: 8px 4px; font-weight: 700; font-size: clamp(13px, 3.4vw, 16px); color: #4A4063; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.08); -webkit-tap-highlight-color: transparent; }
+        .pr span { display: block; font-size: clamp(30px, 8vw, 40px); line-height: 1.1; }
+        .pr:active, .pr.aceso { transform: scale(.95); outline: 3px solid #9F82C6; }
+        .prancha-tit { font-size: 13px; color: #6E6884; max-width: 640px; margin: 0 auto 4px; text-align: left; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="iniciativa_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🤲 Me Dá!</h1>
+    <p class="sub">Pedir, aceitar e recusar com os amigos bichinhos</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>O que vamos treinar</h3>
+            <div class="linha" id="optAlvos"></div>
+            <h3>Modelo</h3>
+            <div class="linha" id="optModelo"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Rodadas</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Espera em silêncio</span><span id="optEspera"></span></div>
+            <div class="linha"><span id="optPrancha"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> um bichinho cria a situação, e a criança precisa comunicar para ela acontecer:
+            <br>🤲 <b>Me dá:</b> o bichinho mostra um brinquedo e fica segurando.
+            <br>👉 <b>Eu quero:</b> aparecem duas coisas e o bichinho pergunta "o que você quer?".
+            <br>👍 <b>Sim:</b> ele oferece uma coisa gostosa ("quer sorvete?").
+            <br>👎 <b>Não:</b> ele oferece uma coisa boba ("quer comer a meia?").
+            <br>🙏 <b>Ajuda:</b> o presente está fechado e ninguém consegue abrir.
+            <br>Espere em silêncio, com cara de expectativa. Quando ela comunicar (falando, apontando ou tocando a <b>prancha</b>), marque como foi. Se ela não conseguir, o jogo dá o modelo e a situação se resolve do mesmo jeito. Cada coisa que ela consegue vai para a <b>cesta</b>.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Rodada <b id="pNum">1 / 10</b></div><div>Sozinha <b id="pEsp">0</b></div></div>
+        <div class="palco" id="palco">
+            <div class="balao-fala" id="fala"></div>
+            <div class="amigo-linha" id="cena"></div>
+        </div>
+        <div class="cesta" id="cesta"><b>🧺 Minha cesta:</b></div>
+        <div id="pranchaBox"><div class="prancha-tit">Prancha (a criança pode tocar para falar):</div><div class="prancha" id="prancha"></div></div>
+        <div id="painel"></div>
+        <div><button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, sortear, falar, prefs, opcoes, confete, esc } = FonoJogo;
+const JOGO = 'Me Dá! (Pedir, aceitar e recusar)';
+const ALVOS = {
+  meda:  { ic: '🤲', nome: 'Me dá', cor: '#F8D7E3' },
+  quero: { ic: '👉', nome: 'Eu quero', cor: '#CFE0F7' },
+  sim:   { ic: '👍', nome: 'Sim', cor: '#CDEFE0' },
+  nao:   { ic: '👎', nome: 'Não', cor: '#FBD3C1' },
+  ajuda: { ic: '🙏', nome: 'Ajuda', cor: '#FDF1C3' }
+};
+const AMIGOS = [['🐻', 'o Urso'], ['🐰', 'a Coelha'], ['🐶', 'o Cachorrinho'], ['🐼', 'o Panda'], ['🦊', 'a Raposa'], ['🐸', 'o Sapo'], ['🐵', 'o Macaco']];
+// [figura, com artigo, sem artigo]
+const COISAS = [['⚽', 'a bola', 'bola'], ['🚗', 'o carro', 'carro'], ['🎂', 'o bolo', 'bolo'], ['🍦', 'o sorvete', 'sorvete'], ['🧸', 'o ursinho', 'ursinho'], ['🍌', 'a banana', 'banana'], ['🍪', 'o biscoito', 'biscoito'], ['🎈', 'o balão', 'balão'], ['🧃', 'o suco', 'suco'], ['🍿', 'a pipoca', 'pipoca'], ['🦖', 'o dinossauro', 'dinossauro'], ['🚂', 'o trem', 'trem'], ['🍎', 'a maçã', 'maçã'], ['🍇', 'a uva', 'uva'], ['🍫', 'o chocolate', 'chocolate'], ['🫧', 'as bolhas', 'bolhas'], ['🥁', 'o tambor', 'tambor'], ['🚀', 'o foguete', 'foguete']];
+const BOBAS = [['🧦', 'Quer comer a meia?', 'Meia não se come!'], ['👟', 'Quer comer o sapato?', 'Sapato não se come!'], ['🪨', 'Quer comer uma pedra?', 'Pedra não se come!'], ['🧼', 'Quer comer o sabonete?', 'Sabonete não se come!'], ['🐛', 'Quer comer a minhoca?', 'Eca, minhoca não!'], ['🪥', 'Quer comer a escova?', 'Escova é para escovar os dentes!'], ['🧅', 'Quer morder a cebola?', 'Cebola faz chorar!'], ['🗑️', 'Quer brincar no lixo?', 'No lixo não!'], ['🌵', 'Quer abraçar o cacto?', 'Ai, o cacto espeta!'], ['🧊', 'Quer sentar no gelo?', 'Brrr, que frio!']];
+
+const cfg = prefs('fonotech_meda_pref', { alvos: ['meda', 'quero', 'sim', 'nao'], modelo: 'curto', qtd: 10, espera: 10, prancha: true });
+opcoes('optAlvos', cfg, 'alvos', Object.entries(ALVOS).map(([k, a]) => [k, `${a.ic} ${a.nome}`]), null, true);
+opcoes('optModelo', cfg, 'modelo', [['curto', '🗨️ Curto ("me dá!", "quero!")'], ['completo', '🗨️ Completo ("me dá a bola!", "eu quero o carro!")']]);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [10, '10'], [12, '12'], [16, '16']]);
+opcoes('optEspera', cfg, 'espera', [[5, '5 s'], [10, '10 s'], [15, '15 s']]);
+(function () { const b = document.createElement('button'); b.className = 'chip' + (cfg.prancha ? ' on' : ''); b.textContent = '🖼️ Mostrar a prancha de comunicação'; b.onclick = () => { cfg.prancha = !cfg.prancha; b.classList.toggle('on', cfg.prancha); cfg._salvar(); }; $('optPrancha').appendChild(b); })();
+
+let fila = [], idx = 0, res = [], P = null, R = null, parou = false, timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const limpar = () => { timers.forEach(clearTimeout); timers = []; };
+
+function montarFila() {
+  const alvos = cfg.alvos.slice();
+  let f = []; while (f.length < cfg.qtd) f.push(...embaralhar(alvos));
+  f = f.slice(0, cfg.qtd);
+  for (let i = 1; i < f.length; i++) if (f[i] === f[i - 1] && alvos.length > 1) { const j = f.findIndex((x, k) => k > i && x !== f[i]); if (j > 0) [f[i], f[j]] = [f[j], f[i]]; }
+  return f;
+}
+function iniciar() {
+  if (!cfg.alvos.length) { alert('Escolha pelo menos uma coisa para treinar.'); return; }
+  fila = montarFila(); idx = 0; res = []; parou = false;
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('cesta').innerHTML = '<b>🧺 Minha cesta:</b>';
+  $('pEsp').textContent = 0;
+  $('pranchaBox').classList.toggle('oculto', !cfg.prancha);
+  $('prancha').innerHTML = cfg.alvos.map(k => `<button class="pr" data-k="${k}" style="background:${ALVOS[k].cor}"><span>${ALVOS[k].ic}</span>${ALVOS[k].nome}</button>`).join('');
+  $('prancha').querySelectorAll('.pr').forEach(b => b.onclick = () => tocarPrancha(b.dataset.k, b));
+  P = FonoIniciativa.painel($('painel'), { espera: cfg.espera, titulo: 'Para você: como ela comunicou?', aoMarcar: marcar });
+  rodada();
+}
+
+// cada rodada monta uma situação e guarda o que acontece no final (resolver)
+function rodada() {
+  if (parou) return;
+  if (idx >= fila.length) return terminar();
+  limpar(); P.parar();
+  const alvo = fila[idx], [amigo, nomeAmigo] = sortear(AMIGOS);
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  R = { alvo, amigo, nomeAmigo, escolhido: null };
+  const c = $('cena'), fala = $('fala');
+  const comp = cfg.modelo === 'completo';
+  if (alvo === 'meda') {
+    const it = sortear(COISAS); R.item = it;
+    fala.textContent = 'Olha o que eu tenho!';
+    c.innerHTML = `<span class="amigo">${amigo}</span><span class="item mao" id="it">${it[0]}</span>`;
+    falar('Olha o que eu tenho!');
+    R.modelo = comp ? `Me dá ${it[1]}!` : 'Me dá!';
+    R.desc = `${ALVOS.meda.ic} Me dá · ${it[0]} ${it[2]}`;
+    R.resolver = () => { fala.textContent = 'Toma! 😊'; falar('Toma!'); entregar($('it'), it[0]); };
+    P.iniciar(`Dica: estenda a mão aberta perto do brinquedo ou faça o gesto de "me dá". Modelo: "${R.modelo}"`);
+  } else if (alvo === 'quero') {
+    const [a, b] = embaralhar(COISAS).slice(0, 2); R.par = [a, b];
+    fala.textContent = 'O que você quer?';
+    c.innerHTML = `<span class="amigo" style="font-size:clamp(56px,15vw,80px)">${amigo}</span><div class="duas">${[a, b].map((x, i) => `<span class="item" data-i="${i}">${x[0]}</span>`).join('')}</div>`;
+    c.querySelectorAll('.duas .item').forEach(el => el.onclick = () => { R.escolhido = +el.dataset.i; c.querySelectorAll('.duas .item').forEach(x => x.classList.toggle('escolhido', x === el)); falar(R.par[R.escolhido][2]); });
+    falar(`O que você quer? ${a[2]} ou ${b[2]}?`);
+    R.modelo = comp ? `Eu quero ${a[1]}!` : 'Quero!';
+    R.desc = `${ALVOS.quero.ic} Eu quero · ${a[0]} ou ${b[0]}`;
+    R.resolver = () => {
+      const i = R.escolhido == null ? Math.floor(Math.random() * 2) : R.escolhido, x = R.par[i];
+      R.desc = `${ALVOS.quero.ic} Eu quero · escolheu ${x[0]} ${x[2]}`;
+      fala.textContent = `Toma ${x[1]}! 😊`; falar(`Toma ${x[1]}!`);
+      const els = c.querySelectorAll('.duas .item');
+      els[1 - i].style.opacity = '.25'; entregar(els[i], x[0]);
+    };
+    P.iniciar(`Dica: segure as duas coisas perto do seu rosto e pergunte de novo. Se ela tocar numa, toque também na tela para o jogo saber qual foi. Modelo: "Eu quero ${a[1]}!"`);
+  } else if (alvo === 'sim') {
+    const it = sortear(COISAS); R.item = it;
+    const perg = `Quer ${it[2]}?`;
+    fala.textContent = perg;
+    c.innerHTML = `<span class="amigo">${amigo}</span><span class="item mao" id="it">${it[0]}</span>`;
+    falar(perg);
+    R.modelo = comp ? `Sim, eu quero!` : 'Sim!';
+    R.desc = `${ALVOS.sim.ic} Sim · ${it[0]} ${it[2]}`;
+    R.resolver = () => { fala.textContent = 'Toma! 😊'; falar('Toma!'); entregar($('it'), it[0]); };
+    P.iniciar(`Dica: balance a cabeça fazendo "sim" e mostre o polegar. Modelo: "${R.modelo}"`);
+  } else if (alvo === 'nao') {
+    const bo = sortear(BOBAS); R.boba = bo;
+    fala.textContent = bo[1];
+    c.innerHTML = `<span class="amigo">${amigo}</span><span class="item longe" id="it">${bo[0]}</span>`;
+    falar(bo[1]);
+    R.modelo = comp ? 'Não, eu não quero!' : 'Não!';
+    R.desc = `${ALVOS.nao.ic} Não · ${bo[0]} ${bo[1].replace('?', '')}`;
+    R.resolver = () => { fala.textContent = 'Hahaha! ' + bo[2]; falar('Hahaha! ' + bo[2]); const el = $('it'); el.classList.remove('longe'); void el.offsetWidth; el.classList.add('fora'); };
+    P.iniciar(`Dica: faça cara de nojo ou de espanto e balance a cabeça. Modelo: "${R.modelo}"`);
+  } else if (alvo === 'ajuda') {
+    const it = sortear(COISAS); R.item = it;
+    fala.textContent = 'Hum… não consigo abrir! 😣';
+    c.innerHTML = `<span class="amigo">${amigo}</span><span class="item treme" id="it">🎁</span>`;
+    falar('Hum... não consigo abrir!');
+    R.modelo = comp ? 'Me ajuda a abrir!' : 'Ajuda!';
+    R.desc = `${ALVOS.ajuda.ic} Ajuda · presente com ${it[0]} ${it[2]}`;
+    R.resolver = () => {
+      const el = $('it'); el.classList.remove('treme'); el.textContent = it[0]; void el.offsetWidth; el.classList.add('pop');
+      fala.textContent = `Abriu! Tinha ${it[1]}! 🎉`; falar(`Abriu! Tinha ${it[1]}!`);
+      later(() => entregar(el, it[0]), 1400);
+    };
+    P.iniciar(`Dica: entregue o presente para ela e espere; faça cara de "ih, não abre!". Modelo: "${R.modelo}"`);
+  }
+}
+function entregar(el, fig) {
+  if (!el) return;
+  el.classList.remove('mao', 'longe', 'pop'); void el.offsetWidth; el.classList.add('voa');
+  later(() => { $('cesta').insertAdjacentHTML('beforeend', `<span class="item pop" style="font-size:30px;cursor:default">${fig}</span>`); }, 800);
+}
+function tocarPrancha(k, b) {
+  b.classList.add('aceso'); setTimeout(() => b.classList.remove('aceso'), 500);
+  let t = ALVOS[k].nome + '!';
+  if (R && cfg.modelo === 'completo') {
+    if (k === 'meda' && R.alvo === 'meda') t = `Me dá ${R.item[1]}!`;
+    if (k === 'quero' && R.alvo === 'quero' && R.escolhido != null) t = `Eu quero ${R.par[R.escolhido][1]}!`;
+    if (k === 'ajuda') t = 'Me ajuda!';
+  }
+  if (k === 'quero' && R && R.alvo === 'quero' && R.escolhido != null && cfg.modelo !== 'completo') t = `Quero ${R.par[R.escolhido][2]}!`;
+  falar(t);
+  // a prancha conta como meio "figura/sinal"
+  if (P && P.ativo) { const chip = document.querySelector('#painel [data-m="figura"]'); if (chip && !chip.classList.contains('on')) chip.click(); }
+}
+function marcar(nivel, meios) {
+  const certo = nivel !== 'nao';
+  if (!certo) { $('fala').textContent = 'Fala comigo: ' + R.modelo; falar('Fala comigo: ' + R.modelo); }
+  else confete($('palco'));
+  later(() => {
+    R.resolver();
+    res.push({ nivel, meios, desc: R.desc, seg: P.segundos(), alvo: R.alvo });
+    FonoHist.tentar(R.desc, nivel === 'esp');
+    $('pEsp').textContent = res.filter(r => r.nivel === 'esp').length;
+    idx++;
+    later(rodada, R.alvo === 'ajuda' ? 3600 : 2600);
+  }, certo ? 300 : 2200);
+}
+$('btnParar').onclick = () => { parou = true; terminar(); };
+function terminar() {
+  parou = true; limpar(); if (P) P.parar();
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma rodada foi marcada.</p>'; return; }
+  const r = FonoIniciativa.resumo(res, 'Situação');
+  const porAlvo = Object.keys(ALVOS).map(k => {
+    const g = res.filter(x => x.alvo === k); if (!g.length) return null;
+    const c = n => g.filter(x => x.nivel === n).length;
+    return { k, n: g.length, esp: c('esp'), dica: c('dica'), modelo: c('modelo'), nao: c('nao') };
+  }).filter(Boolean);
+  const txtAlvo = porAlvo.map(a => `${ALVOS[a.k].nome}: ${a.esp}/${a.n} sozinha${a.dica ? `, ${a.dica} c/ dica` : ''}${a.modelo ? `, ${a.modelo} c/ modelo` : ''}`).join('; ');
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, `Pedidos funcionais (modelo ${cfg.modelo}) · ${txtAlvo} · ` + r.texto);
+  const tab = `<table><tr><th>Treino</th><th>🌟 Sozinha</th><th>💡 Dica</th><th>🗣️ Modelo</th><th>⏸️ Não</th></tr>${porAlvo.map(a => `<tr><td>${ALVOS[a.k].ic} ${ALVOS[a.k].nome}</td><td>${a.esp}/${a.n}</td><td>${a.dica}</td><td>${a.modelo}</td><td>${a.nao}</td></tr>`).join('')}</table>`;
+  $('resultado').innerHTML = `<h2>🧺 Cesta cheia!</h2>${tab}${r.html}${salvo}`;
+}
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>
