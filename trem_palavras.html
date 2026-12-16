@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trem das Palavras (Fala ligada) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .ceu { position: relative; max-width: 720px; margin: 0 auto 12px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, #DCEBFA 0%, #F2ECFA 70%, #DCEBC9 70%, #DCEBC9 100%); box-shadow: 0 6px 24px rgba(74,64,99,.08); padding: 14px 8px 0; }
+        .figura { font-size: 64px; line-height: 1; height: 72px; }
+        .frase-txt { font-size: 22px; font-weight: 700; margin: 4px 0 10px; min-height: 30px; }
+        .frase-txt .lig { color: #9F82C6; }
+        .estacao { position: relative; height: 112px; overflow: hidden; }
+        .trem { position: absolute; left: 6px; bottom: 18px; transition: transform 2.2s cubic-bezier(.5,0,.8,.4); white-space: nowrap; }
+        .trem.parte { transform: translateX(-130vw); }
+        .escala { display: flex; align-items: flex-end; transform-origin: left bottom; }
+        .loco { font-size: 58px; line-height: .9; margin-right: 0; }
+        .vagao { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 46px; padding: 0 10px; margin-left: var(--vao, 26px); border-radius: 10px 10px 6px 6px; font-weight: 700; font-size: var(--fs, 18px); color: #4A4063; box-shadow: inset 0 -5px 0 rgba(0,0,0,.08); transition: margin-left .7s ease, transform .3s; }
+        .vagao::before, .vagao::after { content: ''; position: absolute; bottom: -9px; width: 14px; height: 14px; border-radius: 50%; background: #4A4063; border: 3px solid #fff; }
+        .vagao::before { left: 6px; } .vagao::after { right: 6px; }
+        .vagao .eng { position: absolute; left: calc(-1 * var(--vao, 26px)); bottom: 10px; width: var(--vao, 26px); height: 5px; background: #6E6884; border-radius: 3px; opacity: 0; transition: opacity .4s, width .7s, left .7s; }
+        .vagao.eng-on .eng { opacity: 1; }
+        .vagao.fala { transform: translateY(-6px); }
+        .trilho { position: absolute; left: 0; right: 0; bottom: 6px; height: 6px; background: repeating-linear-gradient(90deg, #9C8A74 0 6px, transparent 6px 16px), #B9A78F; background-size: auto; opacity: .6; }
+        .chacoalha { animation: chac .25s linear infinite; }
+        @keyframes chac { 50% { transform: translateY(-2px); } }
+        .fumaca { position: absolute; font-size: 28px; opacity: 0; animation: fum 1.4s ease-out forwards; pointer-events: none; }
+        @keyframes fum { 0% { opacity: .9; transform: translate(0,0) scale(.6); } 100% { opacity: 0; transform: translate(-30px,-60px) scale(1.6); } }
+        .botoes-ouvir { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 0 0 10px; }
+        .marcar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 720px; margin: 0 auto 10px; }
+        .marcar .btn { padding: 12px 6px; font-size: 15px; line-height: 1.25; }
+        .marcar .btn small { display: block; font-weight: 400; font-size: 12.5px; opacity: .85; }
+        .b-robo { background: #F8D7E3; color: #7a2d4a; }
+        .mic { max-width: 720px; margin: 0 auto 10px; background: #fff; border-radius: 18px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(74,64,99,.06); text-align: left; }
+        .mic canvas { width: 100%; height: 46px; display: block; border-radius: 10px; background: #F7F1FA; margin-top: 6px; }
+        .mic .res { font-size: 14px; margin-top: 6px; min-height: 20px; }
+        .msg-trem { font-size: 17px; font-weight: 700; min-height: 26px; margin-bottom: 8px; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🚂 Trem das Palavras</h1>
+    <p class="sub">Fala ligadinha: engate os vagões e o trem anda!</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Tamanho das frases</h3>
+            <div class="linha" id="optNivel"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Frases</span><span id="optQtd"></span></div>
+            <div class="linha"><span class="r">Modelo da voz</span><span id="optModelo"></span></div>
+            <div class="linha"><span id="optMic"></span></div>
+        </div>
+        <div class="aviso" style="max-width:640px;margin:0 auto 10px;text-align:left">
+            <b>Como jogar:</b> cada palavra é um vagão solto. A criança ouve a frase <b>ligadinha</b> (pode comparar com o <b>jeito robô</b>, palavra por palavra) e fala a frase. Você marca como saiu:
+            <b>🚂 Ligadinha</b>: os vagões engatam e o trem parte.
+            <b>🟡 Quase</b>: engatam alguns e o trem vai devagar.
+            <b>🤖 Separada</b>: o trem não engata; tentem de novo.
+            <br>Com o <b>🎙️ trilho da voz</b> ligado, o tablet desenha a voz da criança: voz contínua faz um trilho inteiro, e cada pausa entre as palavras aparece como um buraco. O microfone é só uma ajuda visual: quem decide é você.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar"><div>Frase <b id="pNum">1 / 8</b></div><div>Ligadinhas <b id="pOk">0</b></div></div>
+        <div class="ceu">
+            <div class="figura" id="figura"></div>
+            <div class="frase-txt" id="fraseTxt"></div>
+            <div class="estacao" id="estacao"><div class="trilho"></div><div class="trem" id="trem"></div></div>
+        </div>
+        <div class="msg-trem" id="msg"></div>
+        <div class="botoes-ouvir">
+            <button class="btn b-ok" id="btnLigada">🔊 Ouvir ligadinha</button>
+            <button class="btn" id="btnRobo">🤖 Jeito robô</button>
+        </div>
+        <div class="mic oculto" id="micBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b>🎙️ Trilho da voz</b>
+                <button class="btn" id="btnGravar">🎙️ Gravar a criança</button>
+            </div>
+            <canvas id="cv" width="700" height="46"></canvas>
+            <div class="res" id="micRes">Toque em gravar e peça para ela falar a frase.</div>
+        </div>
+        <div class="marcar" id="marcar">
+            <button class="btn b-ok" data-n="ok">🚂 Ligadinha<small>frase contínua</small></button>
+            <button class="btn b-meio" data-n="meio">🟡 Quase<small>uma ou outra pausa</small></button>
+            <button class="btn b-robo" data-n="robo">🤖 Separada<small>palavra por palavra</small></button>
+        </div>
+        <div><button class="btn" id="btnPular">⏭️ Próxima frase</button> <button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, falar, prefs, opcoes, confete, esc, pct, barra } = FonoJogo;
+const JOGO = 'Trem das Palavras (Fala ligada)';
+const CORES = ['#F8D7E3', '#CFE0F7', '#FDF1C3', '#CDEFE0', '#FBD3C1', '#E8D5F5', '#DCEBC9'];
+const FRASES = {
+  2: [['💧', 'quero água'], ['⚽', 'bola azul'], ['🧃', 'mais suco'], ['🧸', 'vamos brincar'], ['🐱', 'gato dorme'], ['🐟', 'peixe nada'], ['🚗', 'carro vermelho'], ['👶', 'bebê chora'], ['🐸', 'sapo pula'], ['🍌', 'come banana'], ['👵', 'tchau vovó'], ['📦', 'abre aqui'], ['🐶', 'cachorro late'], ['🍦', 'sorvete gelado'], ['🌙', 'lua bonita'], ['👟', 'calça sapato']],
+  3: [['🐱', 'o gato pulou'], ['🎂', 'eu quero bolo'], ['⚽', 'a bola caiu'], ['✈️', 'olha o avião'], ['🚪', 'abre a porta'], ['👶', 'o bebê dorme'], ['🧃', 'toma o suco'], ['🙈', 'eu achei você'], ['🦆', 'o pato nada'], ['🏠', 'vamos pra casa'], ['🌙', 'a lua brilha'], ['🐶', 'o cachorro late'], ['🍎', 'come a maçã'], ['🚌', 'o ônibus chegou'], ['🐮', 'a vaca come'], ['🛁', 'hora do banho']],
+  4: [['💧', 'eu quero mais água'], ['🐶', 'o cachorro comeu bolo'], ['⚽', 'a menina pegou a bola'], ['🚗', 'o carro passou na rua'], ['🐦', 'o passarinho voou alto'], ['🎂', 'mamãe fez um bolo'], ['🐟', 'o peixe mora no mar'], ['🍦', 'eu gosto de sorvete'], ['🚂', 'o trem vai embora'], ['🧸', 'eu vou brincar de bola'], ['🐸', 'o sapo pulou na água'], ['🌧️', 'está chovendo lá fora'], ['🍕', 'a pizza está quente'], ['🛏️', 'o bebê foi dormir'], ['🐱', 'o gato subiu na mesa'], ['🎈', 'o balão voou pro céu']]
+};
+const cfg = prefs('fonotech_trem_pref', { nivel: [2, 3], qtd: 8, modelo: 'normal', mic: false });
+opcoes('optNivel', cfg, 'nivel', [[2, '🚃🚃 2 palavras'], [3, '🚃🚃🚃 3 palavras'], [4, '🚃🚃🚃🚃 4 a 5 palavras']], null, true);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [8, '8'], [10, '10'], [14, '14']]);
+opcoes('optModelo', cfg, 'modelo', [['devagar', '🐢 Mais devagar'], ['normal', '🙂 Normal']]);
+(function () { const b = document.createElement('button'); b.className = 'chip' + (cfg.mic ? ' on' : ''); b.textContent = '🎙️ Trilho da voz (usa o microfone)'; b.onclick = () => { cfg.mic = !cfg.mic; b.classList.toggle('on', cfg.mic); cfg._salvar(); }; $('optMic').appendChild(b); })();
+
+let fila = [], idx = 0, atual = null, tent = [], res = [], travado = false, parou = false;
+
+// ---------- voz ----------
+const RATE = () => cfg.modelo === 'devagar' ? .72 : .9;
+function ligada() { pararGrav(); falar(atual.palavras.join(' '), RATE()); acender(-1); }
+function robo() {
+  pararGrav();
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const ps = atual.palavras; let i = 0;
+  const prox = () => {
+    if (i >= ps.length) { acender(-1); return; }
+    acender(i);
+    const u = new SpeechSynthesisUtterance(ps[i]); u.lang = 'pt-BR'; u.rate = .8;
+    const v = speechSynthesis.getVoices().find(x => /pt[-_]BR/i.test(x.lang)); if (v) u.voice = v;
+    u.onend = () => { i++; setTimeout(prox, 550); };
+    try { speechSynthesis.speak(u); } catch (e) { }
+  };
+  prox();
+}
+function acender(i) { document.querySelectorAll('.vagao').forEach((v, k) => v.classList.toggle('fala', k === i)); }
+
+// ---------- trem ----------
+function montar() {
+  const n = atual.palavras.length;
+  const longo = atual.palavras.join('').length;
+  const fs = n >= 5 || longo > 22 ? 14 : n >= 4 || longo > 16 ? 15.5 : 18;
+  const vao = n >= 4 ? 16 : 26;
+  const t = $('trem');
+  t.className = 'trem'; t.style.transition = 'none'; t.style.transform = '';
+  t.innerHTML = '<div class="escala"><span class="loco">🚂</span>' + atual.palavras.map((p, i) => `<span class="vagao" style="background:${CORES[i % CORES.length]};--fs:${fs}px;--vao:${vao}px"><span class="eng"></span>${esc(p)}</span>`).join('') + '</div>';
+  const esc2 = t.firstChild, cabe = $('estacao').clientWidth - 14, larg = esc2.scrollWidth;
+  if (larg > cabe) esc2.style.transform = `scale(${(cabe / larg).toFixed(3)})`;
+  void t.offsetWidth; t.style.transition = '';
+  $('figura').textContent = atual.fig;
+  $('fraseTxt').innerHTML = atual.palavras.map(esc).join(' <span class="lig">‿</span> ');
+}
+function engatar(quantos) {
+  document.querySelectorAll('.vagao').forEach((v, i) => {
+    if (i < quantos) { v.style.marginLeft = '3px'; v.classList.add('eng-on'); v.querySelector('.eng').style.cssText = 'left:-3px;width:3px'; }
+  });
+}
+function fumaca() {
+  const est = $('estacao');
+  for (let i = 0; i < 3; i++) setTimeout(() => { const f = document.createElement('span'); f.className = 'fumaca'; f.textContent = '💨'; f.style.left = '14px'; f.style.top = '0'; est.appendChild(f); setTimeout(() => f.remove(), 1500); }, i * 300);
+}
+function partir(devagar) {
+  const t = $('trem');
+  t.classList.add('chacoalha');
+  t.style.transitionDuration = devagar ? '3.6s' : '2.2s';
+  fumaca();
+  setTimeout(() => t.classList.add('parte'), 500);
+}
+
+// ---------- fluxo ----------
+function iniciar() {
+  if (!cfg.nivel.length) { alert('Escolha pelo menos um tamanho de frase.'); return; }
+  let pool = []; cfg.nivel.forEach(n => pool.push(...FRASES[n].map(([fig, f]) => ({ fig, palavras: f.split(' ') }))));
+  pool = embaralhar(pool); fila = [];
+  while (fila.length < cfg.qtd) fila.push(...pool);
+  fila = fila.slice(0, cfg.qtd);
+  idx = 0; res = []; parou = false;
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('micBox').classList.toggle('oculto', !cfg.mic);
+  $('pOk').textContent = 0;
+  mostrar();
+}
+function mostrar() {
+  if (parou) return;
+  if (idx >= fila.length) return terminar();
+  atual = fila[idx]; tent = []; travado = false; pausasMic = null;
+  $('pNum').textContent = `${idx + 1} / ${fila.length}`;
+  $('msg').textContent = 'Escute e fale a frase ligadinha!';
+  limparCanvas(); $('micRes').textContent = 'Toque em gravar e peça para ela falar a frase.';
+  montar();
+  setTimeout(ligada, 400);
+}
+function marcar(n) {
+  if (travado) return;
+  if (gravando) { analisar(quadros, limiarAtual); }
+  pararGrav();
+  tent.push(n);
+  const nPal = atual.palavras.length;
+  if (n === 'robo') {
+    $('msg').textContent = '🤖 Opa, os vagões ficaram soltos! Vamos engatar de novo?';
+    document.querySelectorAll('.vagao').forEach(v => { v.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 350 }); });
+    falar('Ops! Vamos de novo, tudo ligadinho: ' + atual.palavras.join(' '), RATE());
+    if (tent.length >= 3) registrar();
+    return;
+  }
+  travado = true;
+  if (n === 'ok') { engatar(nPal); $('msg').textContent = '🚂 Piuí! Tudo engatado!'; confete($('estacao')); falar('Piuí! Muito bem!'); }
+  else { engatar(Math.max(1, nPal - 2)); $('msg').textContent = '🟡 Quase tudo engatado! O trem vai devagarinho.'; falar('Piuí! Quase!'); }
+  setTimeout(() => partir(n === 'meio'), 800);
+  setTimeout(registrar, n === 'meio' ? 4200 : 3200);
+}
+function registrar() {
+  travado = true;
+  const frase = atual.palavras.join(' ');
+  const melhor = tent.includes('ok') ? 'ok' : tent.includes('meio') ? 'meio' : tent.length ? 'robo' : 'pulou';
+  res.push({ frase, fig: atual.fig, n: atual.palavras.length, tent: tent.slice(), melhor, primeira: tent[0] || 'pulou', pausas: pausasMic });
+  if (melhor !== 'pulou') FonoHist.tentar(frase, melhor === 'ok');
+  $('pOk').textContent = res.filter(r => r.melhor === 'ok').length;
+  if (melhor === 'robo') { $('msg').textContent = 'Tudo bem! Vamos para a próxima.'; setTimeout(() => { idx++; mostrar(); }, 1600); }
+  else { idx++; mostrar(); }
+}
+
+// ---------- microfone: trilho da voz ----------
+let ctx = null, stream = null, an = null, raf = null, gravando = false, pausasMic = null, quadros = [], limiarAtual = 0.012;
+function limparCanvas() { const c = $('cv'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); }
+async function gravar() {
+  if (gravando) { analisar(quadros, limiarAtual); pararGrav(); return; }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
+  try {
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream);
+    an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  } catch (e) { $('micRes').textContent = '⚠️ Não consegui usar o microfone. Verifique a permissão do aparelho e tente de novo.'; return; }
+  gravando = true; $('btnGravar').textContent = '⏹️ Parar';
+  const buf = new Float32Array(an.fftSize), c = $('cv'), g = c.getContext('2d');
+  quadros = []; const t0 = performance.now(); let ruido = 0, nRuido = 0;
+  limparCanvas(); $('micRes').textContent = '🎙️ Ouvindo… pode falar!';
+  const passo = () => {
+    if (!gravando) return;
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    const rms = Math.sqrt(s / buf.length), t = performance.now() - t0;
+    if (t < 300) { ruido += rms; nRuido++; }
+    quadros.push({ t, rms });
+    const limiar = limiarAtual = Math.max(0.012, (nRuido ? ruido / nRuido : 0.005) * 3);
+    // desenha
+    const W = c.width, H = c.height, total = 6000;
+    g.clearRect(0, 0, W, H);
+    let falou = false, ultimaVoz = 0;
+    quadros.forEach((q, k) => {
+      const x = q.t / total * W, w = Math.max(2, (quadros[k + 1] ? quadros[k + 1].t - q.t : 33) / total * W + 1);
+      const voz = q.t > 300 && q.rms > limiar;
+      if (voz) { falou = true; ultimaVoz = q.t; }
+      g.fillStyle = voz ? '#9F82C6' : '#E8DFF0';
+      const h = voz ? Math.min(H - 6, 10 + q.rms * 400) : 4;
+      g.fillRect(x, (H - h) / 2, w, h);
+    });
+    if (t > total || (falou && t - ultimaVoz > 1300)) { analisar(quadros, limiar); pararGrav(); return; }
+    raf = requestAnimationFrame(passo);
+  };
+  raf = requestAnimationFrame(passo);
+}
+function analisar(quadros, limiar) {
+  const voz = quadros.filter(q => q.t > 300).map(q => ({ t: q.t, v: q.rms > limiar }));
+  const ini = voz.findIndex(q => q.v); let fim = -1; for (let i = voz.length - 1; i >= 0; i--) if (voz[i].v) { fim = i; break; }
+  if (ini < 0) { $('micRes').textContent = 'Não ouvi a voz. Tente de novo, mais perto do tablet.'; pausasMic = null; return; }
+  let pausas = 0, emSil = false, tSil = 0;
+  for (let i = ini; i <= fim; i++) {
+    if (!voz[i].v) { if (!emSil) { emSil = true; tSil = voz[i].t; } }
+    else { if (emSil && voz[i].t - tSil >= 200) pausas++; emSil = false; }
+  }
+  pausasMic = pausas;
+  const dur = ((voz[fim].t - voz[ini].t) / 1000).toFixed(1);
+  $('micRes').innerHTML = pausas === 0 ? `✅ <b>Trilho inteiro!</b> Voz contínua (${dur} s).` : `🕳️ <b>${pausas} buraco${pausas > 1 ? 's' : ''} no trilho</b> (pausa${pausas > 1 ? 's' : ''} de mais de 0,2 s) · ${dur} s de fala.`;
+}
+function pararGrav() {
+  gravando = false; if (raf) cancelAnimationFrame(raf); raf = null;
+  $('btnGravar').textContent = '🎙️ Gravar a criança';
+}
+function soltarMic() { pararGrav(); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+
+// ---------- fim ----------
+function terminar() {
+  parou = true; soltarMic();
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  const feitas = res.filter(r => r.melhor !== 'pulou');
+  if (!feitas.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma frase foi marcada.</p>'; return; }
+  const c = k => feitas.filter(r => r.melhor === k).length;
+  const prim = feitas.filter(r => r.primeira === 'ok').length;
+  const mediaTent = (feitas.reduce((s, r) => s + r.tent.length, 0) / feitas.length).toFixed(1);
+  const porTam = [2, 3, 4].map(n => { const g = feitas.filter(r => (n === 4 ? r.n >= 4 : r.n === n)); return g.length ? `${n === 4 ? '4–5' : n} palavras: ${g.filter(r => r.melhor === 'ok').length}/${g.length}` : ''; }).filter(Boolean).join(' · ');
+  const comMic = feitas.filter(r => r.pausas != null);
+  const micTxt = comMic.length ? ` · trilho da voz: ${comMic.filter(r => r.pausas === 0).length}/${comMic.length} sem pausas (média ${(comMic.reduce((s, r) => s + r.pausas, 0) / comMic.length).toFixed(1)} pausa/frase)` : '';
+  const texto = `Fala ligada (prosódia/coarticulação) · ligadinhas ${c('ok')}/${feitas.length} (${pct(c('ok'), feitas.length)}%), quase ${c('meio')}, separadas ${c('robo')} · ligadinha na 1ª tentativa: ${prim}/${feitas.length} · média de ${mediaTent} tentativa(s) por frase · ${porTam}${micTxt}`;
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  const NOME = { ok: '🚂 Ligadinha', meio: '🟡 Quase', robo: '🤖 Separada', pulou: '⏭️ Pulou' };
+  $('resultado').innerHTML = `<h2>🚂 Fim da viagem!</h2>
+    <p style="text-align:center;font-size:17px"><b>${c('ok')}</b> de ${feitas.length} frases ligadinhas</p>
+    ${barra(pct(c('ok'), feitas.length))}
+    <table><tr><td>🚂 Ligadinha</td><td>${c('ok')}</td></tr><tr><td>🟡 Quase</td><td>${c('meio')}</td></tr><tr><td>🤖 Separada</td><td>${c('robo')}</td></tr>
+    <tr><td>Ligadinha já na 1ª tentativa</td><td>${prim}/${feitas.length}</td></tr><tr><td>Média de tentativas por frase</td><td>${mediaTent}</td></tr>
+    <tr><td>Por tamanho</td><td>${porTam}</td></tr>${comMic.length ? `<tr><td>🎙️ Trilho da voz</td><td>${micTxt.replace(' · trilho da voz: ', '')}</td></tr>` : ''}</table>
+    <table><tr><th>Frase</th><th>Tentativas</th>${comMic.length ? '<th>Pausas</th>' : ''}</tr>${res.map(r => `<tr><td>${r.fig} ${esc(r.frase)}</td><td style="font-size:13px">${r.tent.length ? r.tent.map(t => NOME[t]).join(' → ') : NOME.pulou}</td>${comMic.length ? `<td>${r.pausas == null ? '—' : r.pausas}</td>` : ''}</tr>`).join('')}</table>${salvo}`;
+}
+
+$('btnLigada').onclick = ligada;
+$('btnRobo').onclick = robo;
+$('btnGravar').onclick = gravar;
+document.querySelectorAll('#marcar [data-n]').forEach(b => b.onclick = () => marcar(b.dataset.n));
+$('btnPular').onclick = () => { if (travado) return; pararGrav(); registrar(); };
+$('btnParar').onclick = () => { parou = true; terminar(); };
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>
