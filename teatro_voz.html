@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teatro da Voz (Prosódia e pragmática 7+) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .carta { max-width: 680px; margin: 0 auto 10px; background: #fff; border-radius: 24px; padding: 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); text-align: left; }
+        .carta .sit { font-size: 18px; line-height: 1.45; margin: 8px 0 10px; }
+        .carta .sit b { color: #7B5EA7; }
+        .frase-alvo { text-align: center; font-family: 'Playfair Display', serif; font-size: clamp(26px, 7vw, 36px); font-weight: 700; background: #F7F1FA; border-radius: 18px; padding: 12px 8px; margin: 6px 0; }
+        .frase-alvo .enf { color: #C2185B; text-decoration: underline wavy #F0A7C4; text-underline-offset: 6px; }
+        .como { display: none; background: #FDF1C3; border-radius: 14px; padding: 8px 12px; font-size: 15.5px; margin-top: 8px; }
+        .como.on { display: block; }
+        .acoes { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0 10px; }
+        .marcar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 680px; margin: 0 auto 10px; }
+        .marcar .btn { padding: 12px 6px; line-height: 1.25; margin: 0; }
+        .marcar .btn small { display: block; font-weight: 400; font-size: 12.5px; opacity: .85; }
+        .revela { max-width: 680px; margin: 0 auto 10px; border-radius: 18px; padding: 12px 14px; text-align: left; font-size: 15.5px; line-height: 1.45; }
+        .revela.ok { background: #E9F8F0; } .revela.meio { background: #FDF6DA; } .revela.err { background: #FDECEC; }
+        .opcoes-int { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 680px; margin: 0 auto 10px; }
+        .op-int { font: inherit; font-size: 16.5px; font-weight: 700; background: #fff; border: 2.5px solid #E2D6EC; border-radius: 16px; padding: 12px 8px; cursor: pointer; color: #4A4063; }
+        .op-int span { display: block; font-size: 30px; }
+        .op-int.certa { border-color: #6CC79A; background: #E9F8F0; } .op-int.errada { border-color: #EC9A9A; background: #FDECEC; }
+        .vez { display: inline-block; font-weight: 700; font-size: 17px; padding: 8px 18px; border-radius: 999px; margin-bottom: 8px; }
+        .vez.cri { background: #CFE0F7; } .vez.ter { background: #F8D7E3; }
+        .segredo { text-align: center; padding: 26px 10px; font-size: 18px; }
+        .segredo .grande { font-size: 60px; }
+        .mic { max-width: 680px; margin: 0 auto 10px; background: #fff; border-radius: 18px; padding: 10px 12px; box-shadow: 0 4px 16px rgba(74,64,99,.06); text-align: left; }
+        .mic canvas { width: 100%; height: 110px; display: block; border-radius: 12px; background: #F7F1FA; margin-top: 6px; }
+        .mic .res { font-size: 14.5px; margin-top: 6px; min-height: 20px; }
+    </style>
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🎭 Teatro da Voz</h1>
+    <p class="sub">A mesma frase, jeitos diferentes, sentidos diferentes (7+ anos)</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div id="config">
+        <div class="painel">
+            <h3>Modo</h3>
+            <div class="linha" id="optModo"></div>
+            <h3>O que trabalhar</h3>
+            <div class="linha" id="optTipos"></div>
+            <h3>Partida</h3>
+            <div class="linha"><span class="r">Cartas</span><span id="optQtd"></span></div>
+            <div class="linha"><span id="optMic"></span></div>
+        </div>
+        <div class="aviso" style="max-width:680px;margin:0 auto 10px;text-align:left">
+            <b>🎤 Fale do jeito certo:</b> a carta mostra uma <b>situação</b> e uma frase sem pontuação. A criança precisa descobrir <b>como</b> falar (pergunta ou afirmação, alegre ou chateada, sincera ou irônica, qual palavra destacar, com quem está falando) e falar. Você marca se combinou com a situação e depois conversam sobre o porquê.
+            <br><b>🕵️ Adivinhe a intenção:</b> vocês revezam. Quem fala vê a carta secreta e diz a frase do jeito pedido; quem ouve adivinha a intenção <b>só pela voz</b>. Trabalha a produção (ela fala, você adivinha) e a percepção (você fala, ela adivinha).
+            <br><b>🎵 Melodia da voz</b> (opcional): o tablet desenha a linha da entonação da criança (sobe, desce, reta) e mostra quanto ela variou. É uma medida aproximada, só para ela enxergar a própria voz.
+        </div>
+        <button class="btn-grande" id="btnIniciar">🚀 Começar</button>
+    </div>
+
+    <div id="jogo" class="oculto">
+        <div class="placar" id="placar"></div>
+        <div id="area"></div>
+        <div class="mic oculto" id="micBox">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b>🎵 Melodia da voz</b>
+                <button class="btn" id="btnGravar">🎙️ Gravar</button>
+            </div>
+            <canvas id="cv" width="700" height="110"></canvas>
+            <div class="res" id="micRes">Toque em gravar e fale a frase.</div>
+        </div>
+        <div><button class="btn" id="btnParar">⏹️ Encerrar</button></div>
+    </div>
+
+    <div id="fim" class="oculto">
+        <div class="resultado" id="resultado"></div>
+        <div><button class="btn-grande" id="btnDeNovo">🔄 Jogar de novo</button> <button class="btn" id="btnConfig">⚙️ Mudar as opções</button></div>
+    </div>
+</div>
+
+<script>
+const { $, embaralhar, sortear, falar, prefs, opcoes, confete, esc, pct, barra } = FonoJogo;
+const JOGO = 'Teatro da Voz (Prosódia e pragmática)';
+const TIPOS = {
+  entonacao: '❓ Pergunta, afirmação ou exclamação',
+  emocao: '😊 Emoções e intenções',
+  ironia: '😏 Sincero ou irônico',
+  enfase: '🔦 Palavra importante (ênfase)',
+  registro: '👥 Com quem estou falando'
+};
+const TIPO_CURTO = { entonacao: 'Entonação', emocao: 'Emoção', ironia: 'Ironia', enfase: 'Ênfase', registro: 'Interlocutor' };
+// cada família: mesma frase, versões diferentes. Em "enfase", a palavra destacada fica em MAIÚSCULAS.
+// versão: [ícone, intenção, situação, como falar]
+const FAMILIAS = [
+  { tipo: 'entonacao', frase: 'Já acabou', v: [
+    ['❓', 'Pergunta', 'Você foi ao banheiro no meio do filme e voltou. Não sabe se o filme terminou. <b>Pergunte</b> para a sua irmã.', 'Pergunta: a voz <b>sobe no final</b> (acabou↗).'],
+    ['💬', 'Avisando', 'Você está contando para a sua mãe que a aula de natação terminou e você já está pronto.', 'Afirmação: a voz <b>desce no final</b>, calma (acabou↘).'],
+    ['🎉', 'Alívio / alegria', 'A prova mais difícil do ano finalmente terminou!', 'Exclamação: voz <b>forte e animada</b>, com alívio.'],
+    ['😢', 'Tristeza', 'A festa de aniversário estava incrível, mas os convidados foram embora.', 'Voz <b>baixa, devagar</b> e sem força.']] },
+  { tipo: 'entonacao', frase: 'Você vai', v: [
+    ['❓', 'Pergunta', 'Você quer saber se o seu amigo vai na festa do Pedro.', 'Pergunta: a voz <b>sobe no final</b>.'],
+    ['☝️', 'Ordem', 'Seu irmão não quer ir ao dentista, mas precisa ir. Você está mandando.', 'Ordem: voz <b>firme</b>, curta, descendo no final.'],
+    ['😲', 'Surpresa', 'Seu amigo, que morre de medo, disse que vai na montanha-russa mais alta do parque!', 'Surpresa: voz <b>bem alta</b>, olhos arregalados, sobe muito.']] },
+  { tipo: 'entonacao', frase: 'Ele chegou', v: [
+    ['❓', 'Pergunta', 'Você ouviu um barulho no portão e quer saber se o seu pai chegou.', 'Pergunta: a voz <b>sobe no final</b>.'],
+    ['💬', 'Informação', 'Você está avisando a professora que o colega atrasado acabou de entrar.', 'Afirmação: voz <b>neutra</b>, descendo no final.'],
+    ['🤩', 'Empolgação', 'O seu primo que mora longe chegou para passar as férias com você!', 'Exclamação: voz <b>alta e alegre</b>.']] },
+  { tipo: 'entonacao', frase: 'Tem bolo', v: [
+    ['❓', 'Pergunta', 'Você chegou na festa e quer saber se vai ter bolo.', 'Pergunta: a voz <b>sobe no final</b>.'],
+    ['💬', 'Informação', 'Sua avó pergunta o que tem para o lanche. Você responde.', 'Afirmação: voz <b>calma</b>, descendo.'],
+    ['😋', 'Animação', 'Você abriu a geladeira com fome e encontrou o seu bolo preferido!', 'Exclamação: voz <b>animada</b>, sobe e desce.']] },
+  { tipo: 'emocao', frase: 'Oi', v: [
+    ['🤗', 'Muito feliz', 'Você encontrou o seu melhor amigo, que estava viajando há um mês.', 'Voz <b>alta, alegre</b> e comprida: "Oiiii!".'],
+    ['🙈', 'Tímido', 'Chegou um aluno novo e você não conhece ninguém da família dele.', 'Voz <b>baixinha</b>, curta.'],
+    ['😠', 'Chateado', 'Você vai cumprimentar o colega que riu de você ontem.', 'Voz <b>seca, curta</b>, sem melodia.'],
+    ['❓', 'Não ouvi bem', 'Alguém te chamou lá do outro lado e você não entendeu.', 'Pergunta: <b>sobe no final</b> ("oi?").']] },
+  { tipo: 'emocao', frase: 'Vem cá', v: [
+    ['🥰', 'Carinho', 'Você está chamando o seu cachorrinho para fazer carinho.', 'Voz <b>doce e cantada</b>, mais aguda.'],
+    ['😡', 'Bravo', 'Você é o pai e acabou de ver a parede toda rabiscada.', 'Voz <b>grave, firme</b>, devagar.'],
+    ['🤫', 'Segredo', 'Você quer contar um segredo para a sua amiga sem ninguém ouvir.', 'Voz de <b>sussurro</b>.'],
+    ['🚨', 'Urgente', 'Você achou uma coisa incrível no quintal e quer que a sua mãe veja antes que fuja!', 'Voz <b>rápida e alta</b>.']] },
+  { tipo: 'emocao', frase: 'Não acredito', v: [
+    ['🏆', 'Alegria', 'O seu time fez o gol da vitória no último segundo!', 'Voz <b>alta e animada</b>, sobe muito.'],
+    ['😞', 'Decepção', 'Você estudou muito e mesmo assim tirou nota baixa.', 'Voz <b>baixa, arrastada</b>, desce.'],
+    ['😤', 'Raiva', 'Seu irmão quebrou o seu brinquedo novo de propósito.', 'Voz <b>forte e dura</b>, palavras bem marcadas.']] },
+  { tipo: 'emocao', frase: 'Tá bom', v: [
+    ['😄', 'Concordando feliz', 'Sua mãe disse que você pode jogar mais dez minutos.', 'Voz <b>animada</b>, rápida.'],
+    ['😒', 'Concordando chateado', 'Sua mãe mandou desligar o videogame e ir tomar banho.', 'Voz <b>arrastada</b>, desanimada, desce.'],
+    ['❓', 'Confirmando', 'Você mudou a regra do jogo e quer saber se o seu amigo concorda.', 'Pergunta: <b>sobe no final</b>.']] },
+  { tipo: 'ironia', frase: 'Que legal', v: [
+    ['😊', 'Sincero', 'Seu amigo te mostrou o desenho lindo que ele fez para você.', 'Sincero: voz <b>alegre</b>, sorriso no rosto.'],
+    ['😏', 'Irônico', 'Começou a chover bem na hora do passeio no parque.', 'Irônico: palavra boa com voz <b>arrastada</b>, sem alegria, cara de "affe".'],
+    ['🥱', 'Sem interesse', 'Um colega está contando uma coisa que você acha muito chata.', 'Voz <b>sem graça</b>, reta, sem emoção.']] },
+  { tipo: 'ironia', frase: 'Que dia lindo', v: [
+    ['☀️', 'Sincero', 'Você chegou na praia e o sol está perfeito.', 'Sincero: voz <b>alegre e leve</b>.'],
+    ['😏', 'Irônico', 'Você saiu sem guarda-chuva e tomou um banho de chuva no caminho da escola.', 'Irônico: voz <b>arrastada</b>, exagerada, cara de chateado.']] },
+  { tipo: 'ironia', frase: 'Obrigado', v: [
+    ['🥰', 'Sincero', 'Você ganhou exatamente o presente que queria!', 'Sincero: voz <b>calorosa</b>, animada.'],
+    ['😏', 'Irônico', 'Seu irmão comeu o último pedaço de pizza e te deu só a casquinha.', 'Irônico: voz <b>arrastada</b>, cara de "valeu, hein".'],
+    ['🎩', 'Educado', 'A diretora da escola te entregou um certificado na frente de todos.', 'Educado: voz <b>calma e clara</b>, sem exagero.']] },
+  { tipo: 'ironia', frase: 'Adorei', v: [
+    ['😍', 'Sincero', 'Seu pai fez a sua comida preferida no seu aniversário.', 'Sincero: voz <b>animada</b>.'],
+    ['😏', 'Irônico', 'O almoço de hoje é aquela comida que você odeia, pela terceira vez na semana.', 'Irônico: voz <b>arrastada</b>, exagerada, sem sorriso.']] },
+  { tipo: 'enfase', frase: 'Eu não peguei o seu lápis', v: [
+    ['🙋', 'Foi outra pessoa', 'A professora acha que foi você que pegou o lápis do colega. Mas foi outra pessoa!', 'Dê força em <b>EU</b>: "<span class="enf">EU</span> não peguei…"', 'EU'],
+    ['👀', 'Só olhei', 'Você só olhou o lápis do colega, não chegou a pegar.', 'Dê força em <b>PEGUEI</b>.', 'PEGUEI'],
+    ['🖍️', 'Peguei o de outro', 'Você pegou um lápis, mas era o lápis da Ana, não o dele.', 'Dê força em <b>SEU</b>.', 'SEU'],
+    ['✂️', 'Peguei outra coisa', 'Você pegou a borracha dele, não o lápis.', 'Dê força em <b>LÁPIS</b>.', 'LÁPIS']] },
+  { tipo: 'enfase', frase: 'A Maria comprou um carro vermelho', v: [
+    ['👧', 'Foi a Maria', 'Alguém disse que foi o João que comprou o carro. Corrija!', 'Dê força em <b>MARIA</b>.', 'MARIA'],
+    ['🔴', 'Era vermelho', 'Seu amigo acha que o carro novo da Maria é azul. Corrija!', 'Dê força em <b>VERMELHO</b>.', 'VERMELHO'],
+    ['🚗', 'Era um carro', 'Seu primo acha que a Maria comprou uma moto. Corrija!', 'Dê força em <b>CARRO</b>.', 'CARRO']] },
+  { tipo: 'enfase', frase: 'Eu quero suco de uva', v: [
+    ['🙋', 'Eu, não ele', 'O garçom vai entregar o suco de uva para o seu irmão, mas o pedido era seu.', 'Dê força em <b>EU</b>.', 'EU'],
+    ['🧃', 'Suco, não sorvete', 'A tia entendeu sorvete de uva, mas você pediu suco.', 'Dê força em <b>SUCO</b>.', 'SUCO'],
+    ['🍇', 'Uva, não laranja', 'Trouxeram suco de laranja, mas você pediu de uva.', 'Dê força em <b>UVA</b>.', 'UVA']] },
+  { tipo: 'enfase', frase: 'Hoje eu vou na casa da vovó', v: [
+    ['📅', 'Hoje, não amanhã', 'Sua amiga acha que a visita na vovó é amanhã.', 'Dê força em <b>HOJE</b>.', 'HOJE'],
+    ['👵', 'Da vovó, não da titia', 'Seu colega entendeu que você vai na casa da titia.', 'Dê força em <b>VOVÓ</b>.', 'VOVÓ'],
+    ['🙋', 'Eu, não meu irmão', 'Seu pai acha que só o seu irmão vai na vovó.', 'Dê força em <b>EU</b>.', 'EU']] },
+  { tipo: 'registro', frase: 'Bom dia', v: [
+    ['👵', 'Vovó que ouve pouco', 'Você vai dar bom dia para a bisavó, que não escuta muito bem.', 'Voz <b>alta, devagar</b> e bem clara.'],
+    ['👶', 'Bebê', 'Você vai dar bom dia para o seu priminho bebê.', 'Voz <b>cantada e suave</b>, mais aguda.'],
+    ['🏫', 'Diretora', 'Você vai dar bom dia para a diretora no portão da escola.', 'Voz <b>educada</b>, calma, tom médio.'],
+    ['🎤', 'Plateia', 'Você vai abrir a apresentação da escola para todas as famílias.', 'Voz <b>forte, clara</b>, olhando para todos.']] },
+  { tipo: 'registro', frase: 'Pode me ajudar', v: [
+    ['👩‍🏫', 'Professora', 'Você não entendeu a tarefa e vai pedir ajuda para a professora.', 'Voz <b>educada</b>, pergunta que sobe no final.'],
+    ['🧑‍🤝‍🧑', 'Amigo', 'Você e o seu amigo estão montando um lego e você precisa de uma mão.', 'Voz <b>descontraída</b>, rápida.'],
+    ['📚', 'Biblioteca', 'Você está na biblioteca e precisa pedir ajuda para a bibliotecária.', 'Voz <b>baixinha</b>, quase sussurro.'],
+    ['🆘', 'Urgente', 'Sua mochila caiu no rio e está indo embora!', 'Voz <b>alta e urgente</b>.']] }
+];
+const cfg = prefs('fonotech_teatro_pref', { modo: 'producao', tipos: Object.keys(TIPOS), qtd: 10, mic: false });
+opcoes('optModo', cfg, 'modo', [['producao', '🎤 Fale do jeito certo'], ['adivinha', '🕵️ Adivinhe a intenção (revezando)']]);
+opcoes('optTipos', cfg, 'tipos', Object.entries(TIPOS), null, true);
+opcoes('optQtd', cfg, 'qtd', [[6, '6'], [10, '10'], [14, '14'], [20, '20']]);
+(function () { const b = document.createElement('button'); b.className = 'chip' + (cfg.mic ? ' on' : ''); b.textContent = '🎵 Melodia da voz (usa o microfone)'; b.onclick = () => { cfg.mic = !cfg.mic; b.classList.toggle('on', cfg.mic); cfg._salvar(); }; $('optMic').appendChild(b); })();
+
+let fila = [], idx = 0, res = [], parou = false, atual = null, vez = 'cri';
+const fraseHTML = (f, enf) => {
+  const ws = f.split(' ');
+  return '“' + ws.map(w => enf && w.toUpperCase() === enf ? `<span class="enf">${esc(w.toUpperCase())}</span>` : esc(w)).join(' ') + '”';
+};
+
+function iniciar() {
+  if (!cfg.tipos.length) { alert('Escolha pelo menos um tipo.'); return; }
+  const fams = FAMILIAS.filter(f => cfg.tipos.includes(f.tipo));
+  if (cfg.modo === 'producao') {
+    let cartas = []; fams.forEach(f => f.v.forEach((v, i) => cartas.push({ f, i })));
+    cartas = embaralhar(cartas);
+    // evita duas versões da mesma frase em seguida
+    for (let i = 1; i < cartas.length; i++) if (cartas[i].f === cartas[i - 1].f) { const j = cartas.findIndex((c, k) => k > i && c.f !== cartas[i].f); if (j > 0) [cartas[i], cartas[j]] = [cartas[j], cartas[i]]; }
+    fila = []; while (fila.length < cfg.qtd) fila.push(...cartas); fila = fila.slice(0, cfg.qtd);
+  } else {
+    fila = []; while (fila.length < cfg.qtd) fila.push(...embaralhar(fams).map(f => ({ f, i: Math.floor(Math.random() * f.v.length) })));
+    fila = fila.slice(0, cfg.qtd);
+  }
+  idx = 0; res = []; parou = false; vez = 'cri';
+  FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  $('config').classList.add('oculto'); $('fim').classList.add('oculto'); $('jogo').classList.remove('oculto');
+  $('micBox').classList.toggle('oculto', !cfg.mic);
+  proxima();
+}
+function placar() {
+  if (cfg.modo === 'producao') {
+    $('placar').innerHTML = `<div>Carta <b>${Math.min(idx + 1, fila.length)} / ${fila.length}</b></div><div>Combinou <b>${res.filter(r => r.nivel === 'ok').length}</b></div>`;
+  } else {
+    const ouv = res.filter(r => r.papel === 'ouvinte'), fal = res.filter(r => r.papel === 'falante');
+    $('placar').innerHTML = `<div>Carta <b>${Math.min(idx + 1, fila.length)} / ${fila.length}</b></div><div>👂 Adivinhou <b>${ouv.filter(r => r.ok).length}/${ouv.length}</b></div><div>🗣️ Foi entendida <b>${fal.filter(r => r.ok).length}/${fal.length}</b></div>`;
+  }
+}
+function proxima() {
+  if (parou) return;
+  pararGrav(); limparCanvas(); $('micRes').textContent = 'Toque em gravar e fale a frase.';
+  if (idx >= fila.length) return terminar();
+  atual = fila[idx];
+  $('area').after($('micBox')); // devolve o microfone antes de redesenhar a carta
+  placar();
+  if (cfg.modo === 'producao') cartaProducao(); else cartaAdivinha();
+}
+
+// ---------- modo 1: fale do jeito certo ----------
+function cartaProducao() {
+  const { f, i } = atual, v = f.v[i];
+  $('area').innerHTML = `<div class="carta anima">
+      <span class="tag">${TIPOS[f.tipo]}</span>
+      <div class="sit">${v[2]}</div>
+      <div class="frase-alvo">${fraseHTML(f.frase)}</div>
+      <div class="como" id="como">💡 ${v[3]}</div>
+    </div>
+    <div class="acoes">
+      <button class="btn" id="btnLer">🔊 Ler a situação</button>
+      <button class="btn" id="btnComo">💡 Dica de como falar</button>
+    </div>
+    <div class="marcar" id="marcar">
+      <button class="btn b-ok" data-n="ok">✅ Combinou<small>com a situação</small></button>
+      <button class="btn b-meio" data-n="meio">🟡 Quase<small>parte do jeito</small></button>
+      <button class="btn b-err" data-n="nao">❌ Não combinou<small>outro jeito / robô</small></button>
+    </div>
+    <div id="revela"></div>`;
+  $('area').insertBefore($('micBox'), $('marcar'));
+  let usouDica = false;
+  $('btnLer').onclick = () => falar(v[2].replace(/<[^>]+>/g, ''), .95);
+  $('btnComo').onclick = () => { usouDica = true; $('como').classList.add('on'); };
+  document.querySelectorAll('#marcar [data-n]').forEach(b => b.onclick = () => {
+    if (gravando) analisar();
+    pararGrav();
+    const n = b.dataset.n;
+    res.push({ tipo: f.tipo, frase: f.frase, int: v[1], ic: v[0], nivel: n, dica: usouDica, mel: ultimaMel });
+    FonoHist.tentar(`${f.frase} (${v[1]})`, n === 'ok');
+    if (n === 'ok') confete($('area'));
+    $('marcar').style.display = 'none'; $('btnComo').style.display = 'none';
+    $('area').querySelector('.frase-alvo').innerHTML = fraseHTML(f.frase, v[4]);
+    $('revela').innerHTML = `<div class="revela ${n === 'nao' ? 'err' : n}"><b>${v[0]} ${v[1]}.</b> ${v[3]}
+      <br><span style="font-size:14px;color:#6E6884">💬 Conversem: <i>${perguntaReflexao(f.tipo)}</i></span>
+      <div style="text-align:center;margin-top:10px"><button class="btn-grande" id="btnProx">Próxima ➡️</button></div></div>`;
+    $('btnProx').onclick = () => { idx++; proxima(); };
+    placar();
+  });
+}
+function perguntaReflexao(t) {
+  return {
+    entonacao: 'Como a pessoa sabe que é uma pergunta, se a gente não vê o ponto de interrogação?',
+    emocao: 'Se você falasse esse "jeito" na outra situação, o que a pessoa ia pensar?',
+    ironia: 'A palavra é boa, mas a pessoa estava feliz de verdade? Como a gente percebe?',
+    enfase: 'Se a força fosse em outra palavra, o que mudaria no sentido?',
+    registro: 'Por que a gente não fala do mesmo jeito com todo mundo?'
+  }[t];
+}
+
+// ---------- modo 2: adivinhe a intenção ----------
+function cartaAdivinha() {
+  const { f, i } = atual;
+  const crianca = vez === 'cri';
+  $('area').innerHTML = `<span class="vez ${crianca ? 'cri' : 'ter'}">${crianca ? '🧒 A criança fala · você adivinha' : '👩‍⚕️ Você fala · a criança adivinha'}</span>
+    <div class="carta anima" id="cartaSec"><div class="segredo"><div class="grande">🤫</div>Só <b>${crianca ? 'a criança' : 'a terapeuta'}</b> pode ver a carta!<br><br><button class="btn-grande" id="btnVer">👀 Ver a carta secreta</button></div></div>
+    <div id="adiv"></div>`;
+  $('btnVer').onclick = () => {
+    const v = f.v[i];
+    $('cartaSec').innerHTML = `<span class="tag">${TIPOS[f.tipo]}</span><div class="sit">${v[2]}</div>
+      <div class="frase-alvo">${fraseHTML(f.frase, v[4])}</div><div class="como on">💡 ${v[3]}</div>
+      <div style="text-align:center;margin-top:10px"><button class="btn-grande" id="btnEsconde">🙈 Pronto, esconder</button></div>`;
+    $('btnEsconde').onclick = esconder;
+  };
+}
+function esconder() {
+  const { f, i } = atual, crianca = vez === 'cri';
+  $('cartaSec').innerHTML = `<div class="frase-alvo">${fraseHTML(f.frase)}</div><p style="text-align:center;margin:6px 0 0">Agora ${crianca ? '<b>a criança</b> fala a frase' : '<b>você</b> fala a frase'} do jeito da carta. ${crianca ? '<b>Você</b>' : '<b>A criança</b>'} escolhe: o que a pessoa quis dizer?</p>`;
+  const ops = embaralhar(f.v.map((v, k) => ({ v, k })));
+  $('area').insertBefore($('micBox'), $('adiv'));
+  $('adiv').innerHTML = `<div class="opcoes-int">${ops.map(o => `<button class="op-int" data-k="${o.k}"><span>${o.v[0]}</span>${esc(o.v[1])}</button>`).join('')}</div><div id="revela"></div>`;
+  document.querySelectorAll('.op-int').forEach(b => b.onclick = () => {
+    if (gravando) analisar();
+    pararGrav();
+    const k = +b.dataset.k, ok = k === i, v = f.v[i];
+    document.querySelectorAll('.op-int').forEach(x => { x.disabled = true; if (+x.dataset.k === i) x.classList.add('certa'); else if (x === b) x.classList.add('errada'); });
+    const papel = crianca ? 'falante' : 'ouvinte';
+    res.push({ tipo: f.tipo, frase: f.frase, int: v[1], ic: v[0], papel, ok, escolheu: f.v[k][1], mel: crianca ? ultimaMel : null });
+    FonoHist.tentar(`${papel === 'ouvinte' ? '👂' : '🗣️'} ${f.frase} (${v[1]})`, ok);
+    if (ok) confete($('adiv'));
+    const msg = crianca
+      ? (ok ? '🎉 Você me fez entender direitinho só com a voz!' : `🤔 Entendi "${f.v[k][1]}", mas a carta era "${v[1]}". Vamos tentar de novo esse jeito?`)
+      : (ok ? '🎉 Você descobriu a intenção só pela voz!' : `🤔 Você escolheu "${f.v[k][1]}", mas era "${v[1]}". Quer ouvir de novo?`);
+    $('cartaSec').innerHTML = `<span class="tag">${TIPOS[f.tipo]}</span><div class="sit">${v[2]}</div><div class="frase-alvo">${fraseHTML(f.frase, v[4])}</div>`;
+    $('revela').innerHTML = `<div class="revela ${ok ? 'ok' : 'err'}"><b>${msg}</b><br>${v[0]} ${v[1]}: ${v[3]}
+      <div style="text-align:center;margin-top:10px"><button class="btn-grande" id="btnProx">Próxima ➡️</button></div></div>`;
+    $('btnProx').onclick = () => { idx++; vez = vez === 'cri' ? 'ter' : 'cri'; proxima(); };
+    placar();
+  });
+}
+
+// ---------- microfone: melodia (entonação) ----------
+let ctx = null, stream = null, an = null, raf = null, gravando = false, pontos = [], ultimaMel = null, t0 = 0, ruido = 0, nRuido = 0;
+function limparCanvas() { const c = $('cv'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); ultimaMel = null; }
+function detectarPitch(buf, sr) {
+  // autocorrelação simples, com a amostra reduzida pela metade
+  const N = buf.length >> 1, x = new Float32Array(N);
+  for (let i = 0; i < N; i++) x[i] = buf[i * 2];
+  const s2 = sr / 2, minL = Math.floor(s2 / 480), maxL = Math.floor(s2 / 70);
+  let e = 0; for (let i = 0; i < N; i++) e += x[i] * x[i]; e /= N;
+  const corr = new Float32Array(maxL + 2); let melhor = 0;
+  for (let L = minL; L <= maxL + 1; L++) { let c = 0; for (let i = 0; i < N - L; i++) c += x[i] * x[i + L]; corr[L] = c / (N - L); if (corr[L] > melhor) melhor = corr[L]; }
+  if (melhor / e < 0.45) return null;
+  for (let L = minL + 1; L <= maxL; L++) if (corr[L] >= melhor * 0.88 && corr[L] >= corr[L - 1] && corr[L] >= corr[L + 1]) return s2 / L;
+  return null;
+}
+async function gravar() {
+  if (gravando) { analisar(); pararGrav(); return; }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { }
+  try {
+    if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } });
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') await ctx.resume();
+    an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an);
+  } catch (e) { $('micRes').textContent = '⚠️ Não consegui usar o microfone. Verifique a permissão do aparelho.'; return; }
+  gravando = true; $('btnGravar').textContent = '⏹️ Parar'; pontos = []; t0 = performance.now(); ruido = 0; nRuido = 0; ultimaMel = null;
+  $('micRes').textContent = '🎙️ Ouvindo… pode falar!';
+  const buf = new Float32Array(an.fftSize); let ultimaVoz = 0, falou = false, quadro = 0;
+  const passo = () => {
+    if (!gravando) return;
+    raf = requestAnimationFrame(passo);
+    if (quadro++ % 2) return;
+    an.getFloatTimeDomainData(buf);
+    let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+    const rms = Math.sqrt(s / buf.length), t = performance.now() - t0;
+    if (t < 300) { ruido += rms; nRuido++; return; }
+    const lim = Math.max(0.01, (nRuido ? ruido / nRuido : 0.004) * 3);
+    let f = null;
+    if (rms > lim) { f = detectarPitch(buf, ctx.sampleRate); falou = true; ultimaVoz = t; }
+    pontos.push({ t, f, rms });
+    desenhar();
+    if (t > 6000 || (falou && t - ultimaVoz > 1400)) { analisar(); pararGrav(); }
+  };
+  raf = requestAnimationFrame(passo);
+}
+function suavizado() {
+  // mediana de 5 para tirar saltos de oitava
+  return pontos.map((p, i) => {
+    if (p.f == null) return p;
+    const viz = pontos.slice(Math.max(0, i - 2), i + 3).map(q => q.f).filter(Boolean).sort((a, b) => a - b);
+    return { t: p.t, f: viz[viz.length >> 1], rms: p.rms };
+  });
+}
+function desenhar() {
+  const c = $('cv'), g = c.getContext('2d'), W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#E8DFF0'; g.lineWidth = 1;
+  for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(0, H * k / 4); g.lineTo(W, H * k / 4); g.stroke(); }
+  const ps = suavizado(), fs = ps.filter(p => p.f).map(p => p.f).sort((a, b) => a - b);
+  if (!fs.length) return;
+  const med = fs[fs.length >> 1], lo = Math.log2(med) - 0.85, hi = Math.log2(med) + 0.85;
+  const total = Math.max(3000, pontos[pontos.length - 1].t + 300);
+  const X = t => (t - 300) / (total - 300) * W, Y = f => H - (Math.log2(f) - lo) / (hi - lo) * H;
+  g.lineCap = 'round';
+  for (let i = 1; i < ps.length; i++) {
+    const a = ps[i - 1], b = ps[i];
+    if (!a.f || !b.f) continue;
+    g.strokeStyle = '#9F82C6'; g.lineWidth = Math.min(10, 3 + b.rms * 120);
+    g.beginPath(); g.moveTo(X(a.t), Math.max(4, Math.min(H - 4, Y(a.f)))); g.lineTo(X(b.t), Math.max(4, Math.min(H - 4, Y(b.f)))); g.stroke();
+  }
+}
+function analisar() {
+  const ps = suavizado().filter(p => p.f);
+  if (ps.length < 6) { $('micRes').textContent = 'Não consegui ouvir bem a voz. Tente de novo, mais perto do tablet.'; ultimaMel = null; return; }
+  const fs = ps.map(p => p.f).sort((a, b) => a - b);
+  const p10 = fs[Math.floor(fs.length * .1)], p90 = fs[Math.floor(fs.length * .9)];
+  const st = Math.round(12 * Math.log2(p90 / p10) * 10) / 10;
+  const n = ps.length, fim = ps.slice(Math.floor(n * .75)).map(p => p.f), meio = ps.slice(Math.floor(n * .35), Math.floor(n * .7)).map(p => p.f);
+  const md = a => { const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
+  const dif = 12 * Math.log2(md(fim) / md(meio));
+  const final = dif > 1.5 ? '↗️ subiu no final' : dif < -1.5 ? '↘️ desceu no final' : '➡️ final reto';
+  const variacao = st < 3 ? 'pouca variação (mais "reta")' : st < 7 ? 'variação moderada' : 'bastante variação';
+  ultimaMel = { st, final };
+  $('micRes').innerHTML = `🎵 <b>${final}</b> · melodia com <b>${variacao}</b> (${st} semitons).`;
+}
+function pararGrav() { gravando = false; if (raf) cancelAnimationFrame(raf); raf = null; $('btnGravar').textContent = '🎙️ Gravar'; }
+function soltarMic() { pararGrav(); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+
+// ---------- fim ----------
+function terminar() {
+  parou = true; soltarMic(); $('area').after($('micBox'));
+  $('jogo').classList.add('oculto'); $('fim').classList.remove('oculto');
+  if (!res.length) { $('resultado').innerHTML = '<h2>Partida encerrada</h2><p style="text-align:center">Nenhuma carta foi marcada.</p>'; return; }
+  const tipos = Object.keys(TIPOS).filter(t => res.some(r => r.tipo === t));
+  const comMel = res.filter(r => r.mel);
+  const melTxt = comMel.length ? ` · melodia da voz: variação média ${(comMel.reduce((s, r) => s + r.mel.st, 0) / comMel.length).toFixed(1)} semitons em ${comMel.length} gravação(ões)` : '';
+  let texto, html;
+  if (cfg.modo === 'producao') {
+    const c = k => res.filter(r => r.nivel === k).length, n = res.length;
+    const porTipo = tipos.map(t => { const g = res.filter(r => r.tipo === t); return `${TIPO_CURTO[t]} ${g.filter(r => r.nivel === 'ok').length}/${g.length}`; }).join('; ');
+    const dicas = res.filter(r => r.dica).length;
+    texto = `Produção (falar do jeito da situação) · combinou ${c('ok')}/${n} (${pct(c('ok'), n)}%), quase ${c('meio')}, não combinou ${c('nao')} · usou a dica em ${dicas} · por tipo: ${porTipo}${melTxt}`;
+    html = `<p style="text-align:center;font-size:17px"><b>${c('ok')}</b> de ${n} cartas faladas do jeito certo</p>${barra(pct(c('ok'), n))}
+      <table><tr><th>Tipo</th><th>✅</th><th>🟡</th><th>❌</th></tr>${tipos.map(t => { const g = res.filter(r => r.tipo === t); const q = k => g.filter(r => r.nivel === k).length; return `<tr><td>${TIPOS[t]}</td><td>${q('ok')}</td><td>${q('meio')}</td><td>${q('nao')}</td></tr>`; }).join('')}</table>
+      <p style="font-size:14px">💡 Precisou da dica de como falar em <b>${dicas}</b> carta(s).</p>
+      <table><tr><th>Frase</th><th>Jeito</th><th>Resultado</th>${comMel.length ? '<th>🎵</th>' : ''}</tr>${res.map(r => `<tr><td>“${esc(r.frase)}”</td><td>${r.ic} ${esc(r.int)}${r.dica ? ' 💡' : ''}</td><td>${{ ok: '✅', meio: '🟡', nao: '❌' }[r.nivel]}</td>${comMel.length ? `<td style="font-size:12.5px">${r.mel ? `${r.mel.final}, ${r.mel.st} st` : '—'}</td>` : ''}</tr>`).join('')}</table>`;
+  } else {
+    const ouv = res.filter(r => r.papel === 'ouvinte'), fal = res.filter(r => r.papel === 'falante');
+    const ac = a => a.filter(r => r.ok).length;
+    const porTipo = tipos.map(t => { const o = ouv.filter(r => r.tipo === t), f = fal.filter(r => r.tipo === t); return `${TIPO_CURTO[t]}: ouvindo ${ac(o)}/${o.length}, falando ${ac(f)}/${f.length}`; }).join('; ');
+    texto = `Adivinhe a intenção (revezamento) · percepção (ouvindo): ${ac(ouv)}/${ouv.length} (${pct(ac(ouv), ouv.length)}%) · produção (foi entendida): ${ac(fal)}/${fal.length} (${pct(ac(fal), fal.length)}%) · ${porTipo}${melTxt}`;
+    html = `<table><tr><th></th><th>Acertos</th><th></th></tr>
+      <tr><td>👂 Ouvindo (percepção)</td><td>${ac(ouv)}/${ouv.length}</td><td style="min-width:110px">${barra(pct(ac(ouv), ouv.length))}</td></tr>
+      <tr><td>🗣️ Falando (foi entendida)</td><td>${ac(fal)}/${fal.length}</td><td>${barra(pct(ac(fal), fal.length))}</td></tr></table>
+      <table><tr><th>Tipo</th><th>👂</th><th>🗣️</th></tr>${tipos.map(t => { const o = ouv.filter(r => r.tipo === t), f = fal.filter(r => r.tipo === t); return `<tr><td>${TIPOS[t]}</td><td>${o.length ? `${ac(o)}/${o.length}` : '—'}</td><td>${f.length ? `${ac(f)}/${f.length}` : '—'}</td></tr>`; }).join('')}</table>
+      <table><tr><th>Frase</th><th>Era</th><th>Papel</th><th></th></tr>${res.map(r => `<tr><td>“${esc(r.frase)}”</td><td>${r.ic} ${esc(r.int)}</td><td>${r.papel === 'ouvinte' ? '👂' : '🗣️'}</td><td>${r.ok ? '✅' : `❌ <span style="font-size:12.5px">(${esc(r.escolheu)})</span>`}</td></tr>`).join('')}</table>`;
+  }
+  FonoHist._s.paciente = $('pacienteJogo').value;
+  const salvo = FonoHist.concluir(null, texto);
+  $('resultado').innerHTML = `<h2>🎭 Fim do espetáculo!</h2>${html}${salvo}`;
+}
+
+$('btnGravar').onclick = gravar;
+$('btnParar').onclick = () => { parou = true; terminar(); };
+$('btnDeNovo').onclick = iniciar;
+$('btnConfig').onclick = () => { $('fim').classList.add('oculto'); $('config').classList.remove('oculto'); };
+$('btnIniciar').onclick = iniciar;
+</script>
+</body>
+</html>

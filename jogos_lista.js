@@ -32,7 +32,8 @@ window.FonoJogos = (function () {
       ['rede_social_fake.html', '📱', 'Rede Social Fake (Ironia e Duplo Sentido)']
     ]},
     { id: 'prosodia', nome: '🎵 Prosódia (fala menos robotizada)', desc: 'Fala ligada, entonação, ritmo e acento', jogos: [
-      ['trem_palavras.html', '🚂', 'Trem das Palavras (Fala ligada)']
+      ['trem_palavras.html', '🚂', 'Trem das Palavras (Fala ligada)'],
+      ['teatro_voz.html', '🎭', 'Teatro da Voz (Prosódia e pragmática, 7+)']
     ]},
     { id: 'fala', nome: '👄 Fala e articulação', desc: 'Produção dos sons, encontros consonantais e fonologia', jogos: [
       ['missao_plutao.html', '🚀', 'Missão Plutão (Encontros PL e FL)'],
