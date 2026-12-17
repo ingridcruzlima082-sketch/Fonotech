@@ -1,0 +1,69 @@
+html, body { margin: 0; }
+body { background: #f3e9ee; font-family: 'Nunito', system-ui, sans-serif; color: #3E3556; }
+.barra { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; background: #581C23; color: #FFFDF9; font: 600 15px system-ui, sans-serif; }
+.barra a, .barra button { font: 600 14px system-ui, sans-serif; border: 0; border-radius: 10px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
+.barra .claro { background: #FFCFE2; color: #581C23; }
+.barra .forte { background: #CDD98D; color: #581C23; }
+.barra h1 { font: 700 17px Georgia, serif; margin: 0; color: #FFFDF9; }
+#opcoes { max-width: 900px; margin: 14px auto 0; background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: 0 4px 16px rgba(88,28,35,.08); font: 500 14px system-ui, sans-serif; }
+.op-linha { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.op-linha > b { min-width: 92px; color: #581C23; }
+.chip { font: 600 13.5px system-ui, sans-serif; border: 1.5px solid #D9C4CF; background: #fff; color: #581C23; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.chip.on { background: #581C23; color: #fff; border-color: #581C23; }
+.dica-topo { max-width: 900px; margin: 10px auto 0; font: 500 14px system-ui, sans-serif; color: #581C23; padding: 0 6px; }
+.paginas { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 18px 10px 40px; }
+.rotulo { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; max-width: 900px; font: 600 14px system-ui, sans-serif; color: #581C23; }
+.rotulo button { border: 1.5px solid #581C23; background: #fff; color: #581C23; border-radius: 8px; padding: 4px 10px; cursor: pointer; font: 600 13px system-ui, sans-serif; }
+.bloco { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.folha { background: #fff; box-shadow: 0 6px 24px rgba(88,28,35,.15); overflow: hidden; position: relative; }
+.conteudo { position: relative; width: 794px; height: 1123px; }
+
+/* cartões */
+.grade { position: absolute; left: 0; right: 0; display: grid; justify-content: center; }
+.corte { border: 1.5px dashed #B9B0C4; border-radius: 18px; padding: 5px; box-sizing: border-box; display: flex; }
+.cartao { flex: 1; border: 5px solid; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; position: relative; text-align: center; box-sizing: border-box; overflow: hidden; padding: 6px; }
+.corte.redondo, .cartao.redondo { border-radius: 50%; }
+.emo { line-height: 1.05; display: block; white-space: nowrap; font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.leg { font-weight: 800; font-size: 15px; line-height: 1.2; color: #3E3556; padding: 0 4px; }
+.leg.grande { font-size: 26px; }
+.num { position: absolute; top: 6px; left: 8px; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #3E3556; font: 800 15px/23px system-ui, sans-serif; text-align: center; }
+.pilha { position: absolute; top: 30px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.seq-bloco { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.seq-tit { font: 800 17px 'Nunito', system-ui, sans-serif; color: #581C23; padding-left: 6px; }
+.seq-tit.grande { font-size: 30px; text-align: center; padding: 0; }
+.seq-linha { display: grid; column-gap: 18px; }
+.base { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.base-tit { font: 800 24px 'Nunito', system-ui, sans-serif; color: #581C23; text-align: center; }
+.base-linha { display: grid; grid-template-columns: repeat(4, 176px); column-gap: 10px; }
+.casa-b { display: flex; flex-direction: column; gap: 6px; }
+.casa-r { border-radius: 12px; font: 800 17px 'Nunito', system-ui, sans-serif; padding: 8px 4px; text-align: center; color: #3E3556; }
+.casa-v { height: 220px; border: 3px dashed #9C8FB0; border-radius: 16px; background: #FBF9FD; }
+.casa-b.g .casa-r { font-size: 26px; }
+.casa-b.g .casa-v { flex: 1; height: auto; }
+.cls-tit { position: absolute; top: 24px; left: 0; right: 0; text-align: center; font: 800 26px 'Nunito', system-ui, sans-serif; color: #581C23; }
+.cls-linha { position: absolute; top: 80px; left: 0; right: 0; display: flex; justify-content: center; gap: 22px; }
+.col-cls { border: 4px solid; border-radius: 20px; overflow: hidden; height: 960px; display: flex; flex-direction: column; }
+.col-cab { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; font: 800 20px 'Nunito', system-ui, sans-serif; }
+.slots { display: grid; grid-auto-rows: 120px; gap: 26px 14px; justify-content: center; padding: 22px 0; }
+.slot { border: 2.5px dashed #C9BCD8; border-radius: 12px; }
+.intr { display: flex; align-items: center; gap: 14px; border: 2px solid #E2D6EC; border-radius: 18px; padding: 8px 14px; }
+.intr-n { font: 800 22px system-ui, sans-serif; color: #581C23; width: 26px; }
+.intr-c { width: 150px; height: 124px; text-align: center; border-radius: 14px; background: #F7F1FA; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gabarito { position: absolute; bottom: 30px; left: 30px; right: 30px; font: 500 10.5px system-ui, sans-serif; color: #8A8296; transform: rotate(180deg); text-align: center; }
+.tag-p { font: 800 12.5px system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; background: rgba(255,255,255,.75); border-radius: 999px; padding: 4px 12px; color: #581C23; }
+.sit { font: 700 23px/1.35 'Nunito', system-ui, sans-serif; color: #3E3556; }
+.perg { font: 800 22px 'Nunito', system-ui, sans-serif; background: #fff; border-radius: 999px; padding: 8px 18px; color: #581C23; }
+.dica-e { font: 600 14px/1.3 'Nunito', system-ui, sans-serif; color: #5E5470; }
+.rodape { position: absolute; bottom: 10px; left: 30px; right: 30px; display: flex; justify-content: space-between; font: 600 11px system-ui, sans-serif; color: #A79CB3; }
+
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  body { background: #fff !important; }
+  .barra, .rotulo, #opcoes, .dica-topo { display: none !important; }
+  .paginas { display: block; padding: 0; }
+  .bloco { display: block; break-after: page; page-break-after: always; }
+  .bloco:last-child { break-after: auto; page-break-after: auto; }
+  .folha { box-shadow: none; zoom: 1 !important; }
+  .so-uma .bloco:not(.imprimir) { display: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
