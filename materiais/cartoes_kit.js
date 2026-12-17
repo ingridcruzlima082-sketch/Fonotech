@@ -140,7 +140,7 @@
       h += chips('Histórias:', 'niveis', Object.entries(NIVEL_SEQ), true);
       if (!cfg.eco) h += chips('Tamanho:', 'tam', [['padrao', '4 histórias por folha'], ['grande', '1 história por folha (cartões grandes)']]);
       h += `<div class="op-linha"><b>Nos cartões:</b>${liga('📝 Frase embaixo', 'legenda')}${liga('🔢 Número no canto (autocorreção)', 'numero')}${liga('🏷️ Título da história', 'titulo')}${liga('🔠 LETRA MAIÚSCULA', 'maiusc')}</div>`;
-      h += `<div class="op-linha"><b>Base:</b>${liga('🧩 Incluir a base "Primeiro → Depois → No fim"', 'base')}</div>`;
+      h += cfg.eco ? `<div class="op-linha"><b>Base:</b>${liga('🧩 Incluir a base "Primeiro → Depois → No fim" (fica com 4 histórias)', 'ecoBase')}</div>` : `<div class="op-linha"><b>Base:</b>${liga('🧩 Incluir a base "Primeiro → Depois → No fim"', 'base')}</div>`;
     } else if (window.KIT === 'vocabulario') {
       h += chips('Categorias:', 'cats', Object.entries(CAT).map(([k, c]) => [k, c[0]]), true);
       if (!cfg.eco) h += chips('Incluir:', 'partes', [['cartoes', '🃏 Cartões de figuras'], ['classificar', '🗂️ Prancha de classificar'], ['intruso', '🔍 Qual não combina?']], true);
@@ -259,19 +259,20 @@
   function ecoSequencia() {
     const nome = 'Sequência lógica';
     const niv = cfg.niveis.length ? cfg.niveis : ['f', 'a', 'b'];
-    let esc3 = niv.map(n => embaralhar(SEQ.filter(s => s.n === n))[0]);
-    const resto = embaralhar(SEQ.filter(s => niv.includes(s.n) && !esc3.includes(s)));
-    while (esc3.length < 3) esc3.push(resto.shift());
-    esc3 = esc3.slice(0, 3);
+    const qtd = cfg.ecoBase ? 4 : 5;
+    // um pouco de cada nível, alternando
+    const filas = niv.map(n => embaralhar(SEQ.filter(s => s.n === n)));
+    const lista = []; let k = 0;
+    while (lista.length < qtd && filas.some(f => f.length)) { const f = filas[k++ % filas.length]; if (f.length) lista.push(f.shift()); }
     const numero = i => cfg.numero ? `<span class="num">${i + 1}</span>` : '';
-    const chh = cfg.legenda ? 200 : 170;
-    const blocos = esc3.map((s, k) => {
-      const cards = s.c.map((c, j) => cartao(`${numero(j)}${emo(c[0], 88)}${cfg.legenda ? `<span class="leg">${txt(c[1], cfg)}</span>` : ''}`, CORES[k], BORDAS[k])).join('');
-      return `<div class="seq-bloco">${cfg.titulo ? `<div class="seq-tit">${txt(s.t, cfg)}</div>` : ''}<div class="seq-linha" style="grid-template-columns:repeat(4,170px);grid-auto-rows:${chh}px">${cards}</div></div>`;
+    const cw = 158, chh = cfg.legenda ? 172 : 150;
+    const blocos = lista.map((s, k) => {
+      const cards = s.c.map((c, j) => cartao(`${numero(j)}${emo(c[0], 80)}${cfg.legenda ? `<span class="leg" style="font-size:14px">${txt(c[1], cfg)}</span>` : ''}`, CORES[k % CORES.length], BORDAS[k % BORDAS.length])).join('');
+      return `<div class="seq-bloco" style="gap:2px">${cfg.titulo ? `<div class="seq-tit" style="font-size:15px">${txt(s.t, cfg)}</div>` : ''}<div class="seq-linha" style="grid-template-columns:repeat(4,${cw}px);grid-auto-rows:${chh}px;column-gap:16px">${cards}</div></div>`;
     }).join('');
     const R = ['Primeiro', 'Depois', 'Depois', 'No fim'];
-    const base = `<div class="base" style="margin-top:6px;gap:6px"><div class="base-tit" style="font-size:20px">✂ - - - - - - - ${txt('Base: primeiro… depois… no fim!', cfg)} - - - - - - - ✂</div><div class="base-linha">${R.map((r, i) => `<div class="casa-b"><div class="casa-r" style="background:${CORES[i]}">${i + 1}. ${txt(r, cfg)}</div><div class="casa-v" style="height:${chh - 10}px"></div></div>`).join('')}</div></div>`;
-    folha('Sequência lógica: 3 histórias + base (1 folha)', `<div class="pilha" style="top:22px;gap:12px">${blocos}${base}</div>${rodape(nome + ' · econômica')}`);
+    const base = cfg.ecoBase ? `<div class="base" style="margin-top:4px;gap:4px"><div class="base-tit" style="font-size:18px">✂ - - - - - ${txt('Base: primeiro… depois… no fim!', cfg)} - - - - - ✂</div><div class="base-linha" style="grid-template-columns:repeat(4,${cw + 6}px)">${R.map((r, i) => `<div class="casa-b" style="gap:4px"><div class="casa-r" style="background:${CORES[i]};padding:5px 4px;font-size:15px">${i + 1}. ${txt(r, cfg)}</div><div class="casa-v" style="height:${chh - 6}px"></div></div>`).join('')}</div></div>` : '';
+    folha(`Sequência lógica: ${lista.length} histórias${cfg.ecoBase ? ' + base' : ''} (1 folha)`, `<div class="pilha" style="top:20px;gap:10px">${blocos}${base}</div>${rodape(nome + ' · econômica')}`);
   }
   function ecoVocabulario() {
     const nome = 'Vocabulário';
