@@ -117,9 +117,9 @@
   // ---------------- configuração (preferências) ----------------
   const CHAVE = 'fonotech_imprimir_' + window.KIT;
   const PADRAO = {
-    sequencia: { niveis: ['f', 'a', 'b'], tam: 'padrao', legenda: true, numero: false, maiusc: false, base: true, casas: 4, titulo: true },
-    vocabulario: { cats: ['animais', 'frutas', 'transportes'], tam: 'medio', nome: true, maiusc: false, partes: ['cartoes', 'classificar', 'intruso'] },
-    pragmatica: { partes: ['situacoes', 'emocoes', 'conversa'], maiusc: false }
+    sequencia: { eco: true, niveis: ['f', 'a', 'b'], tam: 'padrao', legenda: true, numero: false, maiusc: false, base: true, casas: 4, titulo: true },
+    vocabulario: { eco: true, cats: ['animais', 'frutas', 'transportes'], tam: 'medio', nome: true, maiusc: false, partes: ['cartoes', 'classificar', 'intruso'] },
+    pragmatica: { eco: true, partes: ['situacoes', 'emocoes', 'conversa'], maiusc: false }
   }[window.KIT];
   let cfg = Object.assign({}, PADRAO);
   try { Object.assign(cfg, JSON.parse(localStorage.getItem(CHAVE) || '{}')); } catch (e) { }
@@ -135,26 +135,27 @@
   function liga(rotulo, chave) { return `<button type="button" class="chip${cfg[chave] ? ' on' : ''}" data-c="${chave}" data-t="1">${rotulo}</button>`; }
 
   function painel() {
-    let h = '';
+    let h = `<div class="op-linha"><b>Folhas:</b><button type="button" class="chip${cfg.eco ? ' on' : ''}" data-c="eco" data-k="1" data-e="1">📄 Econômica (até 2 folhas)</button><button type="button" class="chip${cfg.eco ? '' : ' on'}" data-c="eco" data-k="0" data-e="1">📚 Completa (todas as figuras)</button></div>`;
     if (window.KIT === 'sequencia') {
       h += chips('Histórias:', 'niveis', Object.entries(NIVEL_SEQ), true);
-      h += chips('Tamanho:', 'tam', [['padrao', '4 histórias por folha'], ['grande', '1 história por folha (cartões grandes)']]);
+      if (!cfg.eco) h += chips('Tamanho:', 'tam', [['padrao', '4 histórias por folha'], ['grande', '1 história por folha (cartões grandes)']]);
       h += `<div class="op-linha"><b>Nos cartões:</b>${liga('📝 Frase embaixo', 'legenda')}${liga('🔢 Número no canto (autocorreção)', 'numero')}${liga('🏷️ Título da história', 'titulo')}${liga('🔠 LETRA MAIÚSCULA', 'maiusc')}</div>`;
       h += `<div class="op-linha"><b>Base:</b>${liga('🧩 Incluir a base "Primeiro → Depois → No fim"', 'base')}</div>`;
     } else if (window.KIT === 'vocabulario') {
       h += chips('Categorias:', 'cats', Object.entries(CAT).map(([k, c]) => [k, c[0]]), true);
-      h += chips('Incluir:', 'partes', [['cartoes', '🃏 Cartões de figuras'], ['classificar', '🗂️ Prancha de classificar'], ['intruso', '🔍 Qual não combina?']], true);
-      h += chips('Tamanho dos cartões:', 'tam', [['grande', 'Grande (6 por folha)'], ['medio', 'Médio (12)'], ['pequeno', 'Pequeno (20)']]);
+      if (!cfg.eco) h += chips('Incluir:', 'partes', [['cartoes', '🃏 Cartões de figuras'], ['classificar', '🗂️ Prancha de classificar'], ['intruso', '🔍 Qual não combina?']], true);
+      if (!cfg.eco) h += chips('Tamanho dos cartões:', 'tam', [['grande', 'Grande (6 por folha)'], ['medio', 'Médio (12)'], ['pequeno', 'Pequeno (20)']]);
       h += `<div class="op-linha"><b>Nos cartões:</b>${liga('📝 Nome da figura', 'nome')}${liga('🔠 LETRA MAIÚSCULA', 'maiusc')}</div>`;
     } else {
-      h += chips('Incluir:', 'partes', [['situacoes', '💬 O que você diria? (situações)'], ['emocoes', '😊 Cartões de emoções'], ['conversa', '🗨️ Cartões de conversa + "minha vez / sua vez"']], true);
+      if (!cfg.eco) h += chips('Incluir:', 'partes', [['situacoes', '💬 O que você diria? (situações)'], ['emocoes', '😊 Cartões de emoções'], ['conversa', '🗨️ Cartões de conversa + "minha vez / sua vez"']], true);
       h += `<div class="op-linha"><b>Texto:</b>${liga('🔠 LETRA MAIÚSCULA', 'maiusc')}</div>`;
     }
     h += `<div class="op-linha"><button type="button" class="chip" id="btnSortear">🔀 Sortear de novo</button></div>`;
     $('opcoes').innerHTML = h;
     $('opcoes').querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
       const c = b.dataset.c;
-      if (b.dataset.t) cfg[c] = !cfg[c];
+      if (b.dataset.e) cfg.eco = b.dataset.k === '1';
+      else if (b.dataset.t) cfg[c] = !cfg[c];
       else if (b.dataset.m === '1') { const k = b.dataset.k; cfg[c] = cfg[c].includes(k) ? cfg[c].filter(x => x !== k) : cfg[c].concat(k); }
       else cfg[c] = b.dataset.k;
       salvar(); painel(); montar();
@@ -254,10 +255,72 @@
     }
   }
 
+  // ---------------- versão econômica (1 a 2 folhas) ----------------
+  function ecoSequencia() {
+    const nome = 'Sequência lógica';
+    const niv = cfg.niveis.length ? cfg.niveis : ['f', 'a', 'b'];
+    let esc3 = niv.map(n => embaralhar(SEQ.filter(s => s.n === n))[0]);
+    const resto = embaralhar(SEQ.filter(s => niv.includes(s.n) && !esc3.includes(s)));
+    while (esc3.length < 3) esc3.push(resto.shift());
+    esc3 = esc3.slice(0, 3);
+    const numero = i => cfg.numero ? `<span class="num">${i + 1}</span>` : '';
+    const chh = cfg.legenda ? 200 : 170;
+    const blocos = esc3.map((s, k) => {
+      const cards = s.c.map((c, j) => cartao(`${numero(j)}${emo(c[0], 88)}${cfg.legenda ? `<span class="leg">${txt(c[1], cfg)}</span>` : ''}`, CORES[k], BORDAS[k])).join('');
+      return `<div class="seq-bloco">${cfg.titulo ? `<div class="seq-tit">${txt(s.t, cfg)}</div>` : ''}<div class="seq-linha" style="grid-template-columns:repeat(4,170px);grid-auto-rows:${chh}px">${cards}</div></div>`;
+    }).join('');
+    const R = ['Primeiro', 'Depois', 'Depois', 'No fim'];
+    const base = `<div class="base" style="margin-top:6px;gap:6px"><div class="base-tit" style="font-size:20px">✂ - - - - - - - ${txt('Base: primeiro… depois… no fim!', cfg)} - - - - - - - ✂</div><div class="base-linha">${R.map((r, i) => `<div class="casa-b"><div class="casa-r" style="background:${CORES[i]}">${i + 1}. ${txt(r, cfg)}</div><div class="casa-v" style="height:${chh - 10}px"></div></div>`).join('')}</div></div>`;
+    folha('Sequência lógica: 3 histórias + base (1 folha)', `<div class="pilha" style="top:22px;gap:12px">${blocos}${base}</div>${rodape(nome + ' · econômica')}`);
+  }
+  function ecoVocabulario() {
+    const nome = 'Vocabulário';
+    let sel = cfg.cats.filter(c => CAT[c]).slice(0, 3);
+    ['animais', 'frutas', 'transportes', 'roupas'].forEach(c => { if (sel.length < 3 && !sel.includes(c)) sel.push(c); });
+    const cartas = sel.flatMap((k, i) => embaralhar(CAT[k][1]).slice(0, 6).map(it => [it, i]));
+    const ordem = embaralhar(cartas);
+    const g = grade(ordem, 4, 5, 170, 196, 18, 14, ([it, i]) => cartao(`${emo(it[0], 96)}${cfg.nome ? `<span class="leg" style="font-size:17px">${txt(it[1], cfg)}</span>` : ''}`, CORES[i], BORDAS[i]))[0];
+    folha('Vocabulário: 18 cartões de 3 categorias', g + rodape(nome + ' · cartões'));
+    // folha 2: classificar + qual não combina
+    const cols = sel.map((k, i) => `<div class="col-cls" style="width:230px;height:470px;border-color:${BORDAS[i]}"><div class="col-cab" style="background:${CORES[i]};padding:6px 4px">${emo(CAT[k][0].split(' ')[0], 46)}<span>${txt(CAT[k][0].replace(/^\S+\s/, ''), cfg)}</span></div><div class="slots" style="grid-template-columns:repeat(2,96px);grid-auto-rows:112px;gap:12px 14px;padding:12px 0">${'<div class="slot"></div>'.repeat(6)}</div></div>`).join('');
+    const usados = new Set(cartas.map(c => c[0][1])), linhas = [];
+    for (let r = 0; r < 3; r++) {
+      const a = sel[r % sel.length], b = sel[(r + 1) % sel.length];
+      const livresA = embaralhar(CAT[a][1].filter(x => !usados.has(x[1]))), livresB = embaralhar(CAT[b][1].filter(x => !usados.has(x[1])));
+      const tres = (livresA.length >= 3 ? livresA : embaralhar(CAT[a][1])).slice(0, 3), um = (livresB[0] || embaralhar(CAT[b][1])[0]);
+      tres.concat([um]).forEach(x => usados.add(x[1]));
+      linhas.push({ itens: embaralhar(tres.map(x => [x]).concat([[um]])), cat: CAT[a][0].replace(/^\S+\s/, ''), fora: um[1] });
+    }
+    const intr = linhas.map((l, k) => `<div class="intr" style="padding:6px 14px"><span class="intr-n">${k + 1}</span>${l.itens.map(([it]) => `<div class="intr-c" style="height:118px">${emo(it[0], 74)}${cfg.nome ? `<span class="leg" style="font-size:14px">${txt(it[1], cfg)}</span>` : ''}</div>`).join('')}</div>`).join('');
+    const gab = linhas.map((l, k) => `${k + 1}. ${esc(l.fora)} (os outros são ${esc(l.cat.toLowerCase())})`).join(' · ');
+    folha('Classificar + Qual não combina? (1 folha)', `<div class="cls-tit" style="top:18px;font-size:22px">${txt('Onde fica cada figura? (use os cartões da outra folha)', cfg)}</div>
+      <div class="cls-linha" style="top:58px;gap:16px">${cols}</div>
+      <div class="cls-tit" style="top:546px;font-size:22px">${txt('Qual não combina? Circule e diga por quê.', cfg)}</div>
+      <div class="pilha" style="top:586px;gap:10px">${intr}</div>
+      <div class="gabarito" style="bottom:28px">Gabarito: ${gab}</div>${rodape(nome + ' · classificar e qual não combina', '📌 Velcro nos quadrados · ✏️ caneta de quadro branco no “qual não combina”.')}`);
+  }
+  function ecoPragmatica() {
+    const nome = 'Pragmática';
+    const sits = embaralhar(SITUACOES).slice(0, 8);
+    const g1 = grade(sits, 2, 4, 352, 243, 30, 14, (s, i) => cartao(`<span class="tag-p" style="font-size:11px;padding:3px 10px">${txt(s[3], cfg)}</span>${emo(s[0], 74)}<span class="sit" style="font-size:18.5px">${txt(s[1], cfg)}</span><span class="perg" style="font-size:17px;padding:5px 14px">💬 ${txt(s[2], cfg)}</span>`, CORES[i % CORES.length], BORDAS[i % BORDAS.length], 'justify-content:space-between;padding:10px 14px'), 26)[0];
+    folha('O que você diria? (8 situações)', g1 + rodape(nome + ' · situações'));
+    const emos = embaralhar(EMOCOES).slice(0, 6), convs = embaralhar(CONVERSA).slice(0, 4);
+    const itens = emos.map(e => ['e', e]).concat(convs.map(c => ['c', c]), [['v', ['🗣️', 'MINHA VEZ', '#CFE0F7', '#8FB2E3']], ['v', ['👂', 'SUA VEZ', '#F8D7E3', '#E59BB8']]]);
+    let k = 0;
+    const g2 = grade(itens, 3, 4, 230, 240, 22, 16, ([t, d]) => {
+      k++;
+      if (t === 'e') return cartao(`${emo(d[0], 100)}<span class="leg" style="font-size:22px">${txt(d[1], cfg)}</span><span class="dica-e">${txt(`Quando eu fico ${d[1]}, eu…`, cfg)}</span>`, CORES[k % CORES.length], BORDAS[k % BORDAS.length]);
+      if (t === 'c') return cartao(`${emo(d[0], 54)}<span class="sit" style="font-size:18px">${txt(d[1], cfg)}</span><span class="dica-e" style="font-size:12.5px">${txt('Depois, pergunte mais uma coisa!', cfg)}</span>`, '#FFFFFF', '#B9AECB', 'padding:10px');
+      return `<div class="corte redondo" style="width:230px;height:230px"><div class="cartao redondo" style="background:${d[2]};border-color:${d[3]}">${emo(d[0], 86)}<span class="leg" style="font-size:24px">${d[1]}</span></div></div>`;
+    }, 28)[0];
+    folha('Emoções + conversa + minha vez/sua vez (1 folha)', g2 + rodape(nome + ' · emoções e conversa'));
+  }
+
   // ---------------- montagem e impressão ----------------
   function montar() {
     folhas = [];
-    if (window.KIT === 'sequencia') kitSequencia(); else if (window.KIT === 'vocabulario') kitVocabulario(); else kitPragmatica();
+    if (cfg.eco) { if (window.KIT === 'sequencia') ecoSequencia(); else if (window.KIT === 'vocabulario') ecoVocabulario(); else ecoPragmatica(); }
+    else if (window.KIT === 'sequencia') kitSequencia(); else if (window.KIT === 'vocabulario') kitVocabulario(); else kitPragmatica();
     $('btnTudo').textContent = `🖨️ Imprimir tudo (${folhas.length} folha${folhas.length === 1 ? '' : 's'})`;
     $('paginas').innerHTML = folhas.length ? folhas.map((f, i) => `<div class="bloco"><div class="rotulo"><span>${i + 1}. ${esc(f.titulo)}</span><button type="button" data-i="${i}">🖨️ Imprimir só esta</button></div><div class="folha" style="width:${W}px;height:${H}px"><div class="conteudo">${f.html}</div></div></div>`).join('')
       : '<p style="font:600 16px system-ui;color:#581C23">Escolha pelo menos uma opção acima.</p>';
