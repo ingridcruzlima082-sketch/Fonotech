@@ -77,5 +77,52 @@ FonoToque.montar({
     ]
 });
 </script>
+<!-- Figuras para a amostra de "Descrição de figura" -->
+<style>
+.fig-painel{background:#fff;border:1.5px solid var(--borda,#E3D7EE);border-radius:18px;padding:14px 16px;margin:0 0 18px}
+.fig-painel h2{font-family:'Playfair Display',serif;font-size:20px;margin:0 0 4px;color:var(--burgundy,#4A4063)}
+.fig-painel p{margin:0 0 12px;font-size:14px;color:var(--texto-suave,#6E6884)}
+.fig-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fig-lista button{border:2px solid var(--borda,#E3D7EE);border-radius:14px;background:#F7F1FA;padding:6px;cursor:pointer;font:inherit;font-weight:700;color:var(--burgundy,#4A4063)}
+.fig-lista img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;margin-bottom:6px;background:#fff}
+.fig-tela{position:fixed;inset:0;z-index:9999;background:#2b2638;display:none;flex-direction:column}
+.fig-tela.on{display:flex}
+.fig-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;background:#F7F1FA}
+.fig-barra button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;background:var(--lilas,#E8D5F5);color:var(--burgundy,#4A4063)}
+.fig-barra .fig-usar{background:var(--menta,#CDEFE0)}
+.fig-relogio{font:700 26px/1 'Playfair Display',serif;color:var(--burgundy,#4A4063);min-width:4.2ch;font-variant-numeric:tabular-nums}
+.fig-tela img{flex:1;min-height:0;width:100%;object-fit:contain;background:#fff}
+.fig-msg{font-size:13px;color:var(--texto-suave,#6E6884)}
+</style>
+<script>
+(function(){
+  const FIGS=[['imagem/fluencia_circo.svg','🎪 Circo'],['imagem/fluencia_aniversario.svg','🎂 Festa de aniversário']];
+  const dica=document.querySelector('.ft-dica'); if(!dica) return;
+  const pn=document.createElement('section'); pn.className='fig-painel no-print';
+  pn.innerHTML='<h2>🖼️ Figuras para descrição</h2><p>Toque na figura para abrir em tela cheia. Peça ao paciente: "Me conta tudo o que está acontecendo aqui." Grave a fala, ligue o cronômetro e, no fim, toque em "Usar tempo na ficha".</p><div class="fig-lista">'+FIGS.map((f,i)=>'<button type="button" data-fig="'+i+'"><img src="'+f[0]+'" alt="'+f[1]+'">'+f[1]+'</button>').join('')+'</div>';
+  dica.after(pn);
+  const tela=document.createElement('div'); tela.className='fig-tela'; tela.setAttribute('role','dialog'); tela.setAttribute('aria-label','Figura em tela cheia');
+  tela.innerHTML='<div class="fig-barra"><button type="button" data-a="fechar" aria-label="Fechar">✕</button><span class="fig-relogio">0:00</span><button type="button" data-a="go">▶️ Iniciar</button><button type="button" data-a="zerar">↺ Zerar</button><button type="button" data-a="outra">🔄 Outra figura</button><button type="button" class="fig-usar" data-a="usar">✅ Usar tempo na ficha</button><span class="fig-msg"></span></div><img alt="">';
+  document.body.appendChild(tela);
+  const img=tela.querySelector('img'),rel=tela.querySelector('.fig-relogio'),bGo=tela.querySelector('[data-a=go]'),msg=tela.querySelector('.fig-msg');
+  let atual=0,seg=0,t0=0,acum=0,timer=null;
+  const mostra=()=>{const s=Math.floor(seg);rel.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  const parar=()=>{if(timer){clearInterval(timer);timer=null;acum=seg;bGo.textContent='▶️ Continuar'}};
+  function abrir(i){atual=i;img.src=FIGS[i][0];img.alt=FIGS[i][1];msg.textContent='';tela.classList.add('on');document.body.style.overflow='hidden'}
+  function fechar(){parar();tela.classList.remove('on');document.body.style.overflow=''}
+  pn.addEventListener('click',e=>{const b=e.target.closest('[data-fig]');if(b)abrir(+b.dataset.fig)});
+  tela.addEventListener('click',e=>{const a=(e.target.closest('[data-a]')||{}).dataset;if(!a)return;
+    if(a.a==='fechar')fechar();
+    else if(a.a==='go'){if(timer)parar();else{t0=Date.now();timer=setInterval(()=>{seg=acum+(Date.now()-t0)/1000;mostra()},250);bGo.textContent='⏸️ Pausar'}}
+    else if(a.a==='zerar'){parar();seg=acum=0;mostra();bGo.textContent='▶️ Iniciar'}
+    else if(a.a==='outra')abrir((atual+1)%FIGS.length);
+    else if(a.a==='usar'){parar();const s=Math.round(seg);if(!s){msg.textContent='Ligue o cronômetro primeiro.';return}
+      const inp=document.querySelector('.ft-in[data-id="tempo"]');if(inp){inp.value=String(s);inp.dispatchEvent(new Event('input',{bubbles:true}))}
+      const chip=document.querySelector('.ft-chip[data-id="amostras"][data-v="Descrição de figura"]');if(chip&&!chip.classList.contains('on'))chip.click();
+      fechar();if(inp)inp.scrollIntoView({behavior:'smooth',block:'center'})}
+  });
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&tela.classList.contains('on'))fechar()});
+})();
+</script>
 </body>
 </html>
