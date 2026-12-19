@@ -109,7 +109,7 @@ window.FonoJogos = (function () {
           <div class="fj-cat-cab"><span class="fj-cat-ic">${icone(c)}</span><div><h2>${esc(titulo(c))}</h2><p>${esc(c.desc)}</p></div><span class="fj-cat-n">${jogos.length} jogo${jogos.length > 1 ? 's' : ''}</span></div>
           <div class="fj-grade">${jogos.map((j, k) => {
             const m = j[2].match(/^(.*?)\s*\((.*)\)\s*$/);
-            return `<a class="fj-jogo" href="${j[0]}" style="--d:${(k % 6) * .35}s"><span class="fj-ic">${j[1]}</span><span class="fj-nome">${esc(m ? m[1] : j[2])}</span>${m ? `<span class="fj-sub">${esc(m[2])}</span>` : ''}<span class="fj-play">▶</span></a>`;
+            return `<a class="fj-jogo${m ? '' : ' so-nome'}" href="${j[0]}" style="--d:${(k % 6) * .35}s"><span class="fj-ic">${j[1]}</span><span class="fj-nome">${esc(m ? m[1] : j[2])}</span>${m ? `<span class="fj-sub">${esc(m[2])}</span>` : ''}<span class="fj-play">▶</span></a>`;
           }).join('')}</div>
         </section>`;
       }).join('') || '<p class="fj-vazio">Nenhum jogo encontrado. 🙈</p>';
