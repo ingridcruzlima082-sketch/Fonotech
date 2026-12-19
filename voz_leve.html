@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Voz Leve (Relaxamento e fala suave) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <style>
+        .etapas { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 0 0 14px; }
+        .etapas button { font: inherit; font-weight: 700; font-size: 15px; border: 2px solid #E2D6EC; background: #fff; color: #4A4063; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+        .etapas button.on { background: #DCC6F0; border-color: #9F82C6; }
+        .etapas button small { font-weight: 400; opacity: .8; }
+        .bloco { display: none; max-width: 760px; margin: 0 auto; text-align: left; }
+        .bloco.on { display: block; }
+        .intro { background: #fff; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); margin-bottom: 12px; font-size: 15.5px; line-height: 1.5; }
+        .intro b { color: #7B5EA7; }
+        .ex { background: #fff; border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(74,64,99,.08); margin-bottom: 12px; border-left: 0; }
+        .ex.feito { background: #F1FAF5; }
+        .ex-top { display: flex; gap: 12px; align-items: flex-start; }
+        .ex-ico { flex: none; width: 54px; height: 54px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+        .ex h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 20px; margin: 2px 0 4px; text-transform: none; letter-spacing: 0; color: #4A4063; }
+        .ex .dose { display: inline-block; font-size: 13px; font-weight: 700; background: #F3ECF8; color: #7B5EA7; border-radius: 999px; padding: 3px 10px; margin-bottom: 6px; }
+        .ex ol { margin: 6px 0 6px 18px; padding: 0; font-size: 15.5px; line-height: 1.5; }
+        .ex .pq { font-size: 14px; color: #6E6884; margin: 4px 0 0; }
+        .ex .cuidado { font-size: 14px; background: #FDF1C3; border-radius: 12px; padding: 6px 10px; margin-top: 6px; }
+        .ex-ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+        .relogio { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 24px; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+        .relogio.fim { color: #2F7D4F; }
+        .cont { font-weight: 700; font-size: 15px; padding: 0 4px; }
+        .aval { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .aval .btn { margin: 0; padding: 8px 12px; font-size: 14px; }
+        .aval .btn.on { outline: 3px solid #9F82C6; }
+        .frases { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 8px 0; }
+        .frase { font: inherit; font-size: 17px; text-align: left; background: #F7F1FA; border: 2px solid transparent; border-radius: 14px; padding: 10px 12px; cursor: pointer; color: #4A4063; line-height: 1.35; }
+        .frase.on { border-color: #6CC79A; background: #E9F8F0; }
+        .frase .h { color: #9F82C6; font-weight: 700; }
+        .texto-leitura { font-size: 19px; line-height: 1.8; background: #F7F1FA; border-radius: 14px; padding: 12px 14px; margin: 8px 0; }
+        .texto-leitura .p { color: #9F82C6; font-weight: 700; padding: 0 4px; }
+        .escala { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 4px; margin: 6px 0 2px; }
+        .escala button { font: inherit; font-weight: 700; font-size: 14px; padding: 8px 0; border-radius: 10px; border: 1.5px solid #E2D6EC; background: #fff; color: #4A4063; cursor: pointer; }
+        .escala button.on { background: #7B5EA7; color: #fff; border-color: #7B5EA7; }
+        .escala-leg { display: flex; justify-content: space-between; font-size: 12.5px; color: #6E6884; }
+        textarea.obs { width: 100%; min-height: 80px; font: inherit; font-size: 15px; border: 1.5px solid #E2D6EC; border-radius: 12px; padding: 10px; color: #4A4063; }
+        .tela-cheia { position: fixed; inset: 0; z-index: 50; background: #F7F1FA; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        .tela-cheia.on { display: flex; }
+        .tela-cheia .grande { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(30px, 7vw, 56px); line-height: 1.25; max-width: 900px; }
+        .tela-cheia .dica { font-size: 18px; color: #6E6884; margin-top: 16px; }
+        .tela-cheia .acoes { display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap; justify-content: center; }
+        @media print { .topo, .etapas, .ex-ctl, .aval, #salvarBox, .paciente { display: none !important; } .bloco { display: block !important; } }
+    </style>
+    <!-- FonoTech app (PWA): instalável e funciona sem internet -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="topo"><a href="jogos.html">⬅️ Jogos</a><a href="index.html">🏠 Início</a></div>
+    <h1>🍃 Voz Leve</h1>
+    <p class="sub">Relaxamento da musculatura, relaxamento laríngeo e fala mais suave · sessão de cerca de 30 minutos</p>
+    <input type="text" id="pacienteJogo" class="paciente" placeholder="Escolha ou digite o paciente">
+
+    <div class="etapas" id="etapas">
+        <button type="button" data-b="0">1 · Antes</button>
+        <button type="button" data-b="1">2 · Corpo e pescoço <small>8 min</small></button>
+        <button type="button" data-b="2">3 · Pregas vocais <small>8 min</small></button>
+        <button type="button" data-b="3">4 · Fala suave <small>12 min</small></button>
+        <button type="button" data-b="4">5 · Fechamento</button>
+    </div>
+
+    <!-- 0 · ANTES -->
+    <section class="bloco" data-b="0">
+        <div class="intro">
+            <b>Objetivos da sessão:</b> reduzir a tensão da musculatura cervical, da cintura escapular e da mandíbula; favorecer o relaxamento laríngeo e uma vibração mais leve das pregas vocais; e levar a voz suave, sem esforço, para a fala do dia a dia em sala de aula.
+        </div>
+        <div class="ex">
+            <h3>Como está a sua voz agora?</h3>
+            <p class="pq" style="margin-top:0">Peça à paciente que dê uma nota para o cansaço ou esforço ao falar, de 0 (nenhum) a 10 (o máximo).</p>
+            <div class="escala" id="escAntes"></div>
+            <div class="escala-leg"><span>0 · sem esforço</span><span>10 · muito esforço</span></div>
+            <h3 style="margin-top:14px">Onde sente tensão?</h3>
+            <div class="aval" id="tensoes"></div>
+        </div>
+        <div class="ex">
+            <h3>Amostra inicial</h3>
+            <p class="pq" style="margin-top:0">Grave a paciente dizendo "Bom dia, turma! Hoje nós vamos aprender uma coisa nova." Guarde para comparar com a gravação do fim.</p>
+        </div>
+        <div style="text-align:center"><button class="btn-grande" type="button" data-ir="1">Começar o relaxamento ➜</button></div>
+    </section>
+
+    <!-- 1 · CORPO -->
+    <section class="bloco" data-b="1">
+        <div class="intro">Paciente sentada, pés apoiados no chão, coluna ereta sem rigidez. Movimentos lentos, sempre sem dor. <b>Comece cada exercício expirando.</b></div>
+        <div id="lista1"></div>
+        <div style="text-align:center"><button class="btn-grande" type="button" data-ir="2">Pregas vocais ➜</button></div>
+    </section>
+
+    <!-- 2 · PREGAS VOCAIS -->
+    <section class="bloco" data-b="2">
+        <div class="intro">Agora o foco é a laringe: <b>pouca força, pouco volume, sensação de voz "na frente", no rosto</b>, e não na garganta.</div>
+        <div id="lista2"></div>
+        <div style="text-align:center"><button class="btn-grande" type="button" data-ir="3">Fala suave ➜</button></div>
+    </section>
+
+    <!-- 3 · FALA SUAVE -->
+    <section class="bloco" data-b="3">
+        <div class="intro">Levar a voz leve para a fala: <b>início suave</b> (sem "golpe" na garganta), <b>volume confortável</b> e <b>pausas para respirar</b>. Toque numa frase para abrir em tela grande.</div>
+        <div id="lista3"></div>
+        <div style="text-align:center"><button class="btn-grande" type="button" data-ir="4">Fechamento ➜</button></div>
+    </section>
+
+    <!-- 4 · FECHAMENTO -->
+    <section class="bloco" data-b="4">
+        <div class="ex">
+            <h3>E agora, como está a voz?</h3>
+            <p class="pq" style="margin-top:0">Mesma pergunta do início: esforço ao falar, de 0 a 10.</p>
+            <div class="escala" id="escDepois"></div>
+            <div class="escala-leg"><span>0 · sem esforço</span><span>10 · muito esforço</span></div>
+            <p class="pq" id="compara" style="font-weight:700;color:#4A4063"></p>
+        </div>
+        <div class="ex">
+            <h3>Amostra final</h3>
+            <p class="pq" style="margin-top:0">Grave de novo a mesma frase do início e ouçam juntas as duas gravações: o que mudou na voz e no corpo?</p>
+        </div>
+        <div class="ex">
+            <h3>Para a sala de aula</h3>
+            <ol>
+                <li>Antes da primeira aula: 2 minutos de vibração de lábios ou do canudo.</li>
+                <li>Use um sinal (palmas, sino, luz) para pedir silêncio, em vez de levantar a voz.</li>
+                <li>Espere a turma silenciar antes de falar; chegue perto de quem está longe.</li>
+                <li>Faça pausas para respirar e beba água ao longo das aulas.</li>
+                <li>Nos intervalos, 1 minuto de bocejo-suspiro e "hum" mastigado.</li>
+            </ol>
+        </div>
+        <div class="ex">
+            <h3>Observações da sessão</h3>
+            <textarea class="obs" id="obs" placeholder="Ex.: ataque vocal mais suave nas frases com vogal; ainda eleva os ombros na inspiração…"></textarea>
+        </div>
+        <div id="salvarBox"></div>
+    </section>
+</div>
+
+<div class="tela-cheia" id="tela" role="dialog" aria-label="Frase em tela grande">
+    <div class="grande" id="telaTxt"></div>
+    <div class="dica" id="telaDica"></div>
+    <div class="acoes">
+        <button class="btn b-ok" type="button" id="telaOk">✅ Saiu suave</button>
+        <button class="btn" type="button" id="telaProx">➜ Próxima</button>
+        <button class="btn" type="button" id="telaFechar">✕ Fechar</button>
+    </div>
+</div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const JOGO = 'Voz Leve (relaxamento e fala suave)';
+
+  // ---------- exercícios ----------
+  // [id, ícone, cor, título, dose, passos[], por que, segundos do cronômetro, repetições, cuidado]
+  const B1 = [
+    ['resp', '🌬️', '#CFE0F7', 'Respiração baixa', '6 respirações',
+      ['Uma mão na barriga e outra no peito.', 'Inspire pelo nariz em 4 tempos, sentindo a barriga crescer e o peito parado.', 'Solte o ar em "fffff" bem leve, em 6 tempos, sem empurrar.'],
+      'Uma respiração mais baixa tira o esforço do pescoço e dos ombros e dá apoio para a voz.', 60, 6],
+    ['ombros', '🤷‍♀️', '#DCEBC9', 'Ombros soltos', '5 de cada',
+      ['Suba os dois ombros em direção às orelhas, segure 3 segundos e solte de uma vez, expirando.', 'Depois, gire os ombros para trás, em círculos lentos e grandes.'],
+      'Solta a cintura escapular, que costuma ficar presa em quem fala muito em pé.', 0, 10],
+    ['pescoco', '🙆‍♀️', '#FDF1C3', 'Pescoço longo', '10 segundos de cada lado',
+      ['Incline a cabeça levando a orelha em direção ao ombro, sem subir o ombro. Segure respirando.', 'Volte ao centro e repita do outro lado.', 'Termine com "sim" e "não" bem lentos, como se a cabeça flutuasse.'],
+      'Alonga a musculatura cervical lateral e reduz a tensão em volta da laringe.', 10, 4,
+      'Sem dor e sem forçar a amplitude. Evite girar a cabeça em círculo completo.'],
+    ['mandibula', '😮‍💨', '#F8D7E3', 'Mandíbula solta', '30 segundos de massagem',
+      ['Com as pontas dos dedos, faça círculos lentos nas bochechas, na altura dos dentes de trás.', 'Deixe a boca entreaberta e a mandíbula "pesada".', 'Termine soltando um "blá-blá-blá" bem mole, sem mexer a cabeça.'],
+      'A tensão da mandíbula passa para a língua e para a laringe; soltá-la deixa a voz mais livre.', 30, 0],
+    ['laringe', '🤲', '#FBD3C1', 'Massagem em volta da laringe', '1 a 2 minutos · conduzida pela fono',
+      ['Com o polegar e o indicador, faça pequenos círculos leves dos lados da cartilagem da laringe, de cima para baixo.', 'Peça à paciente para soltar um "hum" baixinho enquanto isso.', 'Observe se a laringe "desce" e se a voz fica mais leve.'],
+      'Reduz a tensão da musculatura extrínseca da laringe, comum na hiperfunção vocal.', 90, 0,
+      'Toque leve. Pare se houver dor, desconforto ou tontura.']
+  ];
+  const B2 = [
+    ['bocejo', '🥱', '#CFE0F7', 'Bocejo-suspiro', '5 vezes',
+      ['Comece um bocejo com os lábios quase fechados, sentindo o fundo da garganta abrir.', 'Solte o ar num suspiro "haaaa", do agudo para o grave, bem leve.'],
+      'Abaixa a laringe e amplia a faringe: é a posição de voz relaxada.', 0, 5],
+    ['labios', '💨', '#DCEBC9', 'Vibração de lábios', '10 vezes de 5 segundos',
+      ['Lábios soltos, vibrando: "brrrrr", num tom confortável.', 'Depois faça a vibração subindo e descendo, como uma sirene suave.', 'Se for difícil, apoie os dedos nas bochechas.'],
+      'Exercício de trato vocal semiocluído: as pregas vocais vibram com menos impacto e menos esforço.', 5, 10],
+    ['canudo', '🥤', '#FDF1C3', 'Canudo na água', '3 séries de 1 minuto',
+      ['Copo com uns 3 a 5 cm de água e um canudo comum.', 'Faça "uuuu" no canudo, formando bolhas contínuas e tranquilas.', 'Depois, suba e desça o tom suavemente, sem parar as bolhas.'],
+      'A resistência da água equilibra a pressão do ar e deixa a vibração das pregas vocais mais leve e regular.', 60, 3,
+      'Bolhas calmas, não borbulhão: se o pescoço tensionar, diminua a força.'],
+    ['mastiga', '😋', '#F8D7E3', '"Hum" mastigado', '10 vezes',
+      ['Faça o movimento de mastigar, com os lábios fechados, soltando "hummm".', 'Sinta a vibração nos lábios e no nariz, não na garganta.', 'Aos poucos, abra para "hum-mã", "hum-mé", "hum-mi".'],
+      'Une a mastigação, que é um movimento relaxado, à voz, e leva a ressonância para a frente.', 0, 10]
+  ];
+  const VOG = ['h·água', 'h·amigo', 'h·escola', 'h·ontem', 'h·uva', 'h·aula', 'h·atenção', 'h·ideia', 'h·hoje', 'h·oito'];
+  const FRASES = ['Bom dia, turma!', 'Abram o caderno na página dez.', 'Agora é a hora do lanche.', 'Quem quer ler primeiro?', 'Olhem aqui no quadro, por favor.', 'Vamos guardar o material.', 'Muito bem, você acertou!', 'Amanhã tem atividade de matemática.', 'Formem duplas para o trabalho.', 'Lembrem de trazer o livro.'];
+  const TEXTO = 'Hoje nós vamos conhecer os animais do mar <span class="p">/</span> Alguns são enormes, como a baleia <span class="p">/</span> e outros são tão pequenos <span class="p">/</span> que só conseguimos ver com uma lupa <span class="p">/</span> Prestem atenção nas figuras <span class="p">/</span> e depois cada um vai escolher o seu preferido.';
+
+  const st = { feito: {}, cont: {}, aval: {}, antes: null, depois: null, tensoes: [], vog: {}, frases: {}, texto: 0 };
+
+  function card(e) {
+    const [id, ico, cor, tit, dose, passos, pq, seg, reps, cuidado] = e;
+    return `<div class="ex" id="ex-${id}">
+      <div class="ex-top"><div class="ex-ico" style="background:${cor}" aria-hidden="true">${ico}</div>
+      <div><h3>${esc(tit)}</h3><span class="dose">${esc(dose)}</span></div></div>
+      <ol>${passos.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+      <p class="pq">💡 ${esc(pq)}</p>
+      ${cuidado ? `<div class="cuidado">⚠️ ${esc(cuidado)}</div>` : ''}
+      <div class="ex-ctl">
+        ${seg ? `<span class="relogio" data-rel="${id}">${fmt(seg)}</span><button class="btn" type="button" data-t="${id}" data-s="${seg}">▶️ Cronômetro</button>` : ''}
+        ${reps ? `<button class="btn" type="button" data-mais="${id}">+1</button><span class="cont" data-cont="${id}">0/${reps}</span>` : ''}
+      </div>
+      <div class="aval">${[['ok', '✅ Fez bem', 'b-ok'], ['ajuda', '🤝 Com ajuda', 'b-meio'], ['dif', '😣 Difícil', 'b-err']].map(([v, t, c]) => `<button class="btn ${c}" type="button" data-av="${id}" data-v="${v}">${t}</button>`).join('')}</div>
+    </div>`;
+  }
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  $('lista1').innerHTML = B1.map(card).join('');
+  $('lista2').innerHTML = B2.map(card).join('');
+
+  // ---------- bloco 3 ----------
+  $('lista3').innerHTML = `
+    <div class="ex"><div class="ex-top"><div class="ex-ico" style="background:#CFE0F7">🌸</div><div><h3>Início suave</h3><span class="dose">cada palavra 2 vezes</span></div></div>
+      <ol><li>Primeiro um "h" de ar, quase um suspiro, e a vogal entra por cima dele: "hhh-água".</li><li>Depois diga a palavra sem o "h", mantendo a mesma leveza.</li></ol>
+      <p class="pq">💡 Palavras que começam com vogal são onde mais aparece o "golpe de glote". O ar antes da voz evita esse impacto.</p>
+      <div class="frases" id="vogais"></div></div>
+    <div class="ex"><div class="ex-top"><div class="ex-ico" style="background:#DCEBC9">🏫</div><div><h3>Frases da sala de aula</h3><span class="dose">"hum" antes de cada frase</span></div></div>
+      <ol><li>Faça um "hummm" curto para achar a voz na frente.</li><li>Diga a frase em volume de conversa, com início suave e o final sem apertar.</li><li>Depois, a mesma frase como se falasse para a turma: mais projeção, sem mais força no pescoço.</li></ol>
+      <div class="frases" id="frasesSala"></div></div>
+    <div class="ex"><div class="ex-top"><div class="ex-ico" style="background:#FDF1C3">📖</div><div><h3>Leitura com pausas</h3><span class="dose">2 leituras</span></div></div>
+      <ol><li>Em cada <b>/</b>, pare e respire pelo nariz, sem pressa.</li><li>Na segunda leitura, leia como se estivesse contando para a turma.</li></ol>
+      <div class="texto-leitura">${TEXTO}</div>
+      <div class="ex-ctl"><button class="btn" type="button" id="leituraMais">+1 leitura</button><span class="cont" id="leituraCont">0/2</span></div>
+      <div class="aval">${[['ok', '✅ Pausas e voz leve', 'b-ok'], ['ajuda', '🤝 Com ajuda', 'b-meio'], ['dif', '😣 Corre e aperta', 'b-err']].map(([v, t, c]) => `<button class="btn ${c}" type="button" data-av="leitura" data-v="${v}">${t}</button>`).join('')}</div></div>
+    <div class="ex"><div class="ex-top"><div class="ex-ico" style="background:#F8D7E3">🗣️</div><div><h3>Conversa livre</h3><span class="dose">3 minutos</span></div></div>
+      <ol><li>Peça para ela contar como foi o último dia de aula.</li><li>Quando a voz apertar, faça um sinal combinado (mão no peito) para ela respirar e recomeçar suave.</li></ol>
+      <div class="ex-ctl"><span class="relogio" data-rel="conversa">3:00</span><button class="btn" type="button" data-t="conversa" data-s="180">▶️ Cronômetro</button></div>
+      <div class="aval">${[['ok', '✅ Manteve a voz leve', 'b-ok'], ['ajuda', '🤝 Com lembretes', 'b-meio'], ['dif', '😣 Voltou a apertar', 'b-err']].map(([v, t, c]) => `<button class="btn ${c}" type="button" data-av="conversa" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const pintaVog = () => $('vogais').innerHTML = VOG.map((w, i) => `<button class="frase${st.vog[i] ? ' on' : ''}" type="button" data-vog="${i}"><span class="h">hhh</span>-${esc(w.split('·')[1])}</button>`).join('');
+  const pintaFr = () => $('frasesSala').innerHTML = FRASES.map((f, i) => `<button class="frase${st.frases[i] ? ' on' : ''}" type="button" data-fr="${i}"><span class="h">hum…</span> ${esc(f)}</button>`).join('');
+  pintaVog(); pintaFr();
+
+  // ---------- escalas ----------
+  function escala(el, chave) {
+    $(el).innerHTML = Array.from({ length: 11 }, (_, i) => `<button type="button" class="${st[chave] === i ? 'on' : ''}" data-esc="${chave}" data-n="${i}">${i}</button>`).join('');
+  }
+  const TENS = ['Pescoço', 'Ombros', 'Mandíbula', 'Garganta', 'Língua', 'Peito'];
+  const pintaTens = () => $('tensoes').innerHTML = TENS.map(t => `<button class="btn${st.tensoes.includes(t) ? ' on' : ''}" type="button" data-tens="${t}">${t}</button>`).join('');
+  function pintaEscalas() {
+    escala('escAntes', 'antes'); escala('escDepois', 'depois'); pintaTens();
+    $('compara').textContent = st.antes != null && st.depois != null ? `Antes: ${st.antes} · Depois: ${st.depois}` + (st.depois < st.antes ? ` · diminuiu ${st.antes - st.depois} ponto(s)` : st.depois > st.antes ? ' · aumentou' : ' · igual') : '';
+  }
+  pintaEscalas();
+
+  // ---------- etapas ----------
+  function ir(b) {
+    document.querySelectorAll('.bloco').forEach(s => s.classList.toggle('on', s.dataset.b == b));
+    document.querySelectorAll('#etapas button').forEach(x => x.classList.toggle('on', x.dataset.b == b));
+    scrollTo({ top: 0, behavior: 'smooth' });
+    if (b == 1 && !FonoHist._s) FonoHist.iniciar(JOGO, $('pacienteJogo').value);
+  }
+  ir(0);
+
+  // ---------- cronômetros ----------
+  const timers = {};
+  function cronometro(id, seg, btn) {
+    const rel = document.querySelector(`[data-rel="${id}"]`);
+    if (timers[id]) { clearInterval(timers[id]); delete timers[id]; btn.textContent = '▶️ Cronômetro'; return; }
+    let r = seg; rel.classList.remove('fim'); rel.textContent = fmt(r); btn.textContent = '⏸️ Pausar';
+    timers[id] = setInterval(() => {
+      r--; rel.textContent = fmt(Math.max(r, 0));
+      if (r <= 0) { clearInterval(timers[id]); delete timers[id]; rel.classList.add('fim'); rel.textContent = '✔'; btn.textContent = '↺ De novo'; try { navigator.vibrate && navigator.vibrate(200); } catch (e) { } }
+    }, 1000);
+  }
+
+  // ---------- tela cheia ----------
+  let telaLista = null, telaI = 0;
+  function abrirTela(lista, i) {
+    telaLista = lista; telaI = i;
+    const fr = lista === 'fr';
+    $('telaTxt').innerHTML = fr ? `<span style="color:#9F82C6">hum…</span> ${esc(FRASES[i])}` : `<span style="color:#9F82C6">hhh</span>-${esc(VOG[i].split('·')[1])}`;
+    $('telaDica').textContent = fr ? 'Início suave · volume de conversa · final sem apertar' : 'Ar primeiro, a voz entra por cima';
+    $('tela').classList.add('on');
+  }
+  $('telaFechar').onclick = () => $('tela').classList.remove('on');
+  $('telaProx').onclick = () => abrirTela(telaLista, (telaI + 1) % (telaLista === 'fr' ? FRASES.length : VOG.length));
+  $('telaOk').onclick = () => {
+    const alvo = telaLista === 'fr' ? st.frases : st.vog; alvo[telaI] = 1;
+    telaLista === 'fr' ? pintaFr() : pintaVog();
+    $('telaProx').onclick();
+  };
+
+  // ---------- cliques ----------
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('button'); if (!t) return;
+    const d = t.dataset;
+    if (d.b !== undefined && t.closest('#etapas')) ir(+d.b);
+    else if (d.ir !== undefined) ir(+d.ir);
+    else if (d.t) cronometro(d.t, +d.s, t);
+    else if (d.mais) {
+      const e = [...B1, ...B2].find(x => x[0] === d.mais); st.cont[d.mais] = (st.cont[d.mais] || 0) + 1;
+      document.querySelector(`[data-cont="${d.mais}"]`).textContent = `${st.cont[d.mais]}/${e[8]}`;
+      if (st.cont[d.mais] >= e[8]) $('ex-' + d.mais).classList.add('feito');
+    }
+    else if (d.av) {
+      st.aval[d.av] = d.v;
+      t.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+      const ex = $('ex-' + d.av); if (ex) ex.classList.add('feito');
+    }
+    else if (d.esc) { st[d.esc] = +d.n; pintaEscalas(); }
+    else if (d.tens) { st.tensoes = st.tensoes.includes(d.tens) ? st.tensoes.filter(x => x !== d.tens) : [...st.tensoes, d.tens]; pintaTens(); }
+    else if (d.vog !== undefined) abrirTela('vog', +d.vog);
+    else if (d.fr !== undefined) abrirTela('fr', +d.fr);
+    else if (t.id === 'leituraMais') { st.texto++; $('leituraCont').textContent = `${st.texto}/2`; }
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('tela').classList.remove('on'); });
+
+  // ---------- salvar ----------
+  const NOMES = Object.fromEntries([...B1, ...B2].map(e => [e[0], e[3]]).concat([['leitura', 'Leitura com pausas'], ['conversa', 'Conversa livre']]));
+  const ROT = { ok: 'fez bem', ajuda: 'com ajuda', dif: 'difícil' };
+  function texto() {
+    const partes = [];
+    if (st.antes != null || st.depois != null) partes.push(`Esforço vocal (0–10): antes ${st.antes ?? '—'}, depois ${st.depois ?? '—'}`);
+    if (st.tensoes.length) partes.push('Tensão referida: ' + st.tensoes.join(', '));
+    const av = Object.entries(st.aval).map(([k, v]) => `${NOMES[k]} (${ROT[v]})`);
+    if (av.length) partes.push('Exercícios: ' + av.join('; '));
+    const nv = Object.keys(st.vog).length, nf = Object.keys(st.frases).length;
+    if (nv || nf) partes.push(`Início suave: ${nv}/${VOG.length} palavras e ${nf}/${FRASES.length} frases com voz leve`);
+    const o = $('obs').value.trim(); if (o) partes.push('Obs.: ' + o);
+    return partes.join(' · ') || 'Sessão de relaxamento e fala suave realizada';
+  }
+  FonoHist.botaoSalvar('salvarBox', () => { if (!FonoHist._s) FonoHist.iniciar(JOGO, $('pacienteJogo').value); FonoHist._s.paciente = $('pacienteJogo').value; return texto(); });
+})();
+</script>
+</body>
+</html>
