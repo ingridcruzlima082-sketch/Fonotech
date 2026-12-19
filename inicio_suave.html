@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Início Suave (Fala suave) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <link rel="stylesheet" href="voz_jogo.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="voz_jogo.js"></script>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const D = FonoVozDesenho, M = FonoVoz, { sortear, esc } = FonoJogo;
+const n1 = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+const PALAVRAS = ['água · ovo · uva · amor · isso · olha · ela · ano · ilha · aula', 'eu · ontem · aqui · azul · igual · ouro · oito · avião · onda · ímã', 'abelha · elefante · índio · urso · ônibus · amigo · escola · alegria'];
+const FR = ['Eu amo a Ana. · Olha a água. · O ovo é amarelo.', 'Ainda é cedo. · Isso é ótimo. · Ela ouviu o avião.', 'Abra a janela. · Uma ave azul. · Eu era assim.'];
+const COR = { suave: '#3f9a6f', brusco: '#d0645f', aspirado: '#E0A800' };
+function inicios(frames) {
+  const tr = M.trechos(frames, 120).filter(x => x.dur >= .14), r = [];
+  tr.forEach(s => {
+    const jan = frames.filter(f => f.t >= s.ini - 160 && f.t <= s.ini + 320);
+    if (jan.length < 6) return;
+    const antes = frames.filter(f => f.t >= s.ini - 220 && f.t < s.ini - 40).map(f => f.dbc);
+    const base = antes.length ? Math.min(...antes) : Math.min(...jan.map(f => f.dbc));
+    const amp = d => Math.pow(10, d / 20), aB = amp(base), aP = Math.max(...jan.map(f => amp(f.dbc)));
+    if (aP <= aB * 2) return;
+    const t10 = jan.find(f => amp(f.dbc) >= aB + .1 * (aP - aB)), t90 = jan.find(f => amp(f.dbc) >= aB + .9 * (aP - aB));
+    if (!t10 || !t90) return;
+    const subida = Math.max(0, t90.t - t10.t);
+    const clIni = M.media(s.fr.slice(0, 4).map(f => f.clar)), clMeio = M.media(s.fr.slice(4, 14).map(f => f.clar)) || clIni;
+    const tipo = subida <= 35 ? 'brusco' : (subida > 230 || (clIni < .62 && clMeio > .8)) ? 'aspirado' : 'suave';
+    r.push({ t: s.ini, subida, tipo });
+  });
+  return r;
+}
+let total = 6000;
+FonoVozJogo({
+  jogo: 'Início Suave (Fala suave)', prefixo: 'Fala suave (início da voz)', emoji: '🌸', titulo: 'Início Suave', chave: 'fonotech_iniciosuave_pref',
+  sub: 'Fala suave: começar a voz sem "golpe", nem ar demais',
+  como: '<b>Como funciona:</b> em palavras que começam com vogal, a voz pode começar com um "golpe" na garganta (<b style="color:#d0645f">início brusco</b>), com muito ar antes (<b style="color:#b8951f">aspirado</b>) ou de forma equilibrada (<b style="color:#3f9a6f">suave</b>). Fale cada palavra com uma pausa curta entre elas. O aparelho marca cada começo de palavra com uma bolinha colorida.',
+  visual: '<canvas id="vzCanvas" style="height:130px"></canvas>',
+  tarefas: [
+    { id: 'p1', ic: '🌸', nome: 'Palavras 1', instr: 'Fale cada palavra com uma pausa curta entre elas, começando a voz macia, como se a palavra "deslizasse".', alvo: PALAVRAS[0], maxS: 30, modo: 'fala', silencioFim: 2200 },
+    { id: 'p2', ic: '🌸', nome: 'Palavras 2', instr: 'Mesma coisa: pausa curta entre as palavras e começo macio.', alvo: PALAVRAS[1], maxS: 30, modo: 'fala', silencioFim: 2200 },
+    { id: 'p3', ic: '🌸', nome: 'Palavras 3', instr: 'Palavras um pouco maiores. Comece cada uma com suavidade.', alvo: PALAVRAS[2], maxS: 30, modo: 'fala', silencioFim: 2200 },
+    { id: 'h', ic: '🍃', nome: 'Com "h" de apoio', instr: 'Se o início estiver brusco, comece com um leve sopro antes da vogal (h) e vá tirando o sopro aos poucos.', alvo: '(h)água · (h)ovo · (h)amor · água · ovo · amor', maxS: 25, modo: 'fala', silencioFim: 2200 },
+    { id: 'f1', ic: '💬', nome: 'Frases curtas', instr: 'Leia as frases ligando as palavras, com começos suaves nas vogais.', alvo: () => sortear(FR), maxS: 25, modo: 'fala', silencioFim: 2200 }
+  ],
+  quadro(g, frames, fr) {
+    total = Math.max(6000, fr.t + 600);
+    D.limpar(g); D.grade(g, 3);
+    const base = Math.min(...frames.map(f => f.dbc)), X = t => t / total * g.W, Y = d => g.H - 8 - Math.max(0, Math.min(1, (d - base) / 50)) * (g.H - 20);
+    g.strokeStyle = '#9F82C6'; g.lineWidth = 2.5; g.beginPath();
+    frames.forEach((f, i) => { i ? g.lineTo(X(f.t), Y(f.dbc)) : g.moveTo(X(f.t), Y(f.dbc)); }); g.stroke();
+  },
+  medir(frames, t, est, cfg, g) {
+    const ini = inicios(frames); if (!ini.length) return null;
+    ini.forEach(o => { const x = o.t / total * g.W; g.fillStyle = COR[o.tipo]; g.beginPath(); g.arc(x, 12, 8, 0, 7); g.fill(); });
+    const c = k => ini.filter(o => o.tipo === k).length;
+    const nota = 100 * (c('suave') + .5 * c('aspirado')) / ini.length;
+    return { nota, destaque: `${c('suave')} de ${ini.length} começos suaves`, curto: `${c('suave')}/${ini.length} suaves, ${c('brusco')} bruscos, ${c('aspirado')} aspirados`,
+      linhas: [['🟢 Suaves', c('suave')], ['🔴 Bruscos', c('brusco')], ['🟡 Aspirados', c('aspirado')], ['Subida média da voz', Math.round(M.med(ini.map(o => o.subida))) + ' ms']],
+      dica: c('brusco') >= c('suave') && c('brusco') ? 'Muitos começos bruscos: use o "h" de apoio, boceje levemente antes e pense em "começar a voz no meio do ar que sai".' : c('aspirado') >= c('suave') && c('aspirado') ? 'Começos com ar demais: diminua o sopro antes da vogal e comece a voz junto com o ar.' : c('brusco') ? 'Bom! Ainda houve ' + c('brusco') + ' começo(s) brusco(s): nesses, pense em um leve "h" antes da vogal.' : 'Começos bem equilibrados!' };
+  }
+});
+</script>
+</body>
+</html>

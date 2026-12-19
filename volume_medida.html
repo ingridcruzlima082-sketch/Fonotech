@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Volume na Medida (Falar mais baixo) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <link rel="stylesheet" href="voz_jogo.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="voz_jogo.js"></script>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const D = FonoVozDesenho, M = FonoVoz, { sortear, esc } = FonoJogo;
+const n1 = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+const FRASES = ['O dia amanheceu bonito e ensolarado.', 'Minha avó mora numa casa amarela.', 'Vamos marcar o almoço para amanhã.', 'A reunião começa às nove horas.', 'Eu gosto de ouvir música no carro.', 'O mar estava calmo naquela manhã.', 'Maria comprou uma bolsa nova na loja.', 'Hoje à noite vamos ver um filme.', 'O ônibus chegou um pouco atrasado.', 'Lembre de levar o guarda-chuva.'];
+const TEXTOS = ['Hoje acordei cedo, tomei um café e fui caminhar no parque. O dia estava fresco e havia muita gente passeando com os cachorros.', 'No fim de semana, gosto de cozinhar para a família. Faço um almoço simples, com arroz, feijão e uma salada bem colorida.', 'Para cuidar da voz, é importante beber água ao longo do dia, fazer pausas e evitar falar alto em lugares barulhentos.'];
+const ZONAS = { habitual: [-3, 3, 'na sua voz habitual'], menos5: [-8, -2, 'um pouco mais baixo'], menos10: [-13, -7, 'bem mais baixo'] };
+const MIN = -26, MAX = 12;
+const pos = d => Math.max(0, Math.min(100, (d - MIN) / (MAX - MIN) * 100));
+function nivel(frames, i) { const t = frames[i].t, v = []; for (let k = i; k >= 0 && t - frames[k].t < 300; k--) if (frames[k].voz) v.push(frames[k].db); return v.length ? M.media(v) : null; }
+function zona(cfg, est) { const z = ZONAS[cfg.zona] || ZONAS.menos5; return [est.ref + z[0], est.ref + z[1], z[2]]; }
+let ultimo = 0;
+const J = FonoVozJogo({
+  jogo: 'Volume na Medida (Falar mais baixo)', prefixo: 'Intensidade (falar mais baixo)', emoji: '🔉', titulo: 'Volume na Medida', chave: 'fonotech_volume_pref', padrao: { zona: 'menos5' },
+  sub: 'Fala mais baixa e controlada, sem esforço',
+  como: '<b>Como funciona:</b> primeiro, grave uma frase com a sua <b>voz habitual</b>: ela vira a referência. Depois, fale mantendo o ponteiro dentro da <b>faixa verde</b> (a meta escolhida). O aparelho compara com a sua própria voz habitual, então mantenha sempre a mesma distância.',
+  opcoes(el, cfg, opcoes) { el.innerHTML = '<h3>Meta de volume</h3><div class="linha" id="opZona"></div>'; opcoes('opZona', cfg, 'zona', [['habitual', '🎯 Na medida (voz habitual, sem picos)'], ['menos5', '🔉 Um pouco mais baixo'], ['menos10', '🔈 Bem mais baixo']]); },
+  visual: '<div class="vz-medidor" id="med"><div class="zona" id="zona"></div><div class="agulha" id="agulha" style="left:0"></div><span class="rot e" style="left:2%">mais baixo</span><span class="rot" id="rotRef">habitual</span><span class="rot d" style="left:98%">mais alto</span></div><canvas id="vzCanvas" style="height:70px"></canvas>',
+  tarefas: [
+    { id: 'cal', ic: '🎯', nome: '1. Voz habitual (referência)', instr: 'Leia com a sua voz de conversa de sempre, sem tentar mudar nada.', alvo: 'Bom dia! Hoje o tempo está agradável e eu vou trabalhar com calma.', maxS: 15, modo: 'fala' },
+    { id: 'fr', ic: '💬', nome: 'Frase', requer: 'cal', instr: 'Leia a frase mantendo o ponteiro na faixa verde. (Toque de novo para trocar a frase.)', alvo: () => sortear(FRASES), maxS: 15, modo: 'fala' },
+    { id: 'cont', ic: '🔢', nome: 'Contagem de 1 a 20', requer: 'cal', instr: 'Conte de 1 a 20 dentro da faixa, sem subir o volume no fim.', alvo: 'um, dois, três… até vinte', maxS: 25, modo: 'fala' },
+    { id: 'texto', ic: '📖', nome: 'Leitura de um texto', requer: 'cal', instr: 'Leia o texto com calma, fazendo pausas nas vírgulas e nos pontos, sempre na faixa verde.', alvo: () => sortear(TEXTOS), maxS: 45, modo: 'fala', silencioFim: 2600 },
+    { id: 'conversa', ic: '🗣️', nome: 'Fala espontânea (40 s)', requer: 'cal', instr: 'Conte como foi o seu dia (ou o que fez no fim de semana), mantendo o volume na faixa. Toque em parar quando terminar.', alvo: '', maxS: 40, modo: 'fala', silencioFim: 4000 }
+  ],
+  preparar(t, est, cfg) {
+    const z = document.getElementById('zona'), r = document.getElementById('rotRef');
+    if (t.id === 'cal' || est.ref == null) { z.style.display = 'none'; r.style.display = 'none'; return; }
+    const [a, b] = zona(cfg, est).map(x => x - est.ref);
+    z.style.display = ''; z.style.left = pos(a) + '%'; z.style.width = (pos(b) - pos(a)) + '%';
+    r.style.display = ''; r.style.left = pos(0) + '%';
+  },
+  quadro(g, frames, fr, t, est, cfg) {
+    const nv = nivel(frames, frames.length - 1), ref = est.ref != null && t.id !== 'cal' ? est.ref : null;
+    const base = ref != null ? ref : (M.med(frames.filter(f => f.voz).map(f => f.db)) || fr.db);
+    if (nv != null) document.getElementById('agulha').style.left = pos(nv - base) + '%';
+    const z = ref != null ? zona(cfg, est) : null;
+    D.limpar(g);
+    D.barras(g, frames, Math.max(6000, fr.t + 600), f => { if (!z) return '#B79AD6'; const n = f.db; return n > z[1] + 2 ? '#EC9A9A' : n < z[0] - 4 ? '#8FB2E3' : '#7FCBA6'; }, f => Math.max(.15, Math.min(1, (f.db - base + 26) / 36)));
+  },
+  medir(frames, t, est, cfg) {
+    const idx = frames.map((f, i) => f.voz ? i : -1).filter(i => i >= 0); if (idx.length < 10) return null;
+    if (t.id === 'cal') {
+      est.ref = M.med(idx.map(i => frames[i].db));
+      return { nota: null, destaque: 'Voz habitual registrada como referência ✔', curto: 'referência registrada', linhas: [], dica: 'Agora escolha uma das outras tarefas e fale dentro da faixa verde.', registrar: false, depois: () => setTimeout(() => { const b = document.querySelector('#vzTarefas [data-t="fr"]'); if (b) b.click(); document.getElementById('vzRes').innerHTML = '<div class="vz-res bom"><div><b>✔ Voz habitual registrada.</b><div class="vz-dica">Agora leia a frase mantendo o ponteiro na faixa verde.</div></div></div>'; }, 1800) };
+    }
+    const [a, b, nome] = zona(cfg, est), nv = idx.map(i => nivel(frames, i)).filter(x => x != null);
+    const dentro = 100 * nv.filter(x => x >= a && x <= b + 1).length / nv.length, acima = 100 * nv.filter(x => x > b + 1).length / nv.length;
+    const difMed = M.med(nv) - est.ref;
+    return { nota: dentro, destaque: `${Math.round(dentro)}% do tempo na faixa (${nome})`, curto: `${Math.round(dentro)}% na faixa, ${Math.round(acima)}% acima`,
+      linhas: [['Acima da faixa', Math.round(acima) + '%'], ['Abaixo', Math.round(100 - dentro - acima) + '%'], ['Média em relação à voz habitual', (difMed > 0 ? '+' : '') + n1(difMed) + ' dB']],
+      dica: acima > 30 ? 'Solte os ombros e o pescoço, abra mais a boca e articule bem: quem articula não precisa de força para ser entendido.' : dentro < 60 ? 'Quase! Procure manter o mesmo volume do começo ao fim das frases.' : 'Volume bem controlado!' };
+  }
+});
+</script>
+</body>
+</html>

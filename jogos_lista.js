@@ -59,8 +59,13 @@ window.FonoJogos = (function () {
       ['ginastica_orofacial.html', '💪', 'Ginástica Orofacial'],
       ['maratona_bochecha.html', '🎈', 'Maratona da Bochecha (Tonicidade)']
     ]},
-    { id: 'voz', nome: '🎤 Voz', desc: 'Relaxamento, voz sem esforço e uso da voz no trabalho', jogos: [
-      ['voz_leve.html', '🍃', 'Voz Leve (Relaxamento e fala suave)']
+    { id: 'voz', nome: '🎤 Voz (adultos)', desc: 'Qualidade vocal, intensidade, início da voz e coordenação com a respiração, com retorno visual pelo microfone', jogos: [
+      ['voz_leve.html', '🍃', 'Voz Leve (Relaxamento e fala suave)'],
+      ['voz_clara.html', '💡', 'Voz Clara (Soprosidade)'],
+      ['voz_lisa.html', '〰️', 'Voz Lisa (Rugosidade e estabilidade)'],
+      ['inicio_suave.html', '🌸', 'Início Suave (Fala suave)'],
+      ['volume_medida.html', '🔉', 'Volume na Medida (Falar mais baixo)'],
+      ['folego_fala.html', '🫁', 'Fôlego e Fala (Coordenação pneumofonoarticulatória)']
     ]},
     { id: 'fluencia', nome: '🌊 Fluência', desc: 'Ritmo, velocidade, prolongamento e DDK', jogos: [
       ['fluencia.html', '🧠', 'Treino de Fluência e DDK'],

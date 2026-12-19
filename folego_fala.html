@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Fôlego e Fala (Coordenação pneumofonoarticulatória) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <link rel="stylesheet" href="voz_jogo.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="voz_jogo.js"></script>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const D = FonoVozDesenho, M = FonoVoz, { sortear, esc } = FonoJogo;
+const n1 = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+const TEXTOS = [
+  'Todos os dias <span class="pausa">/</span> eu acordo cedo <span class="pausa">/</span> e tomo um café bem quente. <span class="pausa">/</span> Depois, <span class="pausa">/</span> saio de casa com calma <span class="pausa">/</span> e vou caminhando até o trabalho, <span class="pausa">/</span> observando as árvores da rua.',
+  'No sábado, <span class="pausa">/</span> fomos à feira comprar frutas. <span class="pausa">/</span> Escolhemos mangas maduras, <span class="pausa">/</span> bananas e um abacaxi bem doce. <span class="pausa">/</span> Na volta, <span class="pausa">/</span> paramos para tomar um caldo de cana.',
+  'Para falar bem, <span class="pausa">/</span> é preciso respirar no momento certo. <span class="pausa">/</span> Quem fala até o ar acabar <span class="pausa">/</span> termina as frases com a voz fraca <span class="pausa">/</span> e cansa mais rápido no fim do dia.'
+];
+function maior(frames, junta) { const tr = M.trechos(frames, junta); return tr.length ? tr.reduce((a, b) => b.dur > a.dur ? b : a) : null; }
+let total = 8000;
+FonoVozJogo({
+  jogo: 'Fôlego e Fala (Coordenação pneumofonoarticulatória)', prefixo: 'Coordenação pneumofonoarticulatória', emoji: '🫁', titulo: 'Fôlego e Fala', chave: 'fonotech_folego_pref',
+  sub: 'Coordenação pneumofonoarticulatória: respirar, soltar a voz e articular em harmonia',
+  como: '<b>Como funciona:</b> as primeiras tarefas medem os <b>tempos máximos de fonação</b> (/a/, /s/ e /z/) e a <b>relação s/z</b>. Depois, a contagem numa só expiração e a leitura com pausas marcadas (<span style="color:#9F82C6;font-weight:700">/</span>) mostram se a pessoa respira nos lugares certos ou se fala até o ar acabar (final de frase com a voz fraca).',
+  visual: '<div class="vz-grande"><div class="vz-valor" id="val">0,0 s<small>trecho atual</small></div></div><canvas id="vzCanvas" style="height:80px"></canvas>',
+  tarefas: [
+    { id: 'tmf', ic: '🅰️', nome: 'TMF /a/', instr: 'Inspire fundo e sustente "aaa" em tom e volume confortáveis, pelo maior tempo possível, sem forçar no final.', alvo: 'aaaaaaaa…', maxS: 50, silencioFim: 500 },
+    { id: 's', ic: '🐍', nome: 'TMF /s/', instr: 'Inspire fundo e sustente "sss" pelo maior tempo possível, com o fluxo constante.', alvo: 'ssssssss…', maxS: 50, modo: 'surdo', silencioFim: 500 },
+    { id: 'z', ic: '🐝', nome: 'TMF /z/', instr: 'Inspire fundo e sustente "zzz" (como uma abelha) pelo maior tempo possível.', alvo: 'zzzzzzzz…', maxS: 50, silencioFim: 500 },
+    { id: 'cont', ic: '🔢', nome: 'Contagem numa expiração', instr: 'Inspire uma vez e conte em voz normal (um, dois, três…) até precisar respirar. Pare quando o ar pedir.', alvo: 'um, dois, três, quatro, cinco, seis…', maxS: 50, modo: 'fala', silencioFim: 650 },
+    { id: 'texto', ic: '📖', nome: 'Leitura com pausas', instr: 'Leia respirando nas barras (<span class="pausa" style="color:#9F82C6;font-weight:700">/</span>). Termine cada trecho com a voz ainda firme, sem esvaziar o ar. Toque de novo para trocar o texto.', alvo: () => TEXTOS[Math.floor(Math.random() * TEXTOS.length)], maxS: 75, modo: 'fala', silencioFim: 2800 }
+  ],
+  quadro(g, frames, fr, t) {
+    total = Math.max(8000, fr.t + 800);
+    const tr = M.trechos(frames, t.modo === 'fala' ? 300 : 250), atual = tr[tr.length - 1];
+    document.getElementById('val').innerHTML = n1(atual && fr.t - atual.fim < 300 ? atual.dur : 0) + ' s<small>trecho atual</small>';
+    const top = Math.max(...frames.map(f => f.db));
+    D.limpar(g); D.barras(g, frames, total, () => t.modo === 'surdo' ? '#8FB2E3' : '#B79AD6', f => Math.max(.12, Math.min(1, (f.db - top + 36) / 36)));
+  },
+  medir(frames, t, est, cfg, g) {
+    const v = frames.filter(f => f.voz); if (v.length < 10) return null;
+    const ref = 'Referência comum na literatura para adultos: TMF de vogais em torno de 14 s (mulheres) e 20 s (homens).';
+    if (t.id === 'tmf' || t.id === 's' || t.id === 'z') {
+      const m = maior(frames, 250), d = m ? m.dur : 0;
+      est[t.id] = Math.max(est[t.id] || 0, d);
+      const linhas = [['Melhor da sessão', n1(est[t.id]) + ' s']];
+      let sz = '';
+      if (est.s && est.z) { const r = est.s / est.z; sz = n1(r); linhas.push(['Relação s/z', sz]); }
+      return { nota: null, destaque: `${t.nome}: ${n1(d)} s`, curto: `${n1(d)} s`, valores: { dur: d }, linhas,
+        dica: t.id === 'tmf' ? ref : est.s && est.z ? 'A relação s/z costuma ficar perto de 1 (entre 0,8 e 1,2). Valores bem acima de 1,2 podem indicar escape de ar na voz e merecem atenção na avaliação.' : 'Grave também o ' + (t.id === 's' ? '/z/' : '/s/') + ' para calcular a relação s/z.' };
+    }
+    if (t.id === 'cont') {
+      const tr = M.trechos(frames, 450), d = tr.length ? tr[0].dur : 0;
+      est.cont = Math.max(est.cont || 0, d);
+      return { nota: null, destaque: `Contagem numa expiração: ${n1(d)} s`, curto: `${n1(d)} s`, linhas: [['Melhor da sessão', n1(est.cont) + ' s']] };
+    }
+    const seg = M.trechos(frames, 300).filter(s => s.dur > .5);
+    const fracos = [];
+    seg.forEach(s => { if (s.dur < 1.2) return; const n = s.fr.length, ini = M.med(s.fr.slice(0, Math.floor(n * .5)).map(f => f.db)), fim = M.med(s.fr.slice(Math.floor(n * .75)).map(f => f.db)); if (ini - fim > 6) fracos.push(s); });
+    fracos.forEach(s => { const x1 = s.fim / total * g.W - 14; g.fillStyle = '#d0645f'; g.beginPath(); g.arc(x1, 10, 6, 0, 7); g.fill(); });
+    const marcas = (document.getElementById('vzAlvo').innerHTML.match(/class="pausa"/g) || []).length;
+    const pausas = Math.max(0, seg.length - 1), usoPausas = marcas ? Math.min(1, (pausas + 1) / (marcas + 1)) : 1;
+    const nota = seg.length ? 100 * (1 - fracos.length / seg.length) * (.5 + .5 * usoPausas) : 0;
+    const longos = Math.max(...seg.map(s => s.dur));
+    return { nota, destaque: `${seg.length} trecho${seg.length > 1 ? 's' : ''} · ${fracos.length} com final fraco · ${pausas} de ${marcas} pausas marcadas`, curto: `${seg.length} trechos, ${fracos.length} finais fracos, maior ${n1(longos)} s`,
+      linhas: [['Pausas para respirar', pausas + ' (o texto tem ' + marcas + ' barras)'], ['Trecho mais longo', n1(longos) + ' s'], ['Duração média dos trechos', n1(M.media(seg.map(s => s.dur))) + ' s']],
+      dica: fracos.length ? 'As bolinhas vermelhas mostram trechos em que o ar acabou antes do fim. Respire antes, nas barras, e não espere o ar faltar.' : pausas < marcas * .6 ? 'Poucas pausas: use todas as barras para renovar o ar com calma.' : 'Ótima coordenação entre respiração e fala!' };
+  },
+  resumo(t, est) { const p = []; if (est.tmf) p.push(`TMF /a/ ${n1(est.tmf)} s`); if (est.s) p.push(`/s/ ${n1(est.s)} s`); if (est.z) p.push(`/z/ ${n1(est.z)} s`); if (est.s && est.z) p.push(`s/z ${n1(est.s / est.z)}`); if (est.cont) p.push(`contagem ${n1(est.cont)} s`); return p.join(' · ') || 'Medidas de fôlego'; }
+});
+</script>
+</body>
+</html>

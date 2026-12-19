@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Voz Clara (Soprosidade) - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="jogo_base.css">
+    <link rel="stylesheet" href="voz_jogo.css">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#E8D5F5">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FonoTech">
+    <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+    <script src="paciente_atual.js"></script>
+    <script src="historico_jogos.js"></script>
+    <script src="jogo_util.js"></script>
+    <script src="voz_jogo.js"></script>
+</head>
+<body>
+<div class="container" id="app"></div>
+<script>
+const D = FonoVozDesenho, M = FonoVoz, { sortear, esc } = FonoJogo;
+const n1 = x => (Math.round(x * 10) / 10).toLocaleString('pt-BR');
+const FRASES = ['O dia amanheceu bonito e ensolarado.', 'Minha avó mora numa casa amarela.', 'Vamos marcar o almoço para amanhã.', 'A reunião começa às nove horas.', 'Eu gosto de ouvir música no carro.', 'O mar estava calmo naquela manhã.', 'Maria comprou uma bolsa nova na loja.', 'Hoje à noite vamos ver um filme.', 'O ônibus chegou um pouco atrasado.', 'Lembre de levar o guarda-chuva.'];
+const lim = t => t.modo === 'fala' ? .78 : .86;
+let tarefaAtual = null;
+const COR = f => f.clar >= lim(tarefaAtual) ? '#7FCBA6' : f.clar >= lim(tarefaAtual) - .14 ? '#E6CB6A' : '#EC9A9A';
+FonoVozJogo({
+  jogo: 'Voz Clara (Soprosidade)', prefixo: 'Soprosidade (clareza da voz)', emoji: '💡', titulo: 'Voz Clara', chave: 'fonotech_vozclara_pref',
+  sub: 'Soprosidade: voz mais limpa, com menos ar escapando',
+  como: '<b>Como funciona:</b> a lâmpada acende mais quanto mais <b>clara</b> estiver a voz. O índice de clareza mostra o quanto a onda da voz está regular: quando escapa ar (voz soprosa), ela fica "chiada" e o índice cai. Na faixa do tempo: <b style="color:#3f9a6f">verde</b> = voz clara, <b style="color:#b8951f">amarelo</b> = um pouco de ar, <b style="color:#c25555">vermelho</b> = muito ar.',
+  visual: '<div class="vz-grande"><div class="vz-luz" id="luz"></div><div class="vz-valor" id="val">—<small>clareza agora</small></div></div><canvas id="vzCanvas" style="height:72px"></canvas>',
+  tarefas: [
+    { id: 'a', ic: '🅰️', nome: 'Vogal /a/ sustentada', instr: 'Respire tranquilamente e sustente um "aaa" confortável, nem alto nem baixo, pelo tempo que conseguir com a voz limpa.', alvo: 'aaaaaaaaaa…', maxS: 30 },
+    { id: 'e', ic: '🔤', nome: 'Vogal /é/ sustentada', instr: 'Sustente um "ééé" aberto e confortável, mantendo o som limpo do começo ao fim.', alvo: 'éééééééééé…', maxS: 30 },
+    { id: 'i', ic: '🔤', nome: 'Vogal /i/ sustentada', instr: 'Sustente um "iii". O /i/ costuma ajudar a voz a ficar mais "encostada" e clara.', alvo: 'iiiiiiiiii…', maxS: 30 },
+    { id: 'm', ic: '🐝', nome: '"Mmm" abrindo em vogal', instr: 'Comece com "mmm" (boca fechada, sentindo vibrar nos lábios) e abra para a vogal sem perder a vibração. Faça as três, com uma pausa entre elas.', alvo: 'mmmmaaaa · mmmmééé · mmmmooo', maxS: 20, modo: 'fala', silencioFim: 1600 },
+    { id: 'cont', ic: '🔢', nome: 'Contagem de 1 a 10', instr: 'Conte com a voz clara e firme, sem empurrar o volume.', alvo: 'um, dois, três, quatro, cinco, seis, sete, oito, nove, dez', maxS: 20, modo: 'fala' },
+    { id: 'fr', ic: '💬', nome: 'Frase', instr: 'Leia a frase com a voz limpa. (Toque de novo em "Frase" para trocar.)', alvo: () => sortear(FRASES), maxS: 15, modo: 'fala' }
+  ],
+  preparar(t) { tarefaAtual = t; },
+  quadro(g, frames, fr, t) {
+    const c = fr.voz ? fr.clar : 0;
+    document.getElementById('luz').style.opacity = fr.voz ? Math.max(.15, Math.min(1, (c - .5) / .45)) : .15;
+    document.getElementById('luz').style.boxShadow = fr.voz && c >= lim(t) ? '0 0 40px 10px rgba(242,201,76,.55)' : 'none';
+    document.getElementById('val').innerHTML = (fr.voz ? Math.round(c * 100) + '%' : '—') + '<small>clareza agora</small>';
+    D.limpar(g); D.barras(g, frames, Math.max(6000, fr.t + 600), COR, f => .3 + .7 * Math.max(0, (f.clar - .4) / .6));
+  },
+  medir(frames, t) {
+    const v = frames.filter(f => f.voz); if (v.length < 10) return null;
+    const c = M.media(v.map(f => f.clar)), pct = 100 * v.filter(f => f.clar >= lim(t)).length / v.length;
+    const tr = M.trechos(frames, 220), maior = Math.max(...tr.map(x => x.dur));
+    return {
+      nota: pct, destaque: `${Math.round(pct)}% do tempo com voz clara`, curto: `${Math.round(pct)}% clara, índice ${Math.round(c * 100)}`,
+      linhas: [['Índice de clareza médio', Math.round(c * 100) + '%'], [t.modo === 'fala' ? 'Tempo com voz' : 'Tempo de voz contínua', n1(t.modo === 'fala' ? v.length * 0.0167 : maior) + ' s']],
+      dica: pct < 55 ? 'Apoie o som no "mmm" antes da vogal e pense em "encostar" a voz, sem aumentar a força: voz clara não é voz alta.' : pct < 80 ? 'Boa! Tente manter a mesma qualidade até o fim, sem deixar o ar acabar.' : 'Voz limpa na maior parte do tempo. Ótimo!'
+    };
+  }
+});
+</script>
+</body>
+</html>

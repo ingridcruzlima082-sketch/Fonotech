@@ -1,0 +1,33 @@
+.vz-aviso { max-width: 700px; margin: 0 auto 10px; text-align: left; line-height: 1.5; }
+.vz-nota { display: block; margin-top: 8px; font-size: 13.5px; color: #6E6486; }
+.vz-erro { color: #A33; font-weight: 700; }
+.vz-tarefas { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 760px; margin: 0 auto 10px; }
+.vz-n { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 999px; background: #fff; font-size: 12px; margin-left: 2px; }
+.vz-cartao { max-width: 760px; margin: 0 auto 12px; background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 6px 24px rgba(74,64,99,.08); }
+.vz-tit { font-size: 20px; font-weight: 700; }
+.vz-instr { font-size: 15.5px; line-height: 1.5; color: #5E5470; margin: 6px auto 10px; max-width: 640px; }
+.vz-alvo { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(20px, 4.6vw, 28px); line-height: 1.45; background: #F7F1FA; border-radius: 16px; padding: 12px 16px; margin: 0 auto 12px; max-width: 660px; }
+.vz-alvo .pausa { color: #9F82C6; font-weight: 700; padding: 0 4px; }
+.vz-visual { position: relative; margin: 0 auto 8px; }
+.vz-visual canvas { width: 100%; display: block; border-radius: 16px; background: #FAF7FC; }
+.vz-status { font-size: 14.5px; color: #6E6486; min-height: 22px; margin: 6px 0; }
+.vz-gravar { font: inherit; font-weight: 700; font-size: 18px; border: 0; border-radius: 999px; padding: 14px 34px; cursor: pointer; background: #4A4063; color: #fff; box-shadow: 0 6px 18px rgba(74,64,99,.25); }
+.vz-gravar.on { background: #C2185B; animation: pulsa 1.2s ease-in-out infinite; }
+@keyframes pulsa { 50% { box-shadow: 0 0 0 10px rgba(194,24,91,.15); } }
+.vz-res { display: flex; gap: 14px; align-items: center; text-align: left; margin-top: 14px; border-radius: 18px; padding: 12px 16px; background: #F4F1F8; }
+.vz-res.bom { background: #E9F8F0; } .vz-res.medio { background: #FDF6DA; } .vz-res.baixo { background: #FDECEC; }
+.vz-nota-n { font-size: 34px; font-weight: 800; line-height: 1; min-width: 70px; text-align: center; }
+.vz-nota-n small { font-size: 13px; font-weight: 600; opacity: .6; }
+.vz-linhas { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13.5px; margin-top: 4px; color: #5E5470; }
+.vz-dica { font-size: 13.5px; margin-top: 6px; color: #5E5470; }
+.vz-tabela { max-width: 760px; margin: 0 auto 10px; }
+.vz-tabela table { width: 100%; }
+.vz-medidor { position: relative; height: 54px; border-radius: 14px; background: #F1ECF7; overflow: hidden; margin-bottom: 8px; }
+.vz-medidor .zona { position: absolute; top: 0; bottom: 0; background: #CDEFE0; border-left: 2px solid #7FCBA6; border-right: 2px solid #7FCBA6; }
+.vz-medidor .agulha { position: absolute; top: 6px; bottom: 6px; width: 8px; margin-left: -4px; border-radius: 4px; background: #4A4063; transition: left .08s linear; }
+.vz-medidor .rot { position: absolute; bottom: 3px; font-size: 11px; color: #6E6486; transform: translateX(-50%); white-space: nowrap; }
+.vz-medidor .rot.e { transform: none; } .vz-medidor .rot.d { transform: translateX(-100%); }
+.vz-grande { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 8px; }
+.vz-luz { width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #FFF6C9, #F2C94C 60%, #E0A800); opacity: .15; transition: opacity .1s, box-shadow .1s; }
+.vz-valor { font-size: 30px; font-weight: 800; min-width: 110px; }
+.vz-valor small { display: block; font-size: 12.5px; font-weight: 600; color: #6E6486; }
