@@ -21,7 +21,6 @@ window.FonoJogos = (function () {
     { id: 'oral', nome: '🗣️ Linguagem oral', desc: 'Vocabulário, compreensão, expressão, narrativa e pragmática', jogos: [
       ['pragmatica.html', '💬', 'O que você diria? (Pragmática)'],
       ['cenas_dialogo.html', '🏪', 'Cenas do Dia a Dia (Diálogos em contexto)'],
-      ['intencao.html', '💬', 'Intenção Comunicativa (quiz)'],
       ['lince.html', '👁️', 'Lince da Nomeação (fonemas)'],
       ['associacao_visual.html', '🧩', 'Associação e Categorização Visual'],
       ['frase_correta.html', '✔️', 'Qual a Frase Correta?'],
@@ -81,34 +80,40 @@ window.FonoJogos = (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // Monta as categorias dentro de "el". opcoes.filtros = mostra botões de categoria e busca.
+  const CORES_CAT = [['#FFD6E7', '#F27BAA'], ['#D4F1FF', '#4FB3E8'], ['#FFF0B8', '#F2B821'], ['#D8F5DC', '#4CC26B'], ['#E8DBFF', '#9B6BF0'], ['#FFE0CC', '#F2884B'], ['#CFF5EE', '#2FB8A0'], ['#FFD9D9', '#EC6767'], ['#E2E8FF', '#6F86F0'], ['#F2E4D4', '#C28A52']];
   function render(el, opcoes) {
     opcoes = opcoes || {};
     let filtro = (location.hash || '').replace('#', '') || 'todas';
     const total = CATEGORIAS.reduce((n, c) => n + c.jogos.length, 0);
+    const icone = c => c.nome.split(' ')[0];
+    const titulo = c => c.nome.replace(/^\S+\s/, '');
+    const cor = i => CORES_CAT[i % CORES_CAT.length];
     el.innerHTML = (opcoes.filtros ? `
-      <div class="fj-filtros" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px">
-        <button type="button" data-c="todas">Todas (${total})</button>
-        ${CATEGORIAS.map(c => `<button type="button" data-c="${c.id}">${esc(c.nome)} (${c.jogos.length})</button>`).join('')}
+      <div class="fj-topo">
+        <input class="fj-busca" placeholder="🔎 Procurar um jogo…" autocomplete="off">
       </div>
-      <input class="fj-busca" placeholder="🔎 Buscar jogo…" autocomplete="off" style="width:100%;max-width:380px;padding:10px 12px;border-radius:12px;border:1.5px solid #BFE3D2;font-size:15px;margin-bottom:6px;box-sizing:border-box">` : '') +
+      <div class="fj-filtros">
+        <button type="button" data-c="todas" style="--c1:#FFFFFF;--c2:#7B5EA7">⭐ Todos <b>${total}</b></button>
+        ${CATEGORIAS.map((c, i) => `<button type="button" data-c="${c.id}" style="--c1:${cor(i)[0]};--c2:${cor(i)[1]}">${icone(c)} ${esc(titulo(c))} <b>${c.jogos.length}</b></button>`).join('')}
+      </div>` : '') +
       `<div class="fj-cats"></div>`;
     const box = el.querySelector('.fj-cats');
     function desenhar() {
       const q = opcoes.filtros ? el.querySelector('.fj-busca').value.trim().toLowerCase() : '';
-      const cats = CATEGORIAS.filter(c => filtro === 'todas' || c.id === filtro);
-      box.innerHTML = cats.map(c => {
+      box.innerHTML = CATEGORIAS.map((c, i) => {
+        if (!(filtro === 'todas' || c.id === filtro)) return '';
         const jogos = c.jogos.filter(j => !q || j[2].toLowerCase().includes(q));
         if (!jogos.length) return '';
-        return `<div class="secao-grid" id="cat-${c.id}">
-          <h2 style="margin-bottom:4px">${esc(c.nome)}</h2>
-          <p style="margin:0 0 12px;font-size:13.5px;opacity:.8">${esc(c.desc)}</p>
-          <div class="botoes-grid">${jogos.map(j => `<a href="${j[0]}"><button type="button">${j[1]} ${esc(j[2])}</button></a>`).join('')}</div>
-        </div>`;
-      }).join('') || '<p style="font-style:italic">Nenhum jogo encontrado.</p>';
-      if (opcoes.filtros) el.querySelectorAll('.fj-filtros button').forEach(b => {
-        const on = b.dataset.c === filtro;
-        b.style.cssText = `border:0;border-radius:999px;padding:7px 13px;cursor:pointer;font-weight:600;font-size:13.5px;${on ? 'background:#E8D5F5;color:#4A4063' : 'background:#FAF6FB;color:#49297A'}`;
-      });
+        const [c1, c2] = cor(i);
+        return `<section class="fj-cat" id="cat-${c.id}" style="--c1:${c1};--c2:${c2}">
+          <div class="fj-cat-cab"><span class="fj-cat-ic">${icone(c)}</span><div><h2>${esc(titulo(c))}</h2><p>${esc(c.desc)}</p></div><span class="fj-cat-n">${jogos.length} jogo${jogos.length > 1 ? 's' : ''}</span></div>
+          <div class="fj-grade">${jogos.map((j, k) => {
+            const m = j[2].match(/^(.*?)\s*\((.*)\)\s*$/);
+            return `<a class="fj-jogo" href="${j[0]}" style="--d:${(k % 6) * .35}s"><span class="fj-ic">${j[1]}</span><span class="fj-nome">${esc(m ? m[1] : j[2])}</span>${m ? `<span class="fj-sub">${esc(m[2])}</span>` : ''}<span class="fj-play">▶</span></a>`;
+          }).join('')}</div>
+        </section>`;
+      }).join('') || '<p class="fj-vazio">Nenhum jogo encontrado. 🙈</p>';
+      if (opcoes.filtros) el.querySelectorAll('.fj-filtros button').forEach(b => b.classList.toggle('on', b.dataset.c === filtro));
     }
     if (opcoes.filtros) {
       el.querySelectorAll('.fj-filtros button').forEach(b => b.onclick = () => { filtro = b.dataset.c; history.replaceState(null, '', filtro === 'todas' ? location.pathname : '#' + filtro); desenhar(); });

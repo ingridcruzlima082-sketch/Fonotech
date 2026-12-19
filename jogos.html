@@ -2,37 +2,89 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Central de Jogos - FonoTech</title>
-    <link rel="stylesheet" href="style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hora de Jogar! - FonoTech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Padronização com uma cor única (Lavanda Suave) para todos os botões */
-        .botoes-grid a button {
-            width: 100% !important;
-            height: 85px !important;
-            padding: 0 20px !important;
-            border-radius: 16px !important;
-            font-size: 15px !important;
-            font-weight: 600 !important;
-            cursor: pointer !important;
-            transition: all 0.25s ease-in-out !important;
-            text-align: left !important;
-            display: flex !important;
-            align-items: center !important;
-            gap: 12px !important;
-            border: 1px solid rgba(216, 180, 254, 0.4) !important;
-            box-shadow: 0 4px 12px rgba(110, 90, 150, 0.04) !important;
-            background-color: #FAF6FB !important; /* Cor única unificada */
-            color: #49297A !important;            /* Texto em roxo clínico */
+        * { box-sizing: border-box; }
+        html, body { margin: 0; }
+        body {
+            font-family: 'Fredoka', ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+            color: #3B2E5A; min-height: 100vh; overflow-x: hidden;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(255,255,255,.55) 0 2px, transparent 3px) 0 0 / 46px 46px,
+                linear-gradient(180deg, #BFE6FF 0%, #E7D9FF 45%, #FFE3F0 75%, #FFF4D6 100%) fixed;
         }
-        .botoes-grid a button:hover {
-            transform: translateY(-2px) !important;
-            background-color: #FAF6FB !important;
-            box-shadow: 0 6px 16px rgba(110, 90, 150, 0.08) !important;
+        /* enfeites que flutuam no fundo */
+        .ceu { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .ceu span { position: absolute; opacity: .55; animation: flutua var(--t, 9s) ease-in-out infinite; font-size: var(--s, 40px); }
+        @keyframes flutua { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-22px) rotate(4deg); } }
+        .chao { position: fixed; left: 0; right: 0; bottom: 0; height: 70px; z-index: 0; pointer-events: none;
+            background: radial-gradient(60px 40px at 10% 100%, #B8E7B0 98%, transparent) , radial-gradient(90px 50px at 35% 100%, #A6DE9C 98%, transparent), radial-gradient(70px 44px at 62% 100%, #B8E7B0 98%, transparent), radial-gradient(100px 54px at 90% 100%, #A6DE9C 98%, transparent); opacity: .7; }
+
+        .pagina { position: relative; z-index: 1; max-width: 1060px; margin: 0 auto; padding: 14px 14px 90px; }
+        .barra { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .btn-voltar { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 600; font-size: 16px; color: #5B3E96; background: #fff; padding: 9px 16px; border-radius: 999px; box-shadow: 0 4px 0 #C9B6EE; transition: transform .12s; }
+        .btn-voltar:active { transform: translateY(3px); box-shadow: 0 1px 0 #C9B6EE; }
+        .paciente-chip { font-size: 14px; font-weight: 600; background: rgba(255,255,255,.8); padding: 7px 14px; border-radius: 999px; color: #5B3E96; }
+
+        .titulo { text-align: center; margin: 14px 0 18px; }
+        .titulo .mascotes { font-size: 38px; letter-spacing: 6px; }
+        .titulo .mascotes span { display: inline-block; animation: pula 1.8s ease-in-out infinite; }
+        .titulo .mascotes span:nth-child(2) { animation-delay: .2s; } .titulo .mascotes span:nth-child(3) { animation-delay: .4s; } .titulo .mascotes span:nth-child(4) { animation-delay: .6s; } .titulo .mascotes span:nth-child(5) { animation-delay: .8s; }
+        @keyframes pula { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-12px); } }
+        .titulo h1 { margin: 4px 0 2px; font-size: clamp(36px, 8vw, 58px); font-weight: 700; color: #fff; letter-spacing: 1px; line-height: 1.05;
+            text-shadow: 0 3px 0 #9B6BF0, 0 6px 0 #7B4FD6, 0 10px 16px rgba(91,62,150,.35); -webkit-text-stroke: 1.5px #7B4FD6; }
+        .titulo p { margin: 8px 0 0; font-size: 17px; font-weight: 500; color: #5B3E96; }
+
+        /* busca e filtros */
+        .fj-topo { display: flex; justify-content: center; margin-bottom: 12px; }
+        .fj-busca { width: 100%; max-width: 440px; font: 500 17px inherit; font-family: inherit; padding: 13px 18px; border-radius: 999px; border: 3px solid #fff; background: rgba(255,255,255,.92); color: #3B2E5A; box-shadow: 0 5px 0 #CDBDF0; outline: none; }
+        .fj-busca:focus { border-color: #9B6BF0; }
+        .fj-filtros { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .fj-filtros::-webkit-scrollbar { display: none; }
+        .fj-filtros button { flex: 0 0 auto; font-family: inherit; font-size: 15px; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 14px; cursor: pointer; background: var(--c1); color: #3B2E5A; box-shadow: 0 4px 0 var(--c2); transition: transform .12s; white-space: nowrap; }
+        .fj-filtros button b { display: inline-block; min-width: 22px; margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.75); font-size: 13px; }
+        .fj-filtros button.on { background: var(--c2); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); transform: translateY(-2px); }
+        .fj-filtros button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c2); }
+
+        /* categorias */
+        .fj-cat { background: rgba(255,255,255,.88); border-radius: 30px; padding: 0 0 18px; margin: 0 0 22px; box-shadow: 0 8px 0 var(--c2), 0 14px 30px rgba(91,62,150,.12); overflow: hidden; border: 3px solid #fff; }
+        .fj-cat-cab { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--c1); border-bottom: 3px dashed rgba(255,255,255,.9); }
+        .fj-cat-ic { flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 4px 0 var(--c2); }
+        .fj-cat-cab h2 { margin: 0; font-size: 22px; font-weight: 700; color: #3B2E5A; }
+        .fj-cat-cab p { margin: 2px 0 0; font-size: 14px; color: #5E4F7A; font-weight: 500; }
+        .fj-cat-n { margin-left: auto; flex: 0 0 auto; font-size: 13px; font-weight: 600; background: #fff; color: var(--c2); padding: 5px 11px; border-radius: 999px; }
+        .fj-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 18px 18px 4px; }
+
+        /* cartão de cada jogo */
+        .fj-jogo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; gap: 4px; text-decoration: none; color: #3B2E5A; background: #fff; border-radius: 22px; padding: 16px 10px 14px; min-height: 150px; border: 3px solid var(--c1); box-shadow: 0 6px 0 var(--c2); transition: transform .15s, box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+        .fj-jogo:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 10px 0 var(--c2); }
+        .fj-jogo:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--c2); }
+        .fj-ic { font-size: 46px; line-height: 1; width: 72px; height: 72px; border-radius: 50%; background: var(--c1); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; animation: balanca 3.2s ease-in-out infinite; animation-delay: var(--d); }
+        @keyframes balanca { 0%, 100% { transform: rotate(0); } 8% { transform: rotate(-10deg) scale(1.06); } 16% { transform: rotate(8deg); } 24% { transform: rotate(0); } }
+        .fj-nome { font-size: 16.5px; font-weight: 600; line-height: 1.2; }
+        .fj-sub { font-size: 12.5px; font-weight: 500; color: #7A6C95; line-height: 1.2; }
+        .fj-play { position: absolute; top: 8px; right: 9px; width: 26px; height: 26px; border-radius: 50%; background: var(--c2); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; padding-left: 2px; opacity: .9; }
+        .fj-vazio { text-align: center; font-size: 18px; background: #fff; border-radius: 20px; padding: 20px; }
+        .rodape { text-align: center; font-size: 13px; color: #6E5E8C; margin-top: 10px; }
+
+        @media (max-width: 520px) {
+            .fj-grade { grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 14px 12px 2px; }
+            .fj-cat-cab { padding: 12px; }
+            .fj-cat-ic { width: 48px; height: 48px; font-size: 26px; }
+            .fj-cat-cab h2 { font-size: 18.5px; }
+            .fj-cat-cab p { font-size: 12.5px; }
+            .fj-cat-n { display: none; }
+            .fj-jogo { min-height: 138px; padding: 12px 8px; }
+            .fj-ic { width: 62px; height: 62px; font-size: 38px; }
+            .fj-nome { font-size: 15px; }
         }
+        @media (prefers-reduced-motion: reduce) { .ceu span, .fj-ic, .titulo .mascotes span { animation: none; } }
     </style>
     <!-- FonoTech app (PWA): instalável e funciona sem internet -->
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#E8D5F5">
+    <meta name="theme-color" content="#BFE6FF">
     <link rel="icon" type="image/png" href="icons/icon-192.png">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,23 +94,37 @@
     <script src="paciente_atual.js"></script>
 </head>
 <body>
-    <div class="no-print" style="max-width: 950px; margin: 20px auto 0 auto;">
-        <a href="index.html" style="text-decoration: none;"><button type="button" style="width: auto !important; height: auto !important; padding: 10px 20px !important; background-color: #E2D6F5 !important; color: #52366D !important; border-radius: 12px !important;">⬅️ Voltar ao Menu Principal</button></a>
+    <div class="ceu" aria-hidden="true">
+        <span style="left:4%;top:8%;--s:58px;--t:11s">☁️</span>
+        <span style="left:78%;top:5%;--s:70px;--t:13s">☁️</span>
+        <span style="left:46%;top:14%;--s:30px;--t:7s">⭐</span>
+        <span style="left:90%;top:32%;--s:34px;--t:8s">🎈</span>
+        <span style="left:2%;top:44%;--s:30px;--t:9s">⭐</span>
+        <span style="left:60%;top:56%;--s:52px;--t:12s">☁️</span>
+        <span style="left:12%;top:72%;--s:34px;--t:10s">🎈</span>
+        <span style="left:84%;top:78%;--s:28px;--t:7.5s">✨</span>
+        <span style="left:36%;top:88%;--s:26px;--t:8.5s">⭐</span>
     </div>
+    <div class="chao" aria-hidden="true"></div>
 
-    <div class="container-hub">
-        <div class="cabecalho-hub">
-            <h1>🎮 Central de Jogos e Treinos Fonoaudiológicos</h1>
-            <p>Selecione a atividade interativa para iniciar o atendimento</p>
+    <div class="pagina">
+        <div class="barra">
+            <a class="btn-voltar" href="index.html">⬅️ Menu</a>
+        </div>
+
+        <div class="titulo">
+            <div class="mascotes"><span>🐸</span><span>🦊</span><span>🐻</span><span>🐰</span><span>🐼</span></div>
+            <h1>Hora de Jogar!</h1>
+            <p>Escolha um jogo para começar a brincadeira</p>
         </div>
 
         <div id="listaJogos"></div>
         <script src="jogos_lista.js"></script>
-        <script>FonoJogos.render(document.getElementById('listaJogos'), { filtros: true });</script>
+        <script>
+            FonoJogos.render(document.getElementById('listaJogos'), { filtros: true });
+        </script>
 
-        <footer>
-            <p>FonoTech &copy; 2026 - Todos os direitos reservados. Armazenamento seguro via LocalStorage.</p>
-        </footer>
+        <p class="rodape">FonoTech · os resultados ficam salvos neste aparelho</p>
     </div>
 </body>
 </html>
