@@ -9,9 +9,56 @@ window.FonoJogo = (function () {
   let voz = null;
   const acharVoz = () => { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); voz = vs.find(v => /pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)) || null; };
   if ('speechSynthesis' in window) { acharVoz(); speechSynthesis.onvoiceschanged = acharVoz; }
+  // som de motor (o "vrum" que a voz do aparelho não consegue falar: ela lê "verrum")
+  let ac = null;
+  function audio() {
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    return ac;
+  }
+  addEventListener('pointerdown', audio, { once: true, capture: true });
+  function motor(dur) {
+    const c = audio(); dur = dur || 1.1;
+    if (!c) return dur * 1000;
+    try {
+      const t = c.currentTime + .02, g = c.createGain(), f = c.createBiquadFilter(), trem = c.createGain(), lfo = c.createOscillator(), lfoG = c.createGain();
+      f.type = 'lowpass'; f.frequency.value = 700; f.Q.value = 4;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .08); g.gain.setValueAtTime(.5, t + dur * .7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      lfo.frequency.value = 28; lfoG.gain.value = .35; trem.gain.value = .65; lfo.connect(lfoG); lfoG.connect(trem.gain);
+      [0, 7].forEach(det => {
+        const o = c.createOscillator(); o.type = 'sawtooth'; o.detune.value = det * 10;
+        o.frequency.setValueAtTime(62, t); o.frequency.exponentialRampToValueAtTime(150, t + dur * .45); o.frequency.exponentialRampToValueAtTime(95, t + dur);
+        o.connect(f); o.start(t); o.stop(t + dur + .05);
+      });
+      f.connect(trem); trem.connect(g); g.connect(c.destination); lfo.start(t); lfo.stop(t + dur + .05);
+    } catch (e) { }
+    return dur * 1000;
+  }
+  const VRUM = /((?:\b[vb]r+u+m+\b[\s,!?.…]*)+)/i;
+  let fila = 0;
+  function dizer(t, rate, depois) {
+    if (!('speechSynthesis' in window) || !t || !/[a-zà-ú0-9]/i.test(t)) { if (depois) setTimeout(depois, 10); return; }
+    try {
+      const u = new SpeechSynthesisUtterance(String(t).replace(/["“”]/g, '')); u.lang = 'pt-BR'; if (voz) u.voice = voz; u.rate = rate || .85;
+      if (depois) { let foi = false; const seg = () => { if (!foi) { foi = true; depois(); } }; u.onend = seg; u.onerror = seg; setTimeout(seg, 700 + t.length * 95); }
+      speechSynthesis.speak(u);
+    } catch (e) { if (depois) depois(); }
+  }
   function falar(t, rate) {
-    if (!('speechSynthesis' in window) || !t) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(String(t).replace(/["“”]/g, '')); u.lang = 'pt-BR'; if (voz) u.voice = voz; u.rate = rate || .85; speechSynthesis.speak(u); } catch (e) { }
+    if (!t) return;
+    t = String(t);
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { }
+    const minha = ++fila;
+    if (!VRUM.test(t)) { dizer(t, rate); return; }
+    // divide a frase: partes faladas pela voz + o som do motor no lugar do "vrum"
+    const partes = t.split(VRUM).filter(x => x && x.trim());
+    let i = 0;
+    const prox = () => {
+      if (minha !== fila || i >= partes.length) return;
+      const p = partes[i++];
+      if (VRUM.test(p)) { const n = (p.match(/[vb]r+u+m+/gi) || []).length; setTimeout(prox, motor(n > 1 ? 1.4 : 0.9) + 120); }
+      else dizer(p, rate, prox);
+    };
+    prox();
   }
 
   // preferências do jogo lembradas neste aparelho
@@ -47,5 +94,5 @@ window.FonoJogo = (function () {
   }
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const barra = p => `<div style="display:flex;align-items:center;gap:8px"><div class="barra-p" style="flex:1"><i style="width:${p}%"></i></div>${p}%</div>`;
-  return { $, embaralhar, sortear, esc, falar, prefs, opcoes, confete, pct, barra };
+  return { $, embaralhar, sortear, esc, falar, motor, prefs, opcoes, confete, pct, barra };
 })();
